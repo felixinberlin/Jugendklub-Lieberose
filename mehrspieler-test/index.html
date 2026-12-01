@@ -34,6 +34,13 @@
       position: static; display: block; width: 100%; height: auto; max-height: 56vh; margin: 8px auto; object-fit: cover;
       opacity: 1; border: 4px solid #ffde59; border-radius: 16px; background: #000;
     }
+    .netze { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .netze button { margin: 4px 0; background: #334155; box-shadow: 0 5px 0 #1e293b; border: 3px solid transparent; }
+    .netze button[aria-pressed="true"] { background: #7c3aed; box-shadow: 0 5px 0 #4c1d95; border-color: #ffde59; }
+    .werte.hilfe b { text-align: left; }
+    .hilfe ol { margin: 8px 0; padding-left: 26px; }
+    .hilfe li { margin: 8px 0; }
+    #video.spiegel { transform: scaleX(-1); }
     .emojis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .emojis button { margin: 0; font-size: 30px; padding: 4px; }
     .werte, #protokoll { margin: 12px 0; padding: 12px; border-radius: 14px; background: rgba(15, 23, 42, 0.75); text-align: left; }
@@ -61,7 +68,29 @@
     <p id="meldung" role="status" aria-live="polite"></p>
 
     <section id="start">
-      <p>Beide Geräte müssen im <b>selben WLAN</b> sein!</p>
+      <div class="netze" role="group" aria-label="Wie sind eure Geräte verbunden?">
+        <button id="wlanBtn" type="button" aria-pressed="true">📶 WLAN</button>
+        <button id="bluetoothBtn" type="button" aria-pressed="false">🔵 Bluetooth</button>
+      </div>
+      <p id="wlanHilfe">Beide Geräte müssen im <b>selben WLAN</b> sein!</p>
+      <div id="bluetoothHilfe" class="werte hilfe" hidden>
+        <b>🔵 Erst das Bluetooth-Netz einschalten</b>
+        <p>⚠️ Nur mit dem Betreuer! Das andere Gerät kann dabei <b>mobile Daten</b> vom Handy verbrauchen. Das kann Geld kosten.</p>
+        <ol>
+          <li>Öffnet <b>diese Seite zuerst auf beiden Geräten</b> und lasst sie offen.</li>
+          <li><b>Handy, das sein Netz teilt:</b> Koppelt beide Geräte in den Bluetooth-Einstellungen. Dann:<br>
+            <b>Android:</b> „Bluetooth-Tethering“ einschalten (beim Hotspot).<br>
+            <b>iPhone:</b> „Persönlicher Hotspot“ → „Zugriff für andere erlauben“. Danach die Bluetooth-Einstellungen öffnen und offen lassen, bis der Laptop verbunden ist.</li>
+          <li><b>Anderes Gerät:</b> WLAN ausschalten. Dann in den Bluetooth-Einstellungen mit dem <b>Netz</b> des Handys verbinden. Bei Android heißt das oft „Internetzugriff“. Nur koppeln reicht nicht!</li>
+          <li>Kommt zu dieser Seite zurück und verbindet euch wie immer per QR-Code.</li>
+        </ol>
+        <p><b>Das könnt ihr probieren:</b><br>
+          ✅ iPhone teilt → Mac oder Windows-Laptop<br>
+          ✅ Android teilt → Android-Handy oder Windows-Laptop<br>
+          ❌ Android teilt → neuerer Mac (ab macOS Monterey)<br>
+          ❓ iPhone oder iPad als anderes Gerät: Dafür haben wir keine Anleitung gefunden. Nehmt lieber WLAN.</p>
+        <p class="klein">Eine Webseite darf das Bluetooth-Netz nicht selbst einschalten. Darum geht das nur in den Einstellungen. Nach dem Test alles wieder ausschalten!</p>
+      </div>
       <button id="raumBtn" type="button">🏠 Raum öffnen</button>
       <button id="mitspielBtn" class="blau" type="button">🎮 Mitspielen</button>
       <p class="klein">📷 Die Kamera liest nur die QR-Codes. Nichts wird gespeichert oder an einen Server geschickt.</p>
@@ -70,12 +99,15 @@
     <section id="zeigen" hidden>
       <h2 id="qrTitel"></h2>
       <canvas id="qr" width="10" height="10" role="img" aria-label="QR-Code zum Verbinden"></canvas>
-      <button id="weiterBtn" type="button">📷 Jetzt QR 2 scannen</button>
+      <div id="qrKnoepfe">
+        <button id="weiterBtn" type="button">📷 Jetzt QR 2 scannen</button>
+        <button id="langsamBtn" class="grau" type="button" aria-pressed="false">🐢 Wird nicht erkannt? Langsamer Code</button>
+      </div>
     </section>
 
     <section id="scannen" hidden>
       <h2 id="scanTitel"></h2>
-      <p class="klein">💡 <b>Zu hell?</b> Warte kurz: Der QR-Code wird von allein dunkler. Dreh das andere Gerät weg von Lampe und Fenster und stell es etwas dunkler.</p>
+      <p class="klein">💡 <b>Zu hell?</b> Dreh das andere Gerät weg von Lampe und Fenster und stell es etwas dunkler.<br>🐢 <b>Nichts passiert?</b> Tippe auf dem <b>anderen</b> Gerät auf „Langsamer Code“ und halte es in die Bildmitte. Unscharf? Geh etwas weiter weg.</p>
     </section>
     <video id="video" playsinline muted autoplay></video>
     <button id="zurueckBtn" class="blau" type="button" hidden>⬅️ QR 1 noch mal zeigen</button>

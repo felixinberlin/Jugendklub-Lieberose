@@ -7,9 +7,9 @@
  * wird NIE direkt übernommen, alles wird vorher streng geprüft.
  */
 
-const MP_PROTOKOLL = 1;       // Hochzählen, wenn alte und neue Version nicht zusammenpassen
+const MP_PROTOKOLL = 2;       // Hochzählen, wenn alte und neue Version nicht zusammenpassen
 const MP_MAX_TEXT = 400;      // Längere QR-Texte sind nicht von uns
-const MP_MAX_KANDIDATEN = 3;  // So viele Netzwerk-Wege kommen in den QR-Code
+const MP_MAX_KANDIDATEN = 5;  // So viele Netzwerk-Wege kommen höchstens in den QR-Code (WLAN, Bluetooth …)
 const MP_KENNUNG = 0xF2;
 const MP_PREFIX = 'FZ';
 
@@ -71,7 +71,8 @@ function mpIceOk(ufrag, pwd) {
 // Werte → kurzer Text für den QR-Code. typ: 'angebot' oder 'antwort'
 function mpPacke(typ, id, sdp) {
   const d = mpLeseSdp(sdp);
-  if (!d.kandidaten.length) throw mpFehler('Kein WLAN gefunden. Ist das WLAN eingeschaltet? 📶');
+  // Ohne eigenen Weg geht es trotzdem weiter: Es reicht, wenn EIN Gerät erreichbar ist.
+  // Ein Handy, das selbst Hotspot ist, sieht sein eigenes kleines Netz oft nicht.
   const bytes = [MP_KENNUNG, MP_PROTOKOLL, typ === 'angebot' ? 0 : 1];
   const hexBytes = (hex) => { for (let i = 0; i < hex.length; i += 2) bytes.push(parseInt(hex.slice(i, i + 2), 16)); };
   hexBytes(id);
@@ -115,7 +116,7 @@ function mpEntpacke(text) {
   const pwd = alsText();
   const fingerabdruck = alsHex(lies(32));
   const anzahl = lies(1)[0];
-  if (!mpIceOk(ufrag, pwd) || anzahl < 1 || anzahl > MP_MAX_KANDIDATEN) throw fremd();
+  if (!mpIceOk(ufrag, pwd) || anzahl > MP_MAX_KANDIDATEN) throw fremd();
   const kandidaten = [];
   for (let i = 0; i < anzahl; i++) {
     const art = lies(1)[0];
@@ -152,6 +153,52 @@ function mpBaueSdp(d) {
 
 // Für die Anzeige: nur die ART der Wege zählen, niemals Adressen zeigen
 function mpKandidatenArten(kandidaten) {
+  if (!kandidaten.length) return 'keine';
   const ipv4 = kandidaten.filter(k => k.art === 'ipv4').length;
   return `IPv4: ${ipv4} · mDNS: ${kandidaten.length - ipv4}`;
+}
+
+// ---------- 🐢 Langsamer Code: mehrere kleine QR-Codes mit großen Kästchen ----------
+// Für schwache Kameras (z. B. am Laptop). Jeder Teil heißt: FZT + Prüfzahl + Teil-Nummer + Anzahl + Daten.
+// Nur A–Z und 0–9: Das passt in die kleinsten QR-Codes (25 × 25 Kästchen).
+const MP_TEIL_LAENGE = 38;
+
+// Kurze Prüfzahl: Gehören alle Teile zum selben Code?
+function mpPruefzahl(text) {
+  let summe = 7;
+  for (const zeichen of text) summe = (summe * 31 + zeichen.charCodeAt(0)) % 65521;
+  return summe.toString(16).toUpperCase().padStart(4, '0');
+}
+
+function mpTeile(text) {
+  const roh = atob(text.slice(MP_PREFIX.length).replace(/-/g, '+').replace(/_/g, '/'));
+  let zahl = 0n;
+  for (const zeichen of roh) zahl = zahl * 256n + BigInt(zeichen.charCodeAt(0));
+  const daten = zahl.toString(36).toUpperCase();
+  const anzahl = Math.ceil(daten.length / MP_TEIL_LAENGE);
+  return Array.from({ length: anzahl }, (_, i) =>
+    `FZT${mpPruefzahl(text)}${i + 1}${anzahl}${daten.slice(i * MP_TEIL_LAENGE, (i + 1) * MP_TEIL_LAENGE)}`);
+}
+
+// Sammelt Teile in beliebiger Reihenfolge. Gibt null zurück, wenn es kein Teil ist,
+// sonst { da, anzahl, text } – `text` ist erst da, wenn alles komplett und richtig ist.
+function mpSammleTeil(sammlung, text) {
+  const t = /^FZT([0-9A-F]{4})([1-9])([1-9])([0-9A-Z]{1,38})$/.exec(text);
+  if (!t || Number(t[2]) > Number(t[3])) return null;
+  const kennung = t[1] + t[3];
+  if (sammlung.kennung !== kennung) { sammlung.kennung = kennung; sammlung.teile = {}; } // Neuer Code: von vorn
+  sammlung.teile[t[2]] = t[4];
+  const anzahl = Number(t[3]);
+  const da = Object.keys(sammlung.teile).length;
+  if (da < anzahl) return { da, anzahl, text: null };
+  let zahl = 0n;
+  for (let i = 1; i <= anzahl; i++) {
+    for (const zeichen of sammlung.teile[i]) zahl = zahl * 36n + BigInt(parseInt(zeichen, 36));
+  }
+  let hex = zahl.toString(16);
+  if (hex.length % 2) hex = '0' + hex;
+  const ganz = MP_PREFIX + btoa(String.fromCharCode(...hex.match(/../g).map(h => parseInt(h, 16))))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  sammlung.kennung = null;
+  return mpPruefzahl(ganz) === t[1] ? { da, anzahl, text: ganz } : { da: 0, anzahl, text: null };
 }

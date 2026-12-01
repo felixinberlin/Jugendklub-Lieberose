@@ -50,10 +50,43 @@ for (const [name, text] of Object.entries(samples)) {
     assert.equal(jsQR(pixels, size, size)?.data, code, `${name}: QR lesbar`);
   }
 }
-// Öffentliche Adressen, srflx, TCP und IPv6 bleiben draußen; höchstens drei Wege.
-assert.deepEqual(plain(world.mpLeseSdp(samples.safari).kandidaten).map(k => k.adresse), ['172.20.10.2', '10.0.0.7', mdns]);
+// 🐢 Langsamer Code: in beliebiger Reihenfolge, doppelt, gemischt mit alten Teilen
+for (const text of Object.values(samples)) {
+  const code = world.mpPacke('antwort', '0123456789ab', text), parts = plain(world.mpTeile(code));
+  const other = plain(world.mpTeile(world.mpPacke('antwort', 'ffffffffffff', text)));
+  for (const part of parts) {
+    const qr = qrcode(0, 'L'); qr.addData(part, 'Alphanumeric'); qr.make();
+    assert.equal(qr.getModuleCount(), 25);
+    const size = 33 * 6, pixels = new Uint8ClampedArray(size * size * 4).fill(255);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const qx = Math.floor(x / 6) - 4, qy = Math.floor(y / 6) - 4;
+      if (qx >= 0 && qy >= 0 && qx < 25 && qy < 25 && qr.isDark(qy, qx)) pixels.fill(0, (y * size + x) * 4, (y * size + x) * 4 + 3);
+    }
+    assert.equal(jsQR(pixels, size, size)?.data, part);
+  }
+  const box = {};
+  assert.equal(world.mpSammleTeil(box, other[0]).text, null);
+  let last;
+  for (const part of [parts[0], parts[0], ...parts.slice().reverse()]) { last = world.mpSammleTeil(box, part); if (last.text) break; }
+  assert.equal(last.text, code);
+  // Ein veränderter Teil fällt durch die Prüfzahl
+  const broken = {}; let result;
+  for (const part of [...parts.slice(0, -1), parts.at(-1).slice(0, -1) + (parts.at(-1).endsWith('A') ? 'B' : 'A')]) result = world.mpSammleTeil(broken, part);
+  assert.equal(result.text, null);
+  assert.equal(world.mpSammleTeil({}, code), null);
+}
+for (const bad of ['FZT', 'FZT00001', 'FZT000002' + 'A', 'FZT000021A', 'FZTabcd11A', 'FZT000011' + 'A'.repeat(39), 'FZT000011a', 'https://example.com']) assert.equal(world.mpSammleTeil({}, bad), null, bad);
+assert.equal(world.mpSammleTeil({}, 'FZT000011ZZZZ').text, null);
+// Öffentliche Adressen, srflx, TCP und IPv6 bleiben draußen; höchstens fünf Wege.
+assert.deepEqual(plain(world.mpLeseSdp(samples.safari).kandidaten).map(k => k.adresse), ['172.20.10.2', '10.0.0.7', mdns, '192.168.0.9']);
 assert.equal(world.mpLeseSdp(samples.firefox).kandidaten.length, 1);
-assert.throws(() => world.mpPacke('angebot', '0123456789ab', sdp('aB3+', 'a'.repeat(24), [])), /Kein WLAN/);
+const many = sdp('aB3+', 'a'.repeat(24), Array.from({ length: 9 }, (_, i) => `${i} 1 udp ${900 - i} ${mdns} ${5000 + i} typ host`));
+assert.equal(world.mpEntpacke(world.mpPacke('angebot', '0123456789ab', many)).kandidaten.length, 5);
+// Ein Gerät ohne eigenen Weg (z. B. das Hotspot-Handy) darf trotzdem mitmachen.
+const none = world.mpEntpacke(world.mpPacke('angebot', '0123456789ab', sdp('aB3+', 'a'.repeat(24), [])));
+assert.deepEqual(plain(none.kandidaten), []);
+assert.ok(!world.mpBaueSdp(none).sdp.includes('a=candidate'));
+assert.equal(world.mpKandidatenArten([]), 'keine');
 
 const good = world.mpPacke('angebot', '0123456789ab', samples.firefox);
 const bytes = Buffer.from(good.slice(2), 'base64url');

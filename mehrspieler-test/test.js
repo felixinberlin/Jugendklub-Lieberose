@@ -11,6 +11,8 @@ const PING_MS = 100;           // 10 Pings pro Sekunde
 const PING_WEG_MS = 2000;      // Keine Antwort nach 2 Sekunden = verloren
 const MESS_MAX = 600;          // Nur die letzte Minute auswerten
 
+let netz = 'WLAN'; // Nur für Hilfe und Protokoll: Der Browser verrät nicht, welches Netz er wirklich nimmt
+let langsam = false; // 🐢 QR-Code in mehreren einfachen Teilen zeigen?
 let versuch = null; // Der laufende Versuch: { v, rolle, start, verbundenAt, pings, offen, … }
 
 function zeige(bereich) {
@@ -31,7 +33,7 @@ async function starte(rolle) {
     return;
   }
   const meiner = versuch = {
-    rolle, start: performance.now(), verbundenAt: 0, seq: 0, offen: new Map(), pings: [],
+    rolle, netz, start: performance.now(), verbundenAt: 0, seq: 0, offen: new Map(), pings: [],
     gesendet: 0, verloren: 0, uhr: null, v: null, gelesen: false
   };
   meiner.v = mpNeueVerbindung(rolle, {
@@ -72,7 +74,7 @@ function beende(meiner, text) {
   mpStoppeKamera(el('video'));
   const zeile = document.createElement('li');
   const sek = (ms) => `${(ms / 1000).toFixed(1)} s`;
-  const nummer = meiner.rolle === 'gastgeber' ? 'Raum' : 'Mitspielen';
+  const nummer = `${meiner.netz} (gewählt), ${meiner.rolle === 'gastgeber' ? 'Raum' : 'Mitspielen'}`;
   if (meiner.verbundenAt) {
     const m = messwerte(meiner);
     zeile.textContent = `✅ ${nummer}: verbunden nach ${sek(meiner.verbundenAt - meiner.start)}, `
@@ -93,9 +95,10 @@ function beende(meiner, text) {
 function zeigeCode(meiner, text) {
   if (versuch !== meiner) return;
   const gastgeber = meiner.rolle === 'gastgeber';
-  mpZeigeQr(el('qr'), text); // Wechselt von allein die Helligkeit
+  mpZeigeQr(el('qr'), text, langsam); // Wechselt von allein die Helligkeit
   el('qrTitel').textContent = gastgeber ? '1️⃣ Das ist QR 1' : '2️⃣ Das ist QR 2';
   el('weiterBtn').hidden = !gastgeber;
+  el('langsamBtn').hidden = false;
   el('wEigene').textContent = mpKandidatenArten(meiner.v.wege);
   el('wNeue').textContent = String(meiner.v.neueCodes);
   el('wStatus').textContent = 'Wartet auf das andere Gerät';
@@ -106,7 +109,9 @@ function starteScan() {
   el('scanTitel').textContent = versuch.rolle === 'gastgeber' ? '📷 Scanne QR 2 vom Mitspieler' : '📷 Scanne QR 1 vom Gastgeber';
   melde('Halte die Kamera ruhig auf den QR-Code.');
   zeige('scannen');
-  mpStarteScan(el('video'), verarbeite);
+  mpStarteScan(el('video'), verarbeite, (da, anzahl) => {
+    melde(`🐢 ${da} von ${anzahl} Teilen erkannt. Weiter ruhig halten!`);
+  });
 }
 
 // Ein QR-Code wurde gelesen. true = passt, Scanner darf aufhören.
@@ -121,7 +126,7 @@ async function verarbeite(text) {
       meiner.gelesen = true;
       el('wStatus').textContent = 'Verbindet …';
       zeige('zeigen');
-      el('weiterBtn').hidden = true;
+      el('weiterBtn').hidden = el('langsamBtn').hidden = true;
       el('qrTitel').textContent = '⏳ Verbinde …';
       mpLoescheQr(el('qr')); // Verbrauchter Code
       if (meiner.v.verbunden) istVerbunden(meiner);
@@ -216,6 +221,22 @@ EMOJIS.forEach((emoji, n) => {
   knopf.addEventListener('click', () => { if (versuch) mpSende(versuch.v, 'aktion', { t: 'emoji', n }); });
   el('emojis').append(knopf);
 });
+// Bleibt an, bis man es wieder ausschaltet – auch beim nächsten Versuch
+el('langsamBtn').addEventListener('click', () => {
+  langsam = !langsam;
+  el('langsamBtn').setAttribute('aria-pressed', String(langsam));
+  el('langsamBtn').textContent = langsam ? '⚡ Zurück zum normalen Code' : '🐢 Wird nicht erkannt? Langsamer Code';
+  if (versuch?.v.text) mpZeigeQr(el('qr'), versuch.v.text, langsam);
+});
+function waehleNetz(neu) {
+  netz = neu;
+  el('wlanBtn').setAttribute('aria-pressed', String(neu === 'WLAN'));
+  el('bluetoothBtn').setAttribute('aria-pressed', String(neu === 'Bluetooth'));
+  el('wlanHilfe').hidden = neu !== 'WLAN';
+  el('bluetoothHilfe').hidden = neu !== 'Bluetooth';
+}
+el('wlanBtn').addEventListener('click', () => waehleNetz('WLAN'));
+el('bluetoothBtn').addEventListener('click', () => waehleNetz('Bluetooth'));
 el('raumBtn').addEventListener('click', () => starte('gastgeber'));
 el('mitspielBtn').addEventListener('click', () => starte('gast'));
 el('weiterBtn').addEventListener('click', () => { if (versuch) starteScan(); });

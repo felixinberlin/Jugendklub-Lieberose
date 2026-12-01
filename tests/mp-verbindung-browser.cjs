@@ -38,7 +38,8 @@ const server = http.createServer((req, res) => {
         const g = c.getContext('2d');
         window.cameraTimer = setInterval(() => {
           g.fillStyle = '#777'; g.fillRect(0, 0, 960, 720);
-          if (window.cameraQr) g.drawImage(window.cameraQr, 150, 30, 660, 660);
+          if (window.cameraQr && window.smallBlurry) { g.filter = 'blur(1.2px)'; g.drawImage(window.cameraQr, 390, 270, 180, 180); g.filter = 'none'; }
+          else if (window.cameraQr) g.drawImage(window.cameraQr, 150, 30, 660, 660);
         }, 60);
         const stream = c.captureStream(15);
         for (const track of stream.getTracks()) {
@@ -176,6 +177,75 @@ const server = http.createServer((req, res) => {
       mpLoescheQr(c); return seen;
     });
     assert.deepEqual(levels, { 96: true, 160: true, 255: true });
+
+    // Nur EIN Gerät kennt einen Weg: klappt in beide Richtungen. Kennt keins einen: klare Meldung.
+    const hide = (p, on) => p.evaluate((h) => {
+      window.echtLesen = window.echtLesen || mpLeseSdp;
+      mpLeseSdp = h ? (s) => ({ ...window.echtLesen(s), kandidaten: [] }) : window.echtLesen;
+    }, on);
+    for (const [blind, other] of [[a, b], [b, a]]) {
+      await hide(blind, true); await hide(other, false);
+      await bothCodes(a, b);
+      assert.equal(await blind.locator('#wEigene').textContent(), 'keine');
+      await a.locator('#weiterBtn').click(); await film(b, a);
+      await shown(a, 'verbunden'); await shown(b, 'verbunden');
+      await a.locator('#abbruchBtn').click(); await shown(b, 'start');
+    }
+    await hide(a, true); await hide(b, true);
+    await a.evaluate(() => { window.cameraQr = null; }); await b.evaluate(() => { window.cameraQr = null; });
+    await a.locator('#raumBtn').click(); await shown(a, 'zeigen');
+    await b.locator('#mitspielBtn').click(); await shown(b, 'scannen'); await film(a, b);
+    await shown(b, 'start');
+    assert.match(await message(b), /Kein gemeinsames Netz/);
+    await a.locator('#abbruchBtn').click();
+    await hide(a, false); await hide(b, false);
+
+    // 🐢 Langsamer Code, wie von einer Laptop-Kamera gesehen: klein und unscharf, Teile wechseln live
+    const follow = (from, to) => { // Filmt fortlaufend, damit alle Teile vorbeikommen
+      let running = true;
+      const loop = (async () => { while (running) { await film(from, to); await from.waitForTimeout(250); } })();
+      return async () => { running = false; await loop; };
+    };
+    await bothCodes(a, b);
+    await b.locator('#langsamBtn').click();
+    assert.equal(await b.locator('#langsamBtn').getAttribute('aria-pressed'), 'true');
+    const langsamBox = await b.locator('#langsamBtn').boundingBox();
+    assert.ok(langsamBox.height >= 44 && langsamBox.y + langsamBox.height <= 390, 'Knopf im Querformat sichtbar');
+    if (process.env.SCREENSHOTS) await b.screenshot({ path: path.join(process.env.SCREENSHOTS, 'mp-langsam-quer.png') });
+    await a.evaluate(() => { window.smallBlurry = true; });
+    await a.locator('#weiterBtn').click();
+    assert.ok(await a.locator('#video').evaluate(v => v.classList.contains('spiegel')), 'Laptop-Kamera als Spiegel');
+    let stop = follow(b, a);
+    await a.waitForFunction(() => /\d von \d Teilen/.test(document.getElementById('meldung').textContent), null, { timeout: 20000 });
+    await a.waitForFunction(() => !document.getElementById('verbunden').hidden, null, { timeout: 30000 });
+    await stop(); await shown(b, 'verbunden');
+    await a.evaluate(() => { window.smallBlurry = false; });
+    await a.locator('#abbruchBtn').click(); await shown(b, 'start');
+    // Auch QR 1 geht langsam; danach zurück zum normalen Code
+    for (const p of [a, b]) await p.evaluate(() => { window.cameraQr = null; }); // Alten Code nicht mehr filmen
+    await b.locator('#mitspielBtn').click(); await shown(b, 'scannen');
+    await a.locator('#raumBtn').click(); await shown(a, 'zeigen');
+    await a.locator('#langsamBtn').click();
+    stop = follow(a, b); await b.waitForFunction(() => !document.getElementById('zeigen').hidden, null, { timeout: 30000 }); await stop();
+    for (const p of [a, b]) { await p.locator('#langsamBtn').click(); assert.equal(await p.locator('#langsamBtn').getAttribute('aria-pressed'), 'false'); }
+    await a.locator('#weiterBtn').click(); await film(b, a);
+    await shown(a, 'verbunden'); await shown(b, 'verbunden');
+    await a.locator('#abbruchBtn').click(); await shown(b, 'start');
+
+    // Bluetooth-Anleitung: umschalten, lesbar, Protokoll nennt die Auswahl
+    for (const p of [a, b]) {
+      await p.locator('#bluetoothBtn').click();
+      assert.ok(await p.locator('#bluetoothHilfe').isVisible() && !(await p.locator('#wlanHilfe').isVisible()));
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    if (process.env.SCREENSHOTS) await a.screenshot({ path: path.join(process.env.SCREENSHOTS, 'mp-bluetooth.png'), fullPage: true });
+    await bothCodes(a, b);
+    await a.locator('#weiterBtn').click(); await film(b, a);
+    await shown(a, 'verbunden'); await shown(b, 'verbunden');
+    await a.locator('#abbruchBtn').click(); await shown(b, 'start');
+    assert.match(await a.locator('#versuche li').last().textContent(), /^✅ Bluetooth \(gewählt\), Raum/);
+    await a.locator('#wlanBtn').click();
+    assert.ok(await a.locator('#wlanHilfe').isVisible() && !(await a.locator('#bluetoothHilfe').isVisible()));
 
     // 8. Kamera verboten; Abbruch, während die Erlaubnis noch offen ist
     await a.evaluate(() => { window.denyCamera = true; });

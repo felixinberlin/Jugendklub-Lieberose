@@ -17,7 +17,7 @@ async function mpStarteKamera(video) {
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }
+      audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
     });
   } catch (e) {
     throw mpFehler(e.name === 'NotAllowedError'
@@ -30,6 +30,8 @@ async function mpStarteKamera(video) {
   }
   mpKamera = stream;
   video.srcObject = stream;
+  // Laptop- und Selfie-Kamera wie einen Spiegel zeigen: So zielt man leichter. Gelesen wird ungespiegelt.
+  video.classList.toggle('spiegel', stream.getVideoTracks()[0]?.getSettings().facingMode !== 'environment');
   await video.play().catch(() => {});
 }
 
@@ -44,25 +46,44 @@ function mpStoppeKamera(video) {
 
 function mpStoppeScan() { mpScanLauf++; }
 
-// Liest ungefähr 7-mal pro Sekunde. Gibt `gefunden(text)` true zurück, hört der Scanner auf.
-function mpStarteScan(video, gefunden) {
+// Der Scanner schaut abwechselnd aufs ganze Bild und mit Zoom in die Mitte.
+// anteil = wie viel von der Bildhöhe (0 = ganzes Bild), max = größte Kante beim Lesen
+const MP_BLICKE = [{ anteil: 0, max: 800 }, { anteil: 0.8, max: 900 }, { anteil: 0, max: 1280 }, { anteil: 0.5, max: 900 }];
+
+function mpHoleBild(video, stift, blick) {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const kante = Math.round(Math.min(vw, vh) * blick.anteil);
+  const w = kante || vw, h = kante || vh;
+  // Bildmitte vergrößern (höchstens 2-fach), ganzes Bild nur verkleinern
+  const faktor = Math.min(kante ? 2 : 1, blick.max / Math.max(w, h));
+  mpScanCanvas.width = Math.round(w * faktor);
+  mpScanCanvas.height = Math.round(h * faktor);
+  stift.drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, mpScanCanvas.width, mpScanCanvas.height);
+  return stift.getImageData(0, 0, mpScanCanvas.width, mpScanCanvas.height);
+}
+
+// Liest mehrmals pro Sekunde. Gibt `gefunden(text)` true zurück, hört der Scanner auf.
+// `fortschritt(da, anzahl)` meldet die Teile vom langsamen Code.
+function mpStarteScan(video, gefunden, fortschritt) {
   const lauf = ++mpScanLauf;
+  const sammlung = {};
+  let blickNr = 0;
   video.play().catch(() => {}); // iPhones halten versteckte Videos manchmal an
   const stift = mpScanCanvas.getContext('2d', { willReadFrequently: true });
   const schritt = async () => {
     if (lauf !== mpScanLauf || !mpKamera) return;
     if (video.readyState >= 2 && video.videoWidth) {
-      const faktor = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
-      const w = mpScanCanvas.width = Math.round(video.videoWidth * faktor);
-      const h = mpScanCanvas.height = Math.round(video.videoHeight * faktor);
-      stift.drawImage(video, 0, 0, w, h);
-      const code = jsQR(stift.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
-      if (code && code.data && await gefunden(code.data)) {
+      const bild = mpHoleBild(video, stift, MP_BLICKE[blickNr++ % MP_BLICKE.length]);
+      const code = jsQR(bild.data, bild.width, bild.height, { inversionAttempts: 'dontInvert' });
+      const teil = code && code.data ? mpSammleTeil(sammlung, code.data) : null;
+      if (teil) fortschritt?.(teil.da, teil.anzahl);
+      const text = teil ? teil.text : code && code.data;
+      if (text && await gefunden(text)) {
         if (lauf === mpScanLauf) mpStoppeScan();
         return;
       }
     }
-    setTimeout(schritt, 140);
+    setTimeout(schritt, 100);
   };
   schritt();
 }
@@ -74,15 +95,20 @@ const MP_QR_STUFEN = [
   { farbe: '#a0a0a0', ms: 3000 },
   { farbe: '#606060', ms: 3000 }
 ];
+const MP_TEIL_MS = 1300; // So lange ist jeder Teil vom langsamen Code zu sehen
 let mpQrUhr = null;
 
-function mpZeigeQr(canvas, text) {
+// langsam = true: 🐢 mehrere einfache Codes nacheinander, alle Teile in jeder Helligkeit
+function mpZeigeQr(canvas, text, langsam = false) {
   clearTimeout(mpQrUhr);
+  let teile = langsam ? mpTeile(text) : [text];
+  if (teile.length > 9) { teile = [text]; langsam = false; } // Passt nicht in 9 Teile: normaler Code
   let nr = 0;
   const weiter = () => {
-    const stufe = MP_QR_STUFEN[nr++ % MP_QR_STUFEN.length];
-    mpMaleQr(canvas, text, stufe.farbe);
-    mpQrUhr = setTimeout(weiter, stufe.ms);
+    const stufe = MP_QR_STUFEN[Math.floor(nr / teile.length) % MP_QR_STUFEN.length];
+    mpMaleQr(canvas, teile[nr % teile.length], stufe.farbe, langsam);
+    nr++;
+    mpQrUhr = setTimeout(weiter, langsam ? MP_TEIL_MS : stufe.ms);
   };
   weiter();
 }
@@ -94,9 +120,9 @@ function mpLoescheQr(canvas) {
 }
 
 // Malt den QR-Code mit hellem Rand und scharfen Kästchen
-function mpMaleQr(canvas, text, hell = '#ffffff') {
+function mpMaleQr(canvas, text, hell = '#ffffff', einfach = false) {
   const qr = qrcode(0, 'L'); // 0 = kleinste passende Größe
-  qr.addData(text, 'Byte');
+  qr.addData(text, einfach ? 'Alphanumeric' : 'Byte');
   qr.make();
   const felder = qr.getModuleCount();
   const rand = 4;

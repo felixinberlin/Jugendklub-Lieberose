@@ -52,7 +52,9 @@ function mpOeffnePc(v) {
   return pc;
 }
 
-const MP_KLAPPT_NICHT = 'Das hat nicht geklappt. Sind beide im selben WLAN? Startet auf beiden Geräten noch mal. 🔄';
+const MP_KLAPPT_NICHT = 'Das hat nicht geklappt. Sind beide im selben Netz (WLAN oder Bluetooth)? Startet auf beiden Geräten noch mal. 🔄';
+
+const MP_KEIN_WEG = 'Kein gemeinsames Netz gefunden. Prüft WLAN oder Bluetooth-Netz und startet beide neu. 📶';
 
 // Warten, bis der Browser seine Netzwerk-Wege kennt (oder die Zeit um ist)
 function mpSammleWege(pc) {
@@ -98,6 +100,7 @@ async function mpBaueAntwort(v) {
   await mpSammleWege(pc);
   mpNochAktuell(v, pc);
   v.wege = mpLeseSdp(pc.localDescription.sdp).kandidaten;
+  if (!v.wege.length && !v.angebot.kandidaten.length) throw mpFehler(MP_KEIN_WEG);
   v.text = mpPacke('antwort', v.id, pc.localDescription.sdp);
   return v.text;
 }
