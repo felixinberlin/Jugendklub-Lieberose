@@ -53,6 +53,8 @@ Vor `./deploy.sh "Beschreibung"` den Git-Status ansehen: Das Skript nimmt alle �
 
 Seite: **https://jugendklub.vercel.app/mehrspieler-test** (am Spiel selbst ist noch nichts geändert)
 
+**Nicht abtippen, sondern scannen:** https://jugendklub.vercel.app/mehrspieler-test/qr-link.png auf dem Beamer öffnen und mit der normalen Handy-Kamera scannen. Im Spiel gibt es noch keinen Knopf dafür. Beim Tippen alles kleinschreiben: `/Mehrspieler-Test` gibt einen 404.
+
 1. Beide Geräte ins **selbe WLAN**, Seite öffnen, Kamera erlauben.
 2. Gerät A: **Raum öffnen** → QR 1. Gerät B: **Mitspielen** → QR 1 scannen → QR 2.
 3. Gerät A: **Jetzt QR 2 scannen** → verbunden! Emojis schicken und Werte ablesen. Danach **Beenden**.
