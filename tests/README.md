@@ -24,3 +24,9 @@ Zielmodus per Knopf oder Q wechseln. Maus bewegen oder auf dem Handy den Schieß
 ziehen; gedrückt halten lädt auf, Loslassen wirft. Tab wechselt gebundene Ziele.
 Prüfen: Der zweite Finger übernimmt keinen laufenden Schuss; Neustart, feste Leben, fehlende Pause, Figuren im Flugweg,
 Wände, Fledermaus-Waffenfolge, Spezialkräfte und Ton nach erstem Tippen.
+
+## Mehrspieler (Phase 0)
+
+`node tests/mp-code.cjs` braucht nur Node: Verbindungsdaten packen, als QR malen, lesen und streng prüfen. Die Beispieltexte für Chrome, Firefox und Safari sind nachgebaut, nicht auf Geräten aufgenommen.
+
+`node tests/mp-verbindung-browser.cjs` verbindet zwei getrennte Chromium-Fenster wirklich per WebRTC; eine nachgebaute Kamera filmt die QR-Codes. mDNS ist dabei ausgeschaltet. Dauert über eine Minute, weil QR 2 einmal erst nach 60 Sekunden gescannt wird (`MP_SCHNELL=1` lässt das aus). `SCREENSHOTS=<Ordner>` speichert Bilder. Gleiche Browser-Umgebungsvariablen wie oben. **Echte Handys, Safari, Firefox, mDNS und das Klub-WLAN prüft dieser Test nicht:** siehe `WORKSHOP.md`.

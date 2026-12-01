@@ -48,3 +48,23 @@ Vor `./deploy.sh "Beschreibung"` den Git-Status ansehen: Das Skript nimmt alle �
 - Drei kurze Ideenkarten anbieten, falls niemand anfangen mag: „Schutzschild 🛡️“, „Eiswurf ❄️“, „Turbo-Stern ⭐“. Die Kinder entscheiden, was daraus wird.
 - Einen Wunsch bauen, gemeinsam ausprobieren, danach den nächsten nehmen.
 - Einen bekannten funktionierenden Git-Stand vor dem Workshop notieren. Bei einem Problem zuerst lokal reparieren und testen.
+
+## 📱🤝📱 Mehrspieler, Phase 0: Klappt die Verbindung?
+
+Seite: **https://jugendklub.vercel.app/mehrspieler-test** (am Spiel selbst ist noch nichts geändert)
+
+1. Beide Geräte ins **selbe WLAN**, Seite öffnen, Kamera erlauben.
+2. Gerät A: **Raum öffnen** → QR 1. Gerät B: **Mitspielen** → QR 1 scannen → QR 2.
+3. Gerät A: **Jetzt QR 2 scannen** → verbunden! Emojis schicken und Werte ablesen. Danach **Beenden**.
+
+**Im Klub-WLAN und im Handy-Hotspot testen, jeweils 5 Versuche:** Android ↔ Android, iPhone ↔ iPhone, Android als Raum + iPhone, iPhone als Raum + Android, Laptop ↔ Handy. Was es nicht gibt, einfach auslassen.
+Zusätzlich je einmal: QR 2 erst nach 60 Sekunden scannen. Nach dem Laden der Seite das Internet trennen (WLAN bleibt an). Eine Verbindung 5 Minuten offen lassen (🏆 erscheint).
+
+| Netz | Raum (Gerät + Browser) | Mitspieler (Gerät + Browser) | Klappt (von 5) | Längste Zeit | Wege A / B (IPv4, mDNS) | Ping Mitte / langsam | Verlust | 5 min? |
+|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | |
+
+✅ **Weiter mit Phase 1:** In mindestens einem vor Ort nutzbaren Netz klappt jede vorhandene Kombination in mindestens 4 von 5 Versuchen in unter 45 Sekunden, der Ping liegt meist unter 80 ms, und die Verbindung hält 5 Minuten.
+❌ **Sonst:** Nicht umbauen, sondern mit dem Betreuer entscheiden. Klappt nur das Klub-WLAN nicht, trennt es vermutlich die Geräte voneinander (Client-Isolation, oft bei Gäste-WLAN). Dagegen hilft ein anderes Netz, aber kein Raum-Code.
+
+Die Ping-Werte zeigen Hin- und Rückweg. Die Werte verschwinden beim Schließen der Seite, also vorher eintragen. **Keine Namen und keine IP-Adressen notieren.** Vor jedem Workshop kurz prüfen, ob Chrome für WebRTC im lokalen Netz inzwischen eine Erlaubnis verlangt.
