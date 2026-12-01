@@ -6,7 +6,7 @@ const os = require('node:os');
 const expected = {
  maus:[2.9,1.2,1],corn:[2.7,1,1],katze:[3,1.3,1],fledermaus:[3.5,1.2,1.1],
  kobold:[3.4,1.3,1.1],musiala:[3.4,1.2,1.1],yamal:[4.2,1.3,1.3],
- goblin:[4.1,1.2,1.3],drache:[5.1,1.2,1.5],zeus:[6.4,1.1,1.6]
+ goblin:[4.1,1.2,1.3],drache:[5.1,1.2,1.5],zeus:[6.4,1.1,1.6],hades:[5.6,1.2,1.4]
 };
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
@@ -78,10 +78,10 @@ const expected = {
   }
   const print=await context.newPage();await print.goto(pathToFileURL(path.resolve(__dirname,'../druckansicht.html')).href);
   const rows=await print.locator('tbody tr').evaluateAll(rows=>rows.map(row=>Array.from(row.cells,cell=>cell.textContent)));
-  const order=['musiala','kobold','corn','maus','katze','goblin','zeus','yamal','fledermaus','drache'];
+  const order=['musiala','kobold','corn','maus','katze','goblin','zeus','yamal','fledermaus','drache','hades'];
   rows.forEach((cells,i)=>{const[dmg,cd,speed]=expected[order[i]];assert.equal(cells[2],`${speed}×`);assert.ok(cells[4].includes(`${dmg}`));assert.equal(cells[5],`${cd} s`);});
   assert.deepEqual(errors,[]);
-  console.log(`${width}×${height}: Profil/Namensspeicherung, getrennte Einstellungen, echte Treffer aller 10 Figuren, Cooldowns, Tempo, Karten & Drucktabelle OK`);
+  console.log(`${width}×${height}: Profil/Namensspeicherung, getrennte Einstellungen, echte Treffer aller 11 Figuren, Cooldowns, Tempo, Karten & Drucktabelle OK`);
   await context.close();
  }
  }finally{await browser.close();}

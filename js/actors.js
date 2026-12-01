@@ -1,11 +1,11 @@
 /**
- * 🧌🌽🐱 actors.js – Alle sechs Figuren und ihre Steuerung
+ * 🧌🌽🐱 actors.js – Alle Figuren und ihre Steuerung
  *
  * Hier steht, wie die Figuren gebaut, bewegt, angetippt und gemalt werden.
  */
 
 // Alle Figuren in einer Liste. Jede wirft ihre Bombe auf `target`:
-// Kobold → Mais → Katze → Maus → Goblin → Musiala → Drache → Zeus → Fledermaus → Kobold (immer im Kreis!).
+// Kobold → Mais → Katze → Maus → Goblin → Musiala → Drache → Zeus → Fledermaus → Hades → Kobold (immer im Kreis!).
 // Neue Figur? Eintrag hier + Knopf in index.html + Werte in config.js.
 const actors = {
   kobold: {
@@ -54,9 +54,14 @@ const actors = {
     start: () => ({ x: width * 0.5, y: height * 0.78 })
   },
   fledermaus: {
-    name: 'FLEDERMAUS', color: '#a78bfa', category: 2048, target: 'kobold',
+    name: 'FLEDERMAUS', color: '#a78bfa', category: 2048, target: 'hades',
     sway: 280, body: null, wiggle: 0, hitsGiven: 0, hitsTaken: 0,
     start: () => ({ x: width * 0.5, y: height * 0.5 })
+  },
+  hades: {
+    name: 'HADES', color: '#34d399', category: 4096, target: 'kobold',
+    sway: 320, body: null, wiggle: 0, hitsGiven: 0, hitsTaken: 0,
+    start: () => ({ x: width * 0.34, y: height * 0.5 })
   }
 };
 

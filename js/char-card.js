@@ -196,6 +196,25 @@ const CHAR_CARDS = {
     specialDesc: 'Stürzt im Bogen herab und beißt für 14 brachialen Sofortschaden zu + 1.5 Sekunden Betäubung!',
     specialEqualizer: '🔄 Levelt das Spiel: Brachialer 14-Schaden-Finisher schaltet jeden angeschlagenen Gegner mit einem Happs aus!',
     tactic: 'Feuerbälle schlängeln sich um Hindernisse. Halte durch deine 130 HP stand und finishe mit dem Drachenbiss.'
+  },
+  hades: {
+    id: 'hades',
+    name: 'Hades',
+    role: '💀 Herrscher der Unterwelt',
+    motto: 'Wirft seinen Zweizack und schickt Geister auf die Jagd!',
+    color: '#34d399',
+    hp: 140,
+    hitbox: 74,
+    hitboxLabel: '74 px (große göttliche Statur)',
+    hitboxScore: 5.0,
+    weaponName: 'Zweizack',
+    weaponIcon: '🔱',
+    weaponSpeed: 'Tempo 13 (zusätzlich 1,5 Seelenfeuer-Schaden)',
+    specialName: 'GEISTER-JAGD',
+    specialIcon: '👻',
+    specialDesc: '3 Geister jagen 5 Sekunden lang die Gegner. Jeder Geist macht 6 Schaden (bis zu 18 Schaden)!',
+    specialEqualizer: '🔄 Levelt das Spiel: Die Geister suchen sich ihre Ziele selbst – aber wer schnell wegläuft, kann entkommen!',
+    tactic: 'Triff mit dem Zweizack, damit das Seelenfeuer brennt. Schick die Geister los, wenn die Gegner beschäftigt sind.'
   }
 };
 

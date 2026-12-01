@@ -238,6 +238,8 @@ btn.addEventListener('click', async () => {
 
 36. **Kisten-Präsentation & Gratis-Kiste seit v3.8:** `js/loot-reveal.js` spielt zuerst die Deckel-Animation ab und zeigt dann genau eine Belohnung pro Tipp. Alle Gewinne werden vorher einmal gespeichert, damit Neuladen nichts verdoppelt. `js/daily-chest.js`: kostenlose normale Kiste sofort, dann `nextFreeChestAt = Date.now() + 24h` im bestehenden lokalen Spielstand; Speichern übernimmt stets den späteren Zeitstempel aus anderen Tabs. Hauptmenü-Knöpfe starten direkt Normal/Rangliste, die Bestenliste öffnet der Pokal oben. Lebenspunkte nach Seltenheit: 100/110/120/130/140.
 
+37. **Neue Figur vollständig eintragen:** Außer dem Rezept in 8c auch `CHAR_STATS`, `actorRarities`, `CHAR_CARDS`, `SPECIALS`, `playAttackSound`, `druckansicht.html` und die Figurenzahlen/Erwartungen in `tests/`. In `actorRarities` immer HINTEN anhängen: `saved.equipped` speichert den Listenplatz, sonst ändert sich bei den Kindern die gewählte Figur. Seltenheit gesetzt = Figur kommt automatisch in Kisten und XP-Verteilung.
+
 ---
 
 ## 8b. 🗺️ Code-Map `js/` (per `grep -n "function name" js/*.js` prüfen)
@@ -251,6 +253,7 @@ Ladereihenfolge in `index.html` = Reihenfolge der Tabelle.
 | `js/upgrades.js` | Freischaltungen, gewählte Figur und eigene XP/Level pro Charakter; `ownsCharacter`, `nextUpgradeXp`, `upgradeCharacter`, `renderUpgradeCard`. Lädt nach `collection.js`. |
 | `js/chest-loot.js` | Gewichtete Kisten-Ziehungen, XP-Verteilung nur an Freigeschaltete, Ergebnisse und gespeicherte Kisten öffnen. Lädt nach `shop.js`. |
 | `js/gadgets.js` | 🎁 Einsammelbare Gadgets: Liste `GADGETS` (neues Gadget = neuer Eintrag), `gadgetDifficulty()` (Normal = 0/leicht, Rangliste = 1/schwer, Team = nach Level), `spawnGadget`, `updateGadgets`, `drawGadgets`, `resetGadgets` (aus `startGame`), `hasGadget(name, kind)`. Wirkung: Schild in `applyHit`, Turbo in `controls.js`/`cpu.js`, Schaden in `normalerWurf`; Bots laufen per `nearbyGadget` hin. Keine Physik-Bodies, Positionen als Feld-Anteil (`rx`/`ry`). Werte in `GAME_CONFIG.gadgets`. Lädt vor `controls.js`. |
+| `js/hades.js` | 💀 Hades (Divine): `drawBident(size)` (aus `drawWeapon`, Profil `bident` mit Seelenfeuer), Geister-Jagd `hadesHunt`, `updateHadesGhosts`, `drawHadesGhosts`, `clearHadesGhosts`. Geister sind keine Physik-Bodies; Werte in `GAME_CONFIG.hadesGhosts`. Lädt vor `waffen.js` und `specials.js`. |
 | `js/main-menu.js` | Querformat-Hauptmenü ohne Scrollen: `refreshMainMenu()`, `openCharactersMenu()`, Knöpfe für Profil, Shop, Figuren, Rangliste und Spielstart. Lädt vor `js/game.js`. |
 | `js/config.js` | `GAME_CONFIG` (Emojis, Größen, Physik, Bombe, `dragThreshold`, Wald) |
 | `js/state.js` | Matter-Alias, DOM-Referenzen (`canvas`, `ctx`, `container`, `scoreEl`, …), `width`, `height`, `isPlaying`, `score`, `highScore`, `engine` |

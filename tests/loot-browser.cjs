@@ -71,13 +71,13 @@ const os=require('node:os');
   await finishLoot();
   // Divine-Freischaltung und doppelte Charaktere bleiben eindeutige Item-Ziehungen.
   await page.evaluate(()=>openLootChest('normal',false,()=>.99999));
-  assert.equal(await page.evaluate(()=>isActorUnlocked('zeus')),true);
+  assert.equal(await page.evaluate(()=>isActorUnlocked('hades')),true);
   assert.equal(await page.evaluate(()=>currentLoot.results.length),4);
   assert.equal(await page.evaluate(()=>currentLoot.results.some(r=>!r.duplicate)),true);
   assert.equal(await page.evaluate(()=>currentLoot.results.some(r=>r.duplicate)),true);
   await finishLoot();
-  // XP-Raritäten berücksichtigen nur vorhandene Figuren; die letzte Gruppe ist Zeus.
-  assert.equal(await page.evaluate(()=>xpRecipient(()=>.99999)),'zeus');
+  // XP-Raritäten berücksichtigen nur vorhandene Figuren; die letzte Divine-Figur ist Hades.
+  assert.equal(await page.evaluate(()=>xpRecipient(()=>.99999)),'hades');
   await page.locator('#shopBackBtn').click();await page.locator('#charactersStartBtn').click();
   await page.locator('#pickGrid [data-name="corn"]').click();
   assert.equal(await page.locator('#charUpgradeBtn').isEnabled(),true);
@@ -94,13 +94,13 @@ const os=require('node:os');
   assert.equal(await page.locator('#charUpgradeBtn').isDisabled(),true);
   assert.equal(await page.locator('.char-card-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
   await page.screenshot({path:path.join(os.tmpdir(),`jugend-upgrade-${width}.png`)});
-  await page.locator('#charCardCloseBtn').click();await page.locator('#pickGrid [data-name="zeus"]').click();
+  await page.locator('#charCardCloseBtn').click();await page.locator('#pickGrid [data-name="hades"]').click();
   await page.locator('#charCardPlayBtn').click();
-  assert.equal(await page.evaluate(()=>isPlaying&&playerActor==='zeus'),true);
+  assert.equal(await page.evaluate(()=>isPlaying&&playerActor==='hades'),true);
   await page.evaluate(()=>{isPlaying=false;spectating=false;startScreen.classList.add('active');});
-  assert.equal(await page.locator('#mainHeroName').textContent(),'ZEUS');
+  assert.equal(await page.locator('#mainHeroName').textContent(),'HADES');
   await page.reload();
-  assert.deepEqual(await page.evaluate(()=>[isActorUnlocked('zeus'),characterProgress.corn.level,characterProgress.corn.xp,equippedActor()]),[true,16,672330,'zeus']);
+  assert.deepEqual(await page.evaluate(()=>[isActorUnlocked('hades'),characterProgress.corn.level,characterProgress.corn.xp,equippedActor()]),[true,16,672330,'hades']);
   assert.deepEqual(errors,[]);
   console.log(`${width}×${height}: feste Itemzahl, 21 Belohnungen, XP-Verteilung, alte Kisten, Doppelöffnungsschutz, Freischalten, Level 1–16 & Speicherung OK`);
   await context.close();

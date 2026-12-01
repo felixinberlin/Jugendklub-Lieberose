@@ -50,7 +50,8 @@ const GAME_CONFIG = {
   actorRarities: {
     corn: 'rare', katze: 'rare', maus: 'rare',
     kobold: 'epic', fledermaus: 'epic', musiala: 'epic',
-    goblin: 'mythic', yamal: 'mythic', drache: 'secret', zeus: 'divine'
+    goblin: 'mythic', yamal: 'mythic', drache: 'secret', zeus: 'divine',
+    hades: 'divine' // Neue Figuren immer HINTEN anhängen: Gespeichert wird die Position in dieser Liste!
   },
   // 🙂 Normale Figuren-Ansicht überall in jedem Modus (wie am Anfang!)
   proSkins: false,
@@ -130,6 +131,14 @@ const GAME_CONFIG = {
   fledermausBomb: '🗡️',   // Symbol auf dem Schieß-Knopf
   fledermausBombSize: 32,
 
+  // 💀 Hades – Herrscher der Unterwelt (hades.js)
+  hadesEmoji: '💀',
+  hadesImage: 'hades.png', // Eigene Zeichnung: Kronenhelm, Seelenfeuer und Zweizack
+  hadesSize: 74,
+  hadesBomb: '🔱',
+  hadesWeapons: ['bident'],
+  hadesBombSize: 34,
+
   // 🤝KOMBO: 15 Treffer im Team!
   comboChargeHits: 15,
   yamalMusialaCombo: { balls: 14, damage: 3, size: 42 },
@@ -185,6 +194,8 @@ const GAME_CONFIG = {
     ball:    { name: 'Fußball', tempo: 12, schwerkraft: 0.25, schaden: 3, drehung: 0.2 },
     spear:   { name: 'Speer', symbol: '🗡️', tempo: 16, schwerkraft: 0.05, schaden: 1.2 },
     flail:   { name: 'Morgenstern', symbol: '⛓️', tempo: 8.5, schwerkraft: 0.4, schaden: 2.2, drehung: 0.28 },
+    bident:  { name: 'Zweizack', symbol: '🔱', tempo: 13, schwerkraft: 0.12, schaden: 5,
+      trefferfolgen: [{ art: 'zeitSchaden', kennung: 'seelenfeuer', symbol: '💚', farbe: '#34d399', schaden: 0.5, dauerMs: 1500, abstandMs: 500 }] },
     // Noch keiner Figur zugeteilt. Zum Ausprobieren z. B. mausWeapons: ['venom'] setzen.
     venom:   { name: 'Giftkugel', symbol: '🧪', tempo: 11, schwerkraft: 0.3, schaden: 1,
       trefferfolgen: [{ art: 'zeitSchaden', kennung: 'gift', symbol: '☠️', farbe: '#a3e635', schaden: 0.5, dauerMs: 3000, abstandMs: 500 }] }
@@ -204,6 +215,7 @@ const GAME_CONFIG = {
   dragonBite: { damage: 14, stunSeconds: 1.5 },              // 🐉🦷 Tobis Drachenbiss
   zeusStorm: { radius: 82, seconds: 4, strikeEveryMs: 360, damage: 5 }, // ⚡🌩️ Zeus: Blitzregen pro Treffer 5 Schaden!
   batSuck: { sips: 5, sipMs: 220, damage: 3, heal: 3 },    // 🦇🩸 Fledermaus: saugt 5-mal je 3 Leben ab und heilt sich selbst!
+  hadesGhosts: { count: 3, damage: 6, speed: 3.8, seconds: 5, size: 40 }, // 💀👻 Hades: Geister jagen Gegner (langsamer als deine eigene Figur)
   yamalStar: { damage: 12, speed: 8.5, size: 48 },          // 🌟💥 Yamal: Stern explodiert in der Mitte & fügt zufälligem Spieler 12 Schaden zu
   // 🎁 Gadgets (gadgets.js): easy… = leicht (Normal), hard… = schwer (Rangliste)
   gadgets: {
@@ -332,6 +344,14 @@ const CHAR_STATS = {
     attackCooldown: 1.2,
     abilityDamage: 14,
     speed: 1.5
+  },
+  hades: {
+    name: 'Hades',
+    hp: 140,
+    attackDamage: 5.6,
+    attackCooldown: 1.2,
+    abilityDamage: 18,   // 3 Geister je 6 Schaden
+    speed: 1.4
   }
 };
 

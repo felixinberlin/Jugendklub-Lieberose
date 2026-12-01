@@ -14,7 +14,7 @@ const {pathToFileURL}=require('node:url');const path=require('node:path');const 
   await page.locator('#charactersStartBtn').click();await page.locator('[data-starter="corn"]').click();
   await page.locator('#charCardCloseBtn').click();await page.locator('#charactersBackBtn').click();
   const hp=await page.evaluate(()=>Object.fromEntries(characterOrder().map(n=>[n,getCharStat(n,'hp')])));
-  assert.deepEqual(hp,{corn:100,katze:100,maus:100,kobold:110,fledermaus:110,musiala:110,goblin:120,yamal:120,drache:130,zeus:140});
+  assert.deepEqual(hp,{corn:100,katze:100,maus:100,kobold:110,fledermaus:110,musiala:110,goblin:120,yamal:120,drache:130,zeus:140,hades:140});
   const bonus=await page.evaluate(()=>{
    const before=getCharStat('corn','attackDamage');characterProgress.corn.xp=10;upgradeCharacter('corn');
    const after=getCharStat('corn','attackDamage');

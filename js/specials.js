@@ -45,6 +45,8 @@ const SPECIALS = {
     desc: () => `Fliegt zum Gegner und beißt kräftig zu (${GAME_CONFIG.dragonBite.damage} Schaden)!` },
   fledermaus: { name: 'BLUTSAUGEN', icon: '🩸', use: batSuck,
     desc: () => `Saugt einem Gegner ${GAME_CONFIG.batSuck.sips}-mal je ${GAME_CONFIG.batSuck.damage} Leben ab – und heilt sich selbst damit! 🦇` },
+  hades: { name: 'GEISTER-JAGD', icon: '👻', use: hadesHunt,
+    desc: () => `${GAME_CONFIG.hadesGhosts.count} Geister jagen ${GAME_CONFIG.hadesGhosts.seconds} Sek. lang die Gegner (je ${GAME_CONFIG.hadesGhosts.damage} Schaden)!` },
   zeus: { name: 'BLITZ-REGEN', icon: '🌩️', use: zeusStorm,
     desc: () => `Lässt einen Blitzregen niedergehen (pro Treffer ${GAME_CONFIG.zeusStorm.damage} Schaden)!` }
 };
@@ -125,6 +127,7 @@ function updateSpecials(now) {
   updateJumps(now);
   updateHiding(now);
   updateStorms(now);
+  updateHadesGhosts(now); // 👻 hades.js
   if (typeof updateYamalStars === 'function') updateYamalStars(now);
   if (typeof updateCombos === 'function') updateCombos(now);
 }
@@ -158,6 +161,7 @@ function drawSpecials(now) {
     drawEmoji('💫', p.x + Math.cos(now / 200) * 30, p.y - 40 + Math.sin(now / 200) * 6, 18);
   }
   drawDragonBites(now); // 🐉🦷 Schnappendes Drachengebiss
+  drawHadesGhosts(now); // 💀👻 Geister-Jagd (hades.js)
   drawBloodDrops(now); // 🦇🩸 Bluttropfen der Fledermaus
   ctx.restore();
 }
@@ -168,6 +172,7 @@ function resetSpecials(keepCharge = false) {
   clearMinis();
   clearStorms();
   clearBloodDrops();
+  clearHadesGhosts();
   if (typeof clearYamalStars === 'function') clearYamalStars();
   if (typeof clearCombos === 'function') clearCombos();
   for (const name in actors) {

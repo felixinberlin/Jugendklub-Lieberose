@@ -160,6 +160,15 @@ function playSound(type) {
     playTone(320, 'triangle', 0.08, 0.2);
     setTimeout(() => playTone(220, 'triangle', 0.08, 0.18), 50);
     setTimeout(() => playTone(150, 'sine', 0.1, 0.16), 100);
+  } else if (type === 'soulthrow') {
+    // 💀 Hades wirft: dunkler Ton mit Echo
+    playTone(240, 'triangle', 0.1, 0.2);
+    setTimeout(() => playTone(160, 'sine', 0.14, 0.18), 60);
+  } else if (type === 'ghosts') {
+    // 👻 Geister-Jagd: Huuu!
+    playTone(420, 'sine', 0.14, 0.2);
+    setTimeout(() => playTone(560, 'sine', 0.14, 0.2), 80);
+    setTimeout(() => playTone(340, 'sine', 0.14, 0.18), 150);
   } else if (type === 'boom') {
     playTone(120, 'sawtooth', 0.28, 0.28);
     playTone(70, 'square', 0.28, 0.2);
@@ -178,6 +187,7 @@ function playAttackSound(actorName) {
     musiala: 'kick',     // ⚽ Fußball-Kick
     yamal: 'kick',       // 🌟⚽ Lamine Yamal Fußball-Kick
     drache: 'scratch',   // 🐉🐾 Krallen-Kratzer
+    hades: 'soulthrow',  // 💀 Unheimliches Seelen-Zischen
     zeus: 'zap',         // ⚡ Elektrischer Blitz
     fledermaus: 'squeak' // 🦇 Fiepsiges Fledermaus-Quietschen
   };
