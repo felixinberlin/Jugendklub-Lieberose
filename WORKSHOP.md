@@ -16,7 +16,7 @@
 | Fliegende Spezialwaffe | `js/special-weapons.js`, normales Vorbild: `launchArc` in `js/bombs.js` | `targetOf`, `everyoneExcept` und `MINI_BIT` nutzen; Schaden über `applyHit`. `special: true` verhindert Aufladen durch die Spezialattacke selbst. |
 | Schutz, Verwandlung, Bewegung | `js/special-moves.js` | Effekt aktualisieren; Zustand bei Neustart und K.o. aufräumen. |
 | Neuer Knopf oder Erklärung | `js/special-ui.js` | Deutsch, mindestens 44×44 Pixel. Erklärungen lesen echte Werte aus config.js. |
-| Einsammelbares Extra | Neue `js/powerups.js` vor `js/game.js` | Noch kein Sammelsystem vorhanden. Eigenes Erzeugen, Zeichnen, Einsammeln und Aufräumen bauen. Kollision vor dem Filter für Nicht-Bomben behandeln. |
+| Einsammelbares Extra (Gadget) | `GADGETS` in `js/gadgets.js` | `icon`, `color`, `text()`, `use(name, now)`; Häufigkeit und Stärke in `config.js` → `gadgets`. |
 | Mehr Runden oder Gegner | `levels` / `teamLevels` in config.js | Bestehende Schwierigkeit als Ausgangspunkt nehmen. |
 | Figur steigt auf / neue Fähigkeit freischalten | Neues Konzept, z. B. `js/upgrades.js` | Runden-Level und Figuren-Stufe unterscheiden. Festlegen, was nach Sieg, Niederlage und Neustart bleibt; zunächst nur im Arbeitsspeicher. |
 

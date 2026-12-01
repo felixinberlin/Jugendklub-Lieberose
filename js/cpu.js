@@ -180,7 +180,7 @@ function moveCpuActor(name, now) {
   const homeY = (actor.homeRy ?? pos.y / height) * height;
   const lv = Math.min(1, currentLevel / 4);
   const maxR = teamMode ? (48 + lv * 52) * teamScale() : (75 + lv * 95);
-  const speed = (1.65 + lv * 1.35) * (teamMode ? 0.88 : 1) * (getCharStat(name, 'speed') || 1.0);
+  const speed = (1.65 + lv * 1.35) * (teamMode ? 0.88 : 1) * (getCharStat(name, 'speed') || 1.0) * gadgetSpeed(name);
 
   // ⚡🔴 Steht der Bot in einem roten Blitz-Kreis von Zeus? Sofort rausrennen!
   if (typeof zeusStorms !== 'undefined') {
@@ -219,6 +219,15 @@ function moveCpuActor(name, now) {
       moveActor(name, nx, ny);
       return;
     }
+  }
+
+  // 🎁 Gadget in der Nähe? Schnell hinlaufen! (gadgets.js)
+  const gadget = nearbyGadget(name);
+  if (gadget) {
+    const dist = Math.hypot(gadget.x - pos.x, gadget.y - pos.y) || 1;
+    const step = Math.min(dist, speed);
+    moveActor(name, pos.x + (gadget.x - pos.x) / dist * step, pos.y + (gadget.y - pos.y) / dist * step);
+    return;
   }
 
   // Wie ein echter Spieler über das Feld laufen und ständig in Bewegung bleiben

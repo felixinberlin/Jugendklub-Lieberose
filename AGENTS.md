@@ -250,6 +250,7 @@ Ladereihenfolge in `index.html` = Reihenfolge der Tabelle.
 | `js/daily-chest.js` | Gratis-Kiste mit lokal gespeichertem 24h-Abholzeitpunkt: `freeChestRemaining`, `claimDailyChest`, `updateFreeChestButton`. |
 | `js/upgrades.js` | Freischaltungen, gewählte Figur und eigene XP/Level pro Charakter; `ownsCharacter`, `nextUpgradeXp`, `upgradeCharacter`, `renderUpgradeCard`. Lädt nach `collection.js`. |
 | `js/chest-loot.js` | Gewichtete Kisten-Ziehungen, XP-Verteilung nur an Freigeschaltete, Ergebnisse und gespeicherte Kisten öffnen. Lädt nach `shop.js`. |
+| `js/gadgets.js` | 🎁 Einsammelbare Gadgets: Liste `GADGETS` (neues Gadget = neuer Eintrag), `gadgetDifficulty()` (Normal = 0/leicht, Rangliste = 1/schwer, Team = nach Level), `spawnGadget`, `updateGadgets`, `drawGadgets`, `resetGadgets` (aus `startGame`), `hasGadget(name, kind)`. Wirkung: Schild in `applyHit`, Turbo in `controls.js`/`cpu.js`, Schaden in `normalerWurf`; Bots laufen per `nearbyGadget` hin. Keine Physik-Bodies, Positionen als Feld-Anteil (`rx`/`ry`). Werte in `GAME_CONFIG.gadgets`. Lädt vor `controls.js`. |
 | `js/main-menu.js` | Querformat-Hauptmenü ohne Scrollen: `refreshMainMenu()`, `openCharactersMenu()`, Knöpfe für Profil, Shop, Figuren, Rangliste und Spielstart. Lädt vor `js/game.js`. |
 | `js/config.js` | `GAME_CONFIG` (Emojis, Größen, Physik, Bombe, `dragThreshold`, Wald) |
 | `js/state.js` | Matter-Alias, DOM-Referenzen (`canvas`, `ctx`, `container`, `scoreEl`, …), `width`, `height`, `isPlaying`, `score`, `highScore`, `engine` |

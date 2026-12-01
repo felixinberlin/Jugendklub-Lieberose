@@ -69,6 +69,11 @@ function initPhysics() {
 function applyHit(victim, shooterName, damage, special) {
   if (!isAlive(victim)) return;
   if (isHidden(victim)) return; // 🐭🕳️ Versteckt = kein Schaden (specials.js)
+  if (hasGadget(victim, 'shield')) { // 🛡️ Schutzschild = kein Schaden (gadgets.js)
+    const { x, y } = actors[victim].body.position;
+    spawnParticles(x, y, GADGETS.shield.color, 10);
+    return;
+  }
   actors[victim].wiggle = 1;
   const currentMax = actors[victim].maxHp || 100;
   if (typeof actors[victim].hp !== 'number') actors[victim].hp = currentMax;

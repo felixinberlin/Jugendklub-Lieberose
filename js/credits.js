@@ -6,7 +6,7 @@
  * GAME_VERSION hochzählen (z. B. 2.22 → 2.23).
  */
 
-const GAME_VERSION = '3.8';
+const GAME_VERSION = '4.0';
 const REPO_URL = 'https://github.com/felixinberlin/Jugendklub-Lieberose';
 
 const WISHES = [
@@ -96,7 +96,9 @@ const WISHES = [
   { v: '3.5', text: '200 Münzen pro Sieg 🪙 · Normal zusätzlich 1 Pokal 🏆 · ohne Team-Modus, Pause & Lebensauswahl · Waffen fliegen durcheinander ⚔️' },
   { v: '3.6', text: 'Profil nur für deinen Spitznamen 👤 · Einstellungen extra ⚙️ · neue Werte für Schaden, Wurfpausen & Tempo aller zehn Charaktere ⚔️' },
   { v: '3.7', text: 'Kisten öffnen 📦: Münzen, Juwelen, Charaktere & eigene XP ⭐ · Upgrades für 10, 20, 40 … XP bis Level 16 ⬆️' },
-  { v: '3.8', text: 'Leben nach Seltenheit ❤️ · +0,1 Schaden pro Level ⬆️ · Kisten öffnen sich mit einzelnen Überraschungen 📦 · täglich gratis nach 24 Stunden 🎁 · direkt spielen & kleinere Knöpfe 🎮' }
+  { v: '3.8', text: 'Leben nach Seltenheit ❤️ · +0,1 Schaden pro Level ⬆️ · Kisten öffnen sich mit einzelnen Überraschungen 📦 · täglich gratis nach 24 Stunden 🎁 · direkt spielen & kleinere Knöpfe 🎮' },
+  { workshop: '🎪 Workshop 4 · 1. Dezember' },
+  { v: '4.0', text: 'Tobias\' Wunsch: Gadgets 🎁 erscheinen zufällig – Herz ❤️, Schild 🛡️, Turbo 🚀, Doppel-Schaden 💥 & Energie ⚡ · leicht = mehr Gadgets' }
 ];
 
 // Abspann-Inhalt einmal beim Laden bauen

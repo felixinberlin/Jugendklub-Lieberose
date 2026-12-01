@@ -37,6 +37,7 @@ function startGame(keepCharge = false) {
   setupTeams();   // ⚔️ Team-Modus aufstellen (teams.js)
   startLevel();   // 🏅 Level-Schild & Anzeige (levels.js)
   setupPlayers(); // Wer spielt wen? (cpu.js)
+  resetGadgets(); // 🎁 Alte Gadgets weg (gadgets.js)
   resetAim(); // Erst nach dem Wiederbeleben zielen, sonst könnte die alte Auswahl die neue Figur ersetzen.
   setupSpecialBar(); // ⚡ Knöpfe aktualisieren (specials.js)
   tryLockLandscape(); // 🔄 Querformat + Vollbild auf dem Handy (controls.js)
@@ -88,6 +89,7 @@ function gameLoop(now) {
   drawWeather(now);
   drawActors(now);
   drawSpecials(now); // 🧌🌪️ Mini-Kobolde & Wirbelwolken (specials.js)
+  drawGadgets(now); // 🎁 Gadgets & Leucht-Ringe (gadgets.js)
   drawAim(now); // 🎯 Fadenkreuz (zielen.js)
   zeichneTrefferfolgen(now);
 
@@ -101,6 +103,7 @@ function gameLoop(now) {
     updateCpu(now); // 🤖 Computer-Figuren werfen (cpu.js)
     updateAim(now); // 🎯 Tempo messen & Ziel-Modus (zielen.js)
     updateSpecials(now); // ⚡ Riesenball lenken, Minis, Katzensprung (specials.js)
+    updateGadgets(now); // 🎁 Erscheinen & Einsammeln (gadgets.js)
     updateBombs(now);
     aktualisiereTrefferfolgen(dt);
     if (typeof updateControlHud === 'function') updateControlHud(); // ⏱️ Schuss-Cooldown & Fähigkeiten auffrischen

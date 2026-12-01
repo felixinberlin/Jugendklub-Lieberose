@@ -205,6 +205,18 @@ const GAME_CONFIG = {
   zeusStorm: { radius: 82, seconds: 4, strikeEveryMs: 360, damage: 5 }, // ⚡🌩️ Zeus: Blitzregen pro Treffer 5 Schaden!
   batSuck: { sips: 5, sipMs: 220, damage: 3, heal: 3 },    // 🦇🩸 Fledermaus: saugt 5-mal je 3 Leben ab und heilt sich selbst!
   yamalStar: { damage: 12, speed: 8.5, size: 48 },          // 🌟💥 Yamal: Stern explodiert in der Mitte & fügt zufälligem Spieler 12 Schaden zu
+  // 🎁 Gadgets (gadgets.js): easy… = leicht (Normal), hard… = schwer (Rangliste)
+  gadgets: {
+    easyPauseMs: 5000, hardPauseMs: 14000, // Pause bis zum nächsten Gadget (zufällig ±40 %)
+    easyMax: 4, hardMax: 1,                // So viele liegen höchstens gleichzeitig herum
+    stayMs: 9000, size: 40,                // So lange bleibt es liegen, so groß ist es
+    botRange: 130,                         // Bots laufen nur zu Gadgets in ihrer Nähe
+    heal: 20,                              // ❤️ Leben
+    shieldMs: 4000,                        // 🛡️ Kein Schaden
+    turbo: 1.6, turboMs: 6000,             // 🚀 Schneller laufen
+    power: 2, powerMs: 6000,               // 💥 Mehr Schaden bei normalen Würfen
+    energy: 5                              // ⚡ Aufladung für die Spezialkraft
+  },
   maxHits: 100, // Reservewert; die Leben kommen aus CHAR_STATS.
   trophyLives: 50, // 🏆 Pokal-Modus nutzt die exakten Charakter-Leben!
   nameChangeCooldownDays: 0, // 🎲 Zufalls-Spitznamen jederzeit frei wählbar (keine Sperre)!

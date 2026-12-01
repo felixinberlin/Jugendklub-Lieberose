@@ -400,7 +400,7 @@ function updatePlayerControls() {
     const actor = actors[name];
     if (!actor || !actor.body || isStunned(name) || actor.jump) continue;
     if (Math.abs(vx) > 0.1) actor.runDir = vx < 0 ? -1 : 1;
-    const speed = baseSpeed * (getCharStat(name, 'speed') || 1.0);
+    const speed = baseSpeed * (getCharStat(name, 'speed') || 1.0) * gadgetSpeed(name); // 🚀 gadgets.js
     const nx = actor.body.position.x + vx * speed;
     const ny = actor.body.position.y + vy * speed;
     moveActor(name, nx, ny);
