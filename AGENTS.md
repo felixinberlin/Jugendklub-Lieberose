@@ -260,7 +260,7 @@ Ladereihenfolge in `index.html` = Reihenfolge der Tabelle.
 | `js/hades.js` | 💀 Hades (Divine): `drawBident(size)` (aus `drawWeapon`, Profil `bident` mit Seelenfeuer), Geister-Jagd `hadesHunt`, `updateHadesGhosts`, `drawHadesGhosts`, `clearHadesGhosts`. Geister sind keine Physik-Bodies; Werte in `GAME_CONFIG.hadesGhosts`. Lädt vor `waffen.js` und `specials.js`. |
 | `js/mp-code.js` | 🔐 Mehrspieler: Verbindungsdaten ⇄ QR-Text. `mpPacke`, `mpEntpacke` (prüft streng), `mpBaueSdp` (feste Vorlage, nie fremdes SDP), `MP_PROTOKOLL`. Noch NICHT in `index.html`, nur auf der Testseite. |
 | `js/mp-verbindung.js` | 📡 WebRTC ohne Server: `mpNeueVerbindung(rolle, melde)`, `mpErstelleAngebot` → `mpErstelleAntwort` → `mpNimmAntwort`, `mpErneuereAntwort` (neuer QR 2 aus demselben Angebot), `mpSende`, `mpTrenne`. Kanäle `stand` (schnell) und `aktion` (zuverlässig). Nur Testseite. |
-| `js/mp-scanner.js` | 📷 `mpStarteKamera`, `mpStarteScan`, `mpStoppeKamera`, `mpMaleQr`. Braucht `lib/`. Nur Testseite. |
+| `js/mp-scanner.js` | 📷 `mpStarteKamera`, `mpStarteScan`, `mpStoppeKamera`, `mpZeigeQr` (wechselt weiß → grau → dunkel, weil helle Handys Laptop-Kameras blenden), `mpLoescheQr` (immer statt Canvas-Größe direkt ändern, stoppt auch den Wechsel), `mpMaleQr`. Braucht `lib/`. Nur Testseite. |
 | `js/main-menu.js` | Querformat-Hauptmenü ohne Scrollen: `refreshMainMenu()`, `openCharactersMenu()`, Knöpfe für Profil, Shop, Figuren, Rangliste und Spielstart. Lädt vor `js/game.js`. |
 | `js/config.js` | `GAME_CONFIG` (Emojis, Größen, Physik, Bombe, `dragThreshold`, Wald) |
 | `js/state.js` | Matter-Alias, DOM-Referenzen (`canvas`, `ctx`, `container`, `scoreEl`, …), `width`, `height`, `isPlaying`, `score`, `highScore`, `engine` |

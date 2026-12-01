@@ -67,8 +67,34 @@ function mpStarteScan(video, gefunden) {
   schritt();
 }
 
-// Malt den QR-Code mit weißem Rand und scharfen Kästchen
-function mpMaleQr(canvas, text) {
+// Helle Handys blenden manche Kameras (z. B. am Laptop). Keine Helligkeit passt immer,
+// darum wechselt der QR-Code sie von allein: erst länger weiß, dann grau, dann dunkel.
+const MP_QR_STUFEN = [
+  { farbe: '#ffffff', ms: 5000 },
+  { farbe: '#a0a0a0', ms: 3000 },
+  { farbe: '#606060', ms: 3000 }
+];
+let mpQrUhr = null;
+
+function mpZeigeQr(canvas, text) {
+  clearTimeout(mpQrUhr);
+  let nr = 0;
+  const weiter = () => {
+    const stufe = MP_QR_STUFEN[nr++ % MP_QR_STUFEN.length];
+    mpMaleQr(canvas, text, stufe.farbe);
+    mpQrUhr = setTimeout(weiter, stufe.ms);
+  };
+  weiter();
+}
+
+// Stoppt auch den Wechsel, sonst würde ein gelöschter Code wieder auftauchen
+function mpLoescheQr(canvas) {
+  clearTimeout(mpQrUhr);
+  canvas.width = canvas.height = 10;
+}
+
+// Malt den QR-Code mit hellem Rand und scharfen Kästchen
+function mpMaleQr(canvas, text, hell = '#ffffff') {
   const qr = qrcode(0, 'L'); // 0 = kleinste passende Größe
   qr.addData(text, 'Byte');
   qr.make();
@@ -77,7 +103,7 @@ function mpMaleQr(canvas, text) {
   const feld = Math.max(4, Math.floor(900 / (felder + rand * 2)));
   canvas.width = canvas.height = (felder + rand * 2) * feld;
   const stift = canvas.getContext('2d');
-  stift.fillStyle = '#ffffff';
+  stift.fillStyle = hell;
   stift.fillRect(0, 0, canvas.width, canvas.height);
   stift.fillStyle = '#000000';
   for (let y = 0; y < felder; y++) {

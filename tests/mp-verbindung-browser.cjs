@@ -97,6 +97,9 @@ const server = http.createServer((req, res) => {
       assert.equal(await p.evaluate(() => versuch.v.pc.getConfiguration().iceServers.length), 0);
       assert.ok(!/\d+\.\d+\.\d+\.\d+|\.local/.test(await p.locator('body').innerText()), 'Keine Adressen sichtbar');
     }
+    // Der Helligkeits-Wechsel darf gelöschte Codes nicht zurückbringen
+    await a.waitForTimeout(5500);
+    for (const p of [a, b]) assert.equal(await p.evaluate(() => document.getElementById('qr').width), 10);
     // 2. Emoji in beide Richtungen, kaputte Nachrichten werden ignoriert
     await a.locator('#emojis button').nth(1).click();
     await b.waitForFunction(() => document.getElementById('flug').textContent === '👻');
@@ -159,6 +162,20 @@ const server = http.createServer((req, res) => {
     await a.locator('#weiterBtn').click(); await film(b, a);
     await shown(a, 'verbunden'); await shown(b, 'verbunden');
     await a.locator('#abbruchBtn').click(); await shown(b, 'start');
+
+    // Jede Helligkeit kommt von allein dran und bleibt lesbar
+    const levels = await a.evaluate(async () => {
+      const c = document.createElement('canvas'); const seen = {}; const text = 'FZ' + 'aB3_'.repeat(33);
+      mpZeigeQr(c, text);
+      const end = performance.now() + 9000;
+      while (performance.now() < end) {
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+        if (!(d.data[0] in seen)) seen[d.data[0]] = jsQR(d.data, c.width, c.height, { inversionAttempts: 'dontInvert' })?.data === text;
+        await new Promise(r => setTimeout(r, 400));
+      }
+      mpLoescheQr(c); return seen;
+    });
+    assert.deepEqual(levels, { 96: true, 160: true, 255: true });
 
     // 8. Kamera verboten; Abbruch, während die Erlaubnis noch offen ist
     await a.evaluate(() => { window.denyCamera = true; });

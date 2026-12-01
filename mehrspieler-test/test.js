@@ -84,7 +84,7 @@ function beende(meiner, text) {
   el('protokoll').hidden = false;
   versuch = null;
   el('raumBtn').disabled = el('mitspielBtn').disabled = false;
-  el('qr').width = el('qr').height = 10; // Verbindungsdaten vom Bildschirm löschen
+  mpLoescheQr(el('qr')); // Verbindungsdaten vom Bildschirm löschen
   zeige('start');
   melde(text && text !== 'Abgebrochen' ? text : '');
 }
@@ -93,7 +93,7 @@ function beende(meiner, text) {
 function zeigeCode(meiner, text) {
   if (versuch !== meiner) return;
   const gastgeber = meiner.rolle === 'gastgeber';
-  mpMaleQr(el('qr'), text);
+  mpZeigeQr(el('qr'), text); // Wechselt von allein die Helligkeit
   el('qrTitel').textContent = gastgeber ? '1️⃣ Das ist QR 1' : '2️⃣ Das ist QR 2';
   el('weiterBtn').hidden = !gastgeber;
   el('wEigene').textContent = mpKandidatenArten(meiner.v.wege);
@@ -123,7 +123,7 @@ async function verarbeite(text) {
       zeige('zeigen');
       el('weiterBtn').hidden = true;
       el('qrTitel').textContent = '⏳ Verbinde …';
-      el('qr').width = el('qr').height = 10; // Verbrauchter Code
+      mpLoescheQr(el('qr')); // Verbrauchter Code
       if (meiner.v.verbunden) istVerbunden(meiner);
       else melde('QR 2 erkannt! Gleich geht es los … 🤞');
     } else {
@@ -151,7 +151,7 @@ function istVerbunden(meiner) {
     meiner.verbundenAt = performance.now();
     meiner.uhr = setInterval(() => messe(meiner), PING_MS);
     mpStoppeKamera(el('video'));
-    el('qr').width = el('qr').height = 10;
+    mpLoescheQr(el('qr'));
   }
   el('wStatus').textContent = 'Verbunden ✅';
   el('wStart').textContent = `${((meiner.verbundenAt - meiner.start) / 1000).toFixed(1)} s`;

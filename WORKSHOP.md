@@ -69,4 +69,6 @@ Zusätzlich je einmal: QR 2 erst nach 60 Sekunden scannen. Nach dem Laden der Se
 ✅ **Weiter mit Phase 1:** In mindestens einem vor Ort nutzbaren Netz klappt jede vorhandene Kombination in mindestens 4 von 5 Versuchen in unter 45 Sekunden, der Ping liegt meist unter 80 ms, und die Verbindung hält 5 Minuten.
 ❌ **Sonst:** Nicht umbauen, sondern mit dem Betreuer entscheiden. Klappt nur das Klub-WLAN nicht, trennt es vermutlich die Geräte voneinander (Client-Isolation, oft bei Gäste-WLAN). Dagegen hilft ein anderes Netz, aber kein Raum-Code.
 
+**Kamera liest schlecht (z. B. am Laptop)?** Helle Handys blenden die Kamera. Der QR-Code wechselt deshalb nach 5 Sekunden von allein zu Grau und dann zu Dunkel. Ruhig halten und einmal alle drei Stufen abwarten (ca. 11 Sekunden). Außerdem: weg von Lampe und Fenster, Handy leicht kippen, Display dunkler stellen.
+
 Die Ping-Werte zeigen Hin- und Rückweg. Die Werte verschwinden beim Schließen der Seite, also vorher eintragen. **Keine Namen und keine IP-Adressen notieren.** Vor jedem Workshop kurz prüfen, ob Chrome für WebRTC im lokalen Netz inzwischen eine Erlaubnis verlangt.
