@@ -138,3 +138,31 @@ function mpMaleQr(canvas, text, hell = '#ffffff', einfach = false) {
     }
   }
 }
+
+// 🖼️ Kamera klappt nicht? QR-Code aus einem Bildschirmfoto lesen.
+// Das Bild bleibt im Browser: nur kurz in mpScanCanvas, danach sofort gelöscht.
+async function mpLiesBild(datei) {
+  let bild;
+  try {
+    bild = await createImageBitmap(datei);
+  } catch (e) {
+    throw mpFehler('Das Bild kann ich nicht öffnen. Nimm ein Bildschirmfoto (PNG oder JPG). 🖼️');
+  }
+  const stift = mpScanCanvas.getContext('2d', { willReadFrequently: true });
+  try {
+    for (const max of [1600, 1000, 2400, 600]) { // Verschiedene Größen: jsQR mag weder zu kleine noch riesige Kästchen
+      const faktor = Math.min(1, max / Math.max(bild.width, bild.height));
+      const w = mpScanCanvas.width = Math.max(1, Math.round(bild.width * faktor));
+      const h = mpScanCanvas.height = Math.max(1, Math.round(bild.height * faktor));
+      stift.fillStyle = '#ffffff'; // Durchsichtige Bilder bekommen einen hellen Hintergrund
+      stift.fillRect(0, 0, w, h);
+      stift.drawImage(bild, 0, 0, w, h);
+      const code = jsQR(stift.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
+      if (code && code.data) return code.data;
+    }
+    return null;
+  } finally {
+    bild.close?.();
+    mpScanCanvas.width = mpScanCanvas.height = 1;
+  }
+}

@@ -124,6 +124,26 @@ const server = http.createServer((req, res) => {
     assert.match(await message(b), /Verbindung weg/);
     for (const p of [a, b]) assert.match(await p.locator('#versuche li').first().textContent(), /^✅/);
 
+    // 3b. 🖼️ Bild laden statt Kamera: Bildschirmfotos vom ganzen Gerät, in beide Richtungen
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mp-bild-'));
+    await a.evaluate(() => { window.cameraQr = null; }); await b.evaluate(() => { window.cameraQr = null; });
+    await a.locator('#raumBtn').click(); await shown(a, 'zeigen');
+    await b.locator('#mitspielBtn').click(); await shown(b, 'scannen');
+    assert.ok(await b.locator('#bildBtn').isVisible());
+    const leer = path.join(tmp, 'leer.png'); await b.screenshot({ path: leer });
+    await b.locator('#bildInput').setInputFiles(leer);
+    await b.waitForFunction(() => document.getElementById('meldung').textContent.includes('keinen QR-Code'));
+    const foto1 = path.join(tmp, 'qr1.png'); await a.screenshot({ path: foto1 });
+    await b.locator('#bildInput').setInputFiles(foto1); await shown(b, 'zeigen');
+    await a.locator('#weiterBtn').click(); await shown(a, 'scannen');
+    await b.waitForTimeout(5300); // Jetzt ist QR 2 grau
+    const foto2 = path.join(tmp, 'qr2.jpg'); await b.screenshot({ path: foto2, type: 'jpeg', quality: 60 });
+    await a.locator('#bildInput').setInputFiles(foto2);
+    await shown(a, 'verbunden'); await shown(b, 'verbunden');
+    await a.locator('#abbruchBtn').click(); await shown(b, 'start');
+    fs.rmSync(tmp, { recursive: true });
+    console.log('Bild laden: verbunden');
+
     // 4. Herzschlag: Die andere Seite verstummt ohne sauberes Beenden
     await bothCodes(a, b);
     await a.locator('#weiterBtn').click(); await film(b, a); await shown(b, 'verbunden'); await shown(a, 'verbunden');

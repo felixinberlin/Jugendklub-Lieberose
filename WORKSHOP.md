@@ -73,6 +73,8 @@ Zusätzlich je einmal: QR 2 erst nach 60 Sekunden scannen. Nach dem Laden der Se
 
 **🐢 Laptop erkennt das Handy nicht?** Auf dem **Handy** unter dem QR-Code auf **Langsamer Code** tippen: mehrere einfache Codes mit großen Kästchen, der Laptop sammelt alle Teile. Handy in die Bildmitte halten, bei Unschärfe weiter weg. Beide Geräte müssen die Seite vorher neu laden.
 
+**🖼️ Laptop-Kamera erkennt gar nichts?** Auf dem Laptop **Mitspielen** wählen, das Handy öffnet den Raum. Auf dem Handy ein Bildschirmfoto von QR 1 machen und per Kabel, Bluetooth oder Quick Share/AirDrop zum Laptop schicken, **nicht per Mail, Chat oder Cloud** (Verbindungsdaten gehen an keinen Server). Am Laptop **„Kamera klappt nicht? Bild laden“** und das Foto wählen. Das Handy scannt dann QR 2 vom Laptop-Bildschirm. QR 1 läuft nicht ab, darum diese Richtung. Danach das Foto auf beiden Geräten löschen. Prüft die Verbindung, nicht die Kamera: im Protokoll vermerken.
+
 **Kamera liest schlecht (z. B. am Laptop)?** Helle Handys blenden die Kamera. Der QR-Code wechselt deshalb nach 5 Sekunden von allein zu Grau und dann zu Dunkel. Ruhig halten und einmal alle drei Stufen abwarten (ca. 11 Sekunden). Außerdem: weg von Lampe und Fenster, Handy leicht kippen, Display dunkler stellen.
 
 Die Ping-Werte zeigen Hin- und Rückweg. Die Werte verschwinden beim Schließen der Seite, also vorher eintragen. **Keine Namen und keine IP-Adressen notieren.** Vor jedem Workshop kurz prüfen, ob Chrome für WebRTC im lokalen Netz inzwischen eine Erlaubnis verlangt.

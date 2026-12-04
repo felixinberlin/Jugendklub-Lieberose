@@ -246,6 +246,24 @@ el('zurueckBtn').addEventListener('click', () => {
   zeigeCode(versuch, versuch.v.text);
   melde('Das andere Gerät scannt QR 1.');
 });
+// 🖼️ QR-Code aus einem Bildschirmfoto statt mit der Kamera
+el('bildBtn').addEventListener('click', () => el('bildInput').click());
+el('bildInput').addEventListener('change', async () => {
+  const datei = el('bildInput').files[0];
+  el('bildInput').value = ''; // Dasselbe Bild darf noch mal gewählt werden
+  const meiner = versuch;
+  if (!datei || !meiner) return;
+  melde('Lese das Bild … 🖼️');
+  try {
+    const text = await mpLiesBild(datei);
+    if (versuch !== meiner) return;
+    if (!text) melde('Im Bild finde ich keinen QR-Code. Der ganze Code muss drauf sein. 🖼️');
+    else if (text.startsWith('FZT')) melde('Das ist nur ein Teil vom langsamen Code. Schalte auf dem anderen Gerät zurück zum normalen Code. ⚡');
+    else if (await verarbeite(text)) mpStoppeScan();
+  } catch (e) {
+    if (versuch === meiner) melde(e.mpText || MP_KLAPPT_NICHT);
+  }
+});
 el('abbruchBtn').addEventListener('click', () => { if (versuch) beende(versuch, 'Beendet. 👋'); });
 window.addEventListener('pagehide', () => { if (versuch) beende(versuch); });
 if (!mpGehtHier()) melde('Bitte öffne https://jugendklub.vercel.app/mehrspieler-test in Safari, Chrome oder Firefox. 🌐');
