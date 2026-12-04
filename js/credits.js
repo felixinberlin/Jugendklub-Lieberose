@@ -6,7 +6,7 @@
  * GAME_VERSION hochzählen (z. B. 2.22 → 2.23).
  */
 
-const GAME_VERSION = '4.6';
+const GAME_VERSION = '4.7';
 const REPO_URL = 'https://github.com/felixinberlin/Jugendklub-Lieberose';
 
 const WISHES = [
@@ -104,7 +104,8 @@ const WISHES = [
   { v: '4.3', text: 'Neue Einstellungen ⚙️: Gegner, Bot-Stärke, Gadgets & Ton · 🧪 RIESEN-ARENA zum Testen: Kamera folgt dir, Wischen = umschauen 👆, Mini-Karte 🗺️ & rote Pfeile zu den Gegnern 🔴' },
   { v: '4.4', text: 'Pause ⏸️ ist zurück: Weiter, Neu starten oder ab ins Hauptmenü 🏠 · wer raus ist, hat Ruhe 🤫 · Statistik nach jeder Runde: Platz, Zeit, Schaden, Treffer & K.o.s 📊' },
   { v: '4.5', text: 'Riesig für alle Arenen 🗺️: auch die Samurai-Arena wird zum breiten Panorama ⛩️' },
-  { v: '4.6', text: 'Spiel-Auswahl beim Start 🕹️ & neue Kartensammler-Demo 🃏👑 mit Gold-Boxen, Hefter, Ehren-Vitrine & Tausch-Markt!' }
+  { v: '4.6', text: 'Spiel-Auswahl beim Start 🕹️ & neue Kartensammler-Demo 🃏👑 mit Gold-Boxen, Hefter, Ehren-Vitrine & Tausch-Markt!' },
+  { v: '4.7', text: '300 Sammelkarten aus 6 Welten 🐉🌿🌀⚡, Open-Source-Motive, Aufreiß-Animationen ✂️✨, Geheimkarten 🔒, 12 geheime Positions-Kombos 🔮 & Anleitung 📖' }
 ];
 
 // Abspann-Inhalt einmal beim Laden bauen

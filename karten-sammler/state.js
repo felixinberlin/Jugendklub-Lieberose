@@ -1,19 +1,23 @@
 /**
- * 🧠 state.js – Reine Spiellogik, Boostersystem, Hefter, Marktplatz & Speicher
+ * 🧠 state.js – Reine Spiellogik, Boostersystem, Hefter, geheime Kombos, Marktplatz & Speicher
  *
  * Wichtige Prinzipien:
  * - Booster-Lebenszyklus: stored -> in_hand -> revealing -> completed
  *   Karten werden beim Öffnen EINMAL erzeugt und gespeichert (Neuladen verliert nichts).
  * - CardDefinition (KARTEN_CONFIG.cards) getrennt von CardInstance (im Inventar).
- * - Karten im Hefter oder in der Ehren-Vitrine sind beim Massenverkauf geschützt!
+ * - 12 geheime Positions-Kombos auf dem Tisch (3 Plätze) und im Buch-Runenkreis (4 Plätze).
+ * - Karten im Hefter, in der Tisch-Vitrine oder im Buch-Runenkreis sind vor Massenverkauf geschützt!
  */
 
 const KartenEngine = (() => {
   const RARITY_ORDER = ['rare', 'epic', 'mythic', 'secret', 'divine'];
 
+  let _defMapCache = null;
   function cardDefMap() {
+    if (_defMapCache && Object.keys(_defMapCache).length === KARTEN_CONFIG.cards.length) return _defMapCache;
     const map = Object.create(null);
     for (const c of KARTEN_CONFIG.cards) map[c.id] = c;
+    _defMapCache = map;
     return map;
   }
 
@@ -50,12 +54,74 @@ const KartenEngine = (() => {
     return RARITY_ORDER.indexOf(r);
   }
 
-  function cardSellValue(instance) {
+  function slotEntries(state, uidArray) {
+    const defs = cardDefMap();
+    const byUid = new Map(state.inventory.map(c => [c.uid, c]));
+    return uidArray.map(uid => {
+      if (!uid) return null;
+      const inst = byUid.get(uid);
+      if (!inst || !defs[inst.defId]) return null;
+      return { inst, def: defs[inst.defId] };
+    });
+  }
+
+  function evaluateCombos(state, awardDiscovery = false) {
+    const tableSlots = slotEntries(state, state.showcase || [null, null, null]);
+    const bookSlots = slotEntries(state, state.bookRuneSlots || [null, null, null, null]);
+    const activeCombos = [];
+    const newlyDiscovered = [];
+    if (!Array.isArray(state.discoveredCombos)) state.discoveredCombos = [];
+
+    let totalIncomeMultiplier = 1;
+    let extraPiggyCap = 0;
+    let extraShinyLuck = 0;
+    let naturSellMult = 1;
+
+    for (const combo of KARTEN_CONFIG.combos) {
+      const targetSlots = combo.where === 'table' ? tableSlots : bookSlots;
+      let matched = false;
+      try {
+        matched = Boolean(combo.match(targetSlots));
+      } catch (e) {
+        matched = false;
+      }
+      if (matched) {
+        activeCombos.push(combo);
+        if (combo.incomeMultBonus) totalIncomeMultiplier += combo.incomeMultBonus;
+        if (combo.capBonus) extraPiggyCap += combo.capBonus;
+        if (combo.shinyLuckBonus) extraShinyLuck += combo.shinyLuckBonus;
+        if (combo.naturSellBonus) naturSellMult += combo.naturSellBonus;
+
+        if (awardDiscovery && !state.discoveredCombos.includes(combo.id)) {
+          state.discoveredCombos.push(combo.id);
+          state.coins += combo.rewardCoins || 0;
+          state.jewels += combo.rewardJewels || 0;
+          newlyDiscovered.push(combo);
+        }
+      }
+    }
+
+    return {
+      activeCombos,
+      newlyDiscovered,
+      totalIncomeMultiplier: Number(totalIncomeMultiplier.toFixed(2)),
+      extraPiggyCap,
+      extraShinyLuck,
+      naturSellMult
+    };
+  }
+
+  function cardSellValue(instance, state = null) {
     const def = cardDefMap()[instance.defId];
     if (!def) return 0;
     const r = KARTEN_CONFIG.rarities[def.rarity];
     const f = KARTEN_CONFIG.finishes[instance.finish] || KARTEN_CONFIG.finishes.normal;
-    return Math.max(1, Math.round(r.baseValue * f.valueMult));
+    let mult = f.valueMult;
+    if (state && def.element === 'natur') {
+      const info = evaluateCombos(state, false);
+      mult *= info.naturSellMult;
+    }
+    return Math.max(1, Math.round(r.baseValue * mult));
   }
 
   function cardIncomePerSec(instance) {
@@ -66,11 +132,24 @@ const KartenEngine = (() => {
     return Number((r.incomePerSec * f.incomeMult).toFixed(2));
   }
 
+  function packBestRarity(pack) {
+    if (!pack || !Array.isArray(pack.cards) || !pack.cards.length) return 'rare';
+    const defs = cardDefMap();
+    let best = 'rare';
+    for (const c of pack.cards) {
+      const r = defs[c.defId]?.rarity || 'rare';
+      if (rarityRank(r) > rarityRank(best)) best = r;
+    }
+    return best;
+  }
+
   function rollPackCards(packDef, state, rng = Math.random) {
     const useClover = (state.powerUps.clover || 0) > 0;
     const useHolo = (state.powerUps.holoPolish || 0) > 0;
     if (useClover) state.powerUps.clover--;
     if (useHolo) state.powerUps.holoPolish--;
+
+    const comboInfo = state.inventory ? evaluateCombos(state, false) : { extraShinyLuck: 0 };
 
     const rWeights = { ...packDef.rarityWeights };
     if (useClover) {
@@ -80,10 +159,11 @@ const KartenEngine = (() => {
     }
 
     const fWeights = { ...packDef.finishWeights };
-    if (useClover) {
-      fWeights.holo = (fWeights.holo || 0) * 1.8;
-      fWeights.gold = (fWeights.gold || 0) * 1.8;
-      fWeights.shadow = (fWeights.shadow || 0) * 2.0;
+    const shinyBoost = (useClover ? 1.8 : 1) * (1 + (comboInfo.extraShinyLuck || 0));
+    if (shinyBoost > 1) {
+      fWeights.holo = (fWeights.holo || 0) * shinyBoost;
+      fWeights.gold = (fWeights.gold || 0) * shinyBoost;
+      fWeights.shadow = (fWeights.shadow || 0) * shinyBoost;
     }
 
     const cardsByRarity = Object.create(null);
@@ -141,7 +221,6 @@ const KartenEngine = (() => {
     const elements = Object.keys(KARTEN_CONFIG.elements);
     const defs = KARTEN_CONFIG.cards;
 
-    // 1) Element-Bonus-Käufer (zahlt +55% bis +75% für passendes Element)
     const el1 = elements[Math.floor(rng() * elements.length)];
     offers.push({
       id: makeUid('mkt', state),
@@ -153,8 +232,8 @@ const KartenEngine = (() => {
       desc: 'Zahlt +60 % mehr als der normale Laden!'
     });
 
-    // 2) Spezifischer Karten-Wunsch (+85 % Preis oder Juwelen-Bonus!)
-    const wantedDef = defs[Math.floor(rng() * defs.length)];
+    const wantedPool = defs.filter(d => d.rarity === 'rare' || d.rarity === 'epic');
+    const wantedDef = wantedPool[Math.floor(rng() * wantedPool.length)] || defs[0];
     offers.push({
       id: makeUid('mkt', state),
       kind: 'buy_specific',
@@ -166,19 +245,17 @@ const KartenEngine = (() => {
       desc: `Zahlt +85 % Coins + ${wantedDef.rarity === 'rare' ? 1 : 3} 💎 extra!`
     });
 
-    // 3) Tausch-Deal: 2x Selten -> 1x zufällige Episch-Karte
     const epicPool = defs.filter(d => d.rarity === 'epic');
-    const rewardEpic = epicPool[Math.floor(rng() * epicPool.length)];
+    const rewardEpic = epicPool[Math.floor(rng() * epicPool.length)] || defs[0];
     offers.push({
       id: makeUid('mkt', state),
       kind: 'trade_2rare_for_epic',
       npcName: names[2],
       rewardDefId: rewardEpic.id,
       title: `Tauscht 2× Selten → ${rewardEpic.emoji} ${rewardEpic.name}`,
-      desc: 'Gib 2 freie Seltene Karten (nicht im Hefter!) ab und bekomme eine Epische Karte.'
+      desc: 'Gib 2 freie Seltene Karten (nicht im Hefter/Tisch/Runen!) ab und bekomme eine Epische Karte.'
     });
 
-    // 4) Glitzer-Sammler: jede Holo/Gold/Schatten-Karte +70 %
     offers.push({
       id: makeUid('mkt', state),
       kind: 'buy_shiny',
@@ -193,7 +270,7 @@ const KartenEngine = (() => {
 
   function createInitialState() {
     const state = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       nextUid: 1,
       coins: KARTEN_CONFIG.startCoins,
       jewels: KARTEN_CONFIG.startJewels,
@@ -202,8 +279,10 @@ const KartenEngine = (() => {
       lastFreeRescueAt: 0,
       deskPacks: [],
       inventory: [],
-      binder: {},     // defId -> cardUid
-      showcase: [],   // max 3 cardUids
+      binder: {},
+      showcase: [null, null, null],
+      bookRuneSlots: [null, null, null, null],
+      discoveredCombos: [],
       powerUps: {
         clover: 0,
         holoPolish: 0,
@@ -222,7 +301,7 @@ const KartenEngine = (() => {
       state.deskPacks.push({
         uid: makeUid('pack', state),
         packId,
-        status: 'stored', // stored | in_hand | revealing
+        status: 'stored',
         revealIndex: 0,
         cards: null,
         boostInfo: null,
@@ -233,9 +312,26 @@ const KartenEngine = (() => {
     return state;
   }
 
+  function sanitizeFixedSlots(rawArr, size, validUids) {
+    const out = new Array(size).fill(null);
+    if (!Array.isArray(rawArr)) return out;
+    const seen = new Set();
+    for (let i = 0; i < size && i < rawArr.length; i++) {
+      const uid = rawArr[i];
+      if (typeof uid === 'string' && validUids.has(uid) && !seen.has(uid)) {
+        out[i] = uid;
+        seen.add(uid);
+      }
+    }
+    return out;
+  }
+
   function sanitizeState(raw) {
-    if (!raw || typeof raw !== 'object' || raw.schemaVersion !== 1) return createInitialState();
+    if (!raw || typeof raw !== 'object' || (raw.schemaVersion !== 1 && raw.schemaVersion !== 2)) {
+      return createInitialState();
+    }
     const base = createInitialState();
+    base.deskPacks = [];
     base.nextUid = Number.isSafeInteger(raw.nextUid) && raw.nextUid > 0 ? raw.nextUid : 100;
     base.coins = Number.isSafeInteger(raw.coins) && raw.coins >= 0 ? raw.coins : KARTEN_CONFIG.startCoins;
     base.jewels = Number.isSafeInteger(raw.jewels) && raw.jewels >= 0 ? raw.jewels : KARTEN_CONFIG.startJewels;
@@ -259,8 +355,12 @@ const KartenEngine = (() => {
       }
     }
 
-    base.showcase = Array.isArray(raw.showcase)
-      ? [...new Set(raw.showcase.filter(uid => validUids.has(uid)))].slice(0, KARTEN_CONFIG.showcaseSlots)
+    base.showcase = sanitizeFixedSlots(raw.showcase, KARTEN_CONFIG.showcaseSlots, validUids);
+    base.bookRuneSlots = sanitizeFixedSlots(raw.bookRuneSlots, KARTEN_CONFIG.bookRuneSlots, validUids);
+
+    const validComboIds = new Set(KARTEN_CONFIG.combos.map(c => c.id));
+    base.discoveredCombos = Array.isArray(raw.discoveredCombos)
+      ? [...new Set(raw.discoveredCombos.filter(id => validComboIds.has(id)))]
       : [];
 
     base.deskPacks = Array.isArray(raw.deskPacks)
@@ -310,7 +410,8 @@ const KartenEngine = (() => {
   }
 
   function piggyCap(state) {
-    return KARTEN_CONFIG.piggyBaseCap + (state.powerUps.piggy || 0) * 350;
+    const comboInfo = evaluateCombos(state, false);
+    return KARTEN_CONFIG.piggyBaseCap + (state.powerUps.piggy || 0) * 350 + comboInfo.extraPiggyCap;
   }
 
   function showcaseRatePerSec(state) {
@@ -318,11 +419,13 @@ const KartenEngine = (() => {
     const byUid = new Map(state.inventory.map(c => [c.uid, c]));
     let total = 0;
     for (const uid of state.showcase) {
+      if (!uid) continue;
       const card = byUid.get(uid);
       if (card) total += cardIncomePerSec(card);
     }
     const magnetMult = 1 + (state.powerUps.magnet || 0) * 0.25;
-    return Number((total * magnetMult).toFixed(2));
+    const comboInfo = evaluateCombos(state, false);
+    return Number((total * magnetMult * comboInfo.totalIncomeMultiplier).toFixed(2));
   }
 
   function tickPassiveIncome(state, now = Date.now()) {
@@ -454,21 +557,32 @@ const KartenEngine = (() => {
     const card = target.cards[target.revealIndex];
     const alreadyHadDef = state.inventory.some(c => c.defId === card.defId);
     state.inventory.push(card);
-    // Erste Kopie einer Karte automatisch in den Hefter legen, wenn der Platz noch leer ist!
     if (!state.binder[card.defId]) {
       state.binder[card.defId] = card.uid;
     }
     target.revealIndex++;
     const done = target.revealIndex >= target.cards.length;
+    const def = cardDefMap()[card.defId];
     return {
       ok: true,
       card,
       isNewDef: !alreadyHadDef,
+      wasHidden: Boolean(!alreadyHadDef && def && def.hidden),
       index: target.revealIndex,
       total: target.cards.length,
       done,
       pack: target
     };
+  }
+
+  function revealAllRemainingCards(state, packUid) {
+    const revealed = [];
+    let res = revealNextCard(state, packUid);
+    while (res.ok) {
+      revealed.push(res);
+      res = revealNextCard(state, packUid);
+    }
+    return { ok: revealed.length > 0, revealed };
   }
 
   function finishPack(state, packUid) {
@@ -484,7 +598,8 @@ const KartenEngine = (() => {
   }
 
   function isProtectedCard(state, cardUid) {
-    if (state.showcase.includes(cardUid)) return true;
+    if ((state.showcase || []).includes(cardUid)) return true;
+    if ((state.bookRuneSlots || []).includes(cardUid)) return true;
     return Object.values(state.binder).includes(cardUid);
   }
 
@@ -499,19 +614,62 @@ const KartenEngine = (() => {
     return { ok: true, inBinder: true, msg: 'In deinen Hefter einsortiert!' };
   }
 
-  function toggleShowcaseCard(state, cardUid) {
+  function placeInSlotArray(state, arrKey, slotCount, slotIndex, cardUid) {
+    if (slotIndex < 0 || slotIndex >= slotCount) return { ok: false, msg: 'Ungültiger Platz.' };
     const card = state.inventory.find(c => c.uid === cardUid);
     if (!card) return { ok: false, msg: 'Karte nicht gefunden.' };
+    const arr = state[arrKey];
+    const existingIdx = arr.indexOf(cardUid);
+    if (existingIdx !== -1 && existingIdx !== slotIndex) {
+      arr[existingIdx] = null;
+    }
+    arr[slotIndex] = cardUid;
+    const comboResult = evaluateCombos(state, true);
+    return { ok: true, comboResult };
+  }
+
+  function placeInShowcaseSlot(state, slotIndex, cardUid) {
+    const res = placeInSlotArray(state, 'showcase', KARTEN_CONFIG.showcaseSlots, slotIndex, cardUid);
+    if (!res.ok) return res;
+    const label = ['Links', 'Mitte', 'Rechts'][slotIndex];
+    const discovered = res.comboResult.newlyDiscovered;
+    const msg = discovered.length
+      ? `🎉 GEHEIM-KOMBO ENTDECKT: ${discovered[0].icon} ${discovered[0].name} (+${discovered[0].rewardCoins} 🪙, +${discovered[0].rewardJewels} 💎)!`
+      : `Karte auf Tisch-Platz ${slotIndex + 1} (${label}) gelegt!`;
+    return { ok: true, msg, comboResult: res.comboResult };
+  }
+
+  function clearShowcaseSlot(state, slotIndex) {
+    if (slotIndex < 0 || slotIndex >= KARTEN_CONFIG.showcaseSlots) return { ok: false };
+    state.showcase[slotIndex] = null;
+    return { ok: true, msg: 'Tisch-Platz geleert.' };
+  }
+
+  function placeInBookRuneSlot(state, slotIndex, cardUid) {
+    const res = placeInSlotArray(state, 'bookRuneSlots', KARTEN_CONFIG.bookRuneSlots, slotIndex, cardUid);
+    if (!res.ok) return res;
+    const label = ['Nord ⬆️', 'West ⬅️', 'Ost ➡️', 'Süd ⬇️'][slotIndex];
+    const discovered = res.comboResult.newlyDiscovered;
+    const msg = discovered.length
+      ? `🎉 RUNEN-KOMBO ENTDECKT: ${discovered[0].icon} ${discovered[0].name} (+${discovered[0].rewardCoins} 🪙, +${discovered[0].rewardJewels} 💎)!`
+      : `Karte in Buch-Runenplatz ${label} gesteckt!`;
+    return { ok: true, msg, comboResult: res.comboResult };
+  }
+
+  function clearBookRuneSlot(state, slotIndex) {
+    if (slotIndex < 0 || slotIndex >= KARTEN_CONFIG.bookRuneSlots) return { ok: false };
+    state.bookRuneSlots[slotIndex] = null;
+    return { ok: true, msg: 'Buch-Runenplatz geleert.' };
+  }
+
+  function toggleShowcaseCard(state, cardUid) {
     const idx = state.showcase.indexOf(cardUid);
-    if (idx !== -1) {
-      state.showcase.splice(idx, 1);
-      return { ok: true, inShowcase: false, msg: 'Aus der Ehren-Vitrine genommen.' };
+    if (idx !== -1) return clearShowcaseSlot(state, idx);
+    const freeIdx = state.showcase.findIndex(u => !u);
+    if (freeIdx === -1) {
+      return { ok: false, msg: `Alle ${KARTEN_CONFIG.showcaseSlots} Tisch-Plätze sind voll! Wähle Platz 1, 2 oder 3.` };
     }
-    if (state.showcase.length >= KARTEN_CONFIG.showcaseSlots) {
-      return { ok: false, msg: `In der Vitrine ist nur Platz für ${KARTEN_CONFIG.showcaseSlots} Karten! Nimm erst eine heraus.` };
-    }
-    state.showcase.push(cardUid);
-    return { ok: true, inShowcase: true, msg: 'In die Ehren-Vitrine gestellt — verdient jetzt Coins/Sek.!' };
+    return placeInShowcaseSlot(state, freeIdx, cardUid);
   }
 
   function removeCardFromAllSlots(state, cardUid) {
@@ -519,11 +677,12 @@ const KartenEngine = (() => {
     if (idx === -1) return null;
     const [removed] = state.inventory.splice(idx, 1);
     if (state.binder[removed.defId] === cardUid) {
-      // Falls noch ein Duplikat existiert, bleibt der Hefter leer (spielerentscheidung) oder sauber gelöscht
       delete state.binder[removed.defId];
     }
     const sIdx = state.showcase.indexOf(cardUid);
-    if (sIdx !== -1) state.showcase.splice(sIdx, 1);
+    if (sIdx !== -1) state.showcase[sIdx] = null;
+    const bIdx = state.bookRuneSlots.indexOf(cardUid);
+    if (bIdx !== -1) state.bookRuneSlots[bIdx] = null;
     return removed;
   }
 
@@ -531,9 +690,9 @@ const KartenEngine = (() => {
     const card = state.inventory.find(c => c.uid === cardUid);
     if (!card) return { ok: false, msg: 'Karte nicht im Inventar.' };
     if (!force && isProtectedCard(state, cardUid)) {
-      return { ok: false, needsConfirm: true, msg: 'Diese Karte steckt in deinem Hefter oder deiner Vitrine!' };
+      return { ok: false, needsConfirm: true, msg: 'Diese Karte steckt in deinem Hefter, auf dem Tisch oder im Runenkreis!' };
     }
-    const price = cardSellValue(card);
+    const price = cardSellValue(card, state);
     removeCardFromAllSlots(state, cardUid);
     state.coins += price;
     state.stats.totalSoldCoins += price;
@@ -547,11 +706,11 @@ const KartenEngine = (() => {
   function sellAllDuplicates(state) {
     const free = getSellableDuplicates(state);
     if (!free.length) {
-      return { ok: false, count: 0, gained: 0, msg: 'Keine freien Doppelten zum Verkaufen (Hefter & Vitrine sind geschützt)!' };
+      return { ok: false, count: 0, gained: 0, msg: 'Keine freien Doppelten zum Verkaufen (Hefter, Tisch & Runen sind geschützt)!' };
     }
     let gained = 0;
     for (const c of free) {
-      gained += cardSellValue(c);
+      gained += cardSellValue(c, state);
       removeCardFromAllSlots(state, c.uid);
     }
     state.coins += gained;
@@ -585,7 +744,7 @@ const KartenEngine = (() => {
 
     if (offer.kind === 'trade_2rare_for_epic') {
       if (candidates.length < 2) {
-        return { ok: false, msg: 'Du brauchst 2 freie Seltene Karten (außerhalb von Hefter & Vitrine)!' };
+        return { ok: false, msg: 'Du brauchst 2 freie Seltene Karten (außerhalb von Hefter, Tisch & Runen)!' };
       }
       const chosen = candidates.slice(0, 2);
       for (const c of chosen) removeCardFromAllSlots(state, c.uid);
@@ -605,12 +764,12 @@ const KartenEngine = (() => {
     }
 
     if (!candidates.length) {
-      return { ok: false, msg: 'Keine passende freie Karte außerhalb von Hefter & Vitrine!' };
+      return { ok: false, msg: 'Keine passende freie Karte außerhalb von Hefter, Tisch & Runen!' };
     }
     const targetCard = cardUid ? candidates.find(c => c.uid === cardUid) : candidates[0];
     if (!targetCard) return { ok: false, msg: 'Diese Karte passt nicht zum Angebot.' };
 
-    const coins = Math.round(cardSellValue(targetCard) * (offer.multiplier || 1.5));
+    const coins = Math.round(cardSellValue(targetCard, state) * (offer.multiplier || 1.5));
     const jewels = offer.bonusJewels || 0;
     removeCardFromAllSlots(state, targetCard.uid);
     state.coins += coins;
@@ -667,6 +826,8 @@ const KartenEngine = (() => {
     powerUpDefMap,
     cardSellValue,
     cardIncomePerSec,
+    packBestRarity,
+    evaluateCombos,
     createInitialState,
     sanitizeState,
     loadState,
@@ -683,9 +844,14 @@ const KartenEngine = (() => {
     putBackPack,
     openPackInHand,
     revealNextCard,
+    revealAllRemainingCards,
     finishPack,
     isProtectedCard,
     toggleBinderCard,
+    placeInShowcaseSlot,
+    clearShowcaseSlot,
+    placeInBookRuneSlot,
+    clearBookRuneSlot,
     toggleShowcaseCard,
     sellCardShop,
     getSellableDuplicates,

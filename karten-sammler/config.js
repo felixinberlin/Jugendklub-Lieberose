@@ -1,34 +1,33 @@
 /**
- * ⚙️ config.js – Live-Vibecoding-Zentrale für den Kartensammler
+ * ⚙️ config.js – Live-Vibecoding-Zentrale für den Kartensammler (300 Karten + Geheim-Kombos)
  *
  * Alle Werte sind auf einen Blick veränderbar:
  * - Startgeld & Gratis-Schutz (damit niemand pleite steckenbleibt)
  * - 4 Booster-Pack-Stufen (inkl. Gold-Box & God-Box)
  * - 5 Seltenheiten (wie in The Fightzone) + 4 Glitzer-Varianten
- * - 30 Grund-Karten (Fightzone-Helden + Pflanzenmonster + Zeitreise/Magie)
- * - Power-Ups, Vitrine (Geld pro Sekunde) & Bot-Marktplatz
+ * - 300 Grund-Karten aus KARTEN_KATALOG (cards-data.js)
+ * - 12 geheime Positions-Kombos (6 auf dem Tisch, 6 im Buch-Runenkreis)
  */
 
 const KARTEN_CONFIG = {
-  version: '0.1-demo',
+  version: '0.2-300cards',
   storageKey: 'lieberose_kartensammler_v1',
 
-  // Schalter für die Entscheidungs-Runde mit den Kindern
   features: {
-    passiveIncomeEnabled: true, // Vitrine: Karten machen Coins pro Sekunde
-    shopSellEnabled: true,      // Laden: Direkter Ankauf gegen Coins
-    marketEnabled: true,        // Marktplatz: Simulierte Computer-Sammler (Bots)
-    powerUpsEnabled: true       // Power-Ups zum Kaufen
+    passiveIncomeEnabled: true,
+    shopSellEnabled: true,
+    marketEnabled: true,
+    powerUpsEnabled: true
   },
 
-  startCoins: 450,
-  startJewels: 15,
-  starterFreePacks: ['starter'],
+  startCoins: 550,
+  startJewels: 20,
+  starterFreePacks: ['starter', 'rare'],
   rescueMinCoins: 100,
   jewelExchange: { jewels: 10, coins: 400 },
 
-  // Ehren-Vitrine (Geld pro Sekunde)
   showcaseSlots: 3,
+  bookRuneSlots: 4,
   piggyBaseCap: 400,
   maxOfflineIncomeSeconds: 180,
 
@@ -41,10 +40,10 @@ const KARTEN_CONFIG = {
   },
 
   finishes: {
-    normal: { id: 'normal', label: 'Standard',        icon: '🃏', valueMult: 1.0, incomeMult: 1.0 },
-    holo:   { id: 'holo',   label: 'Regenbogen-Holo', icon: '🌈', valueMult: 1.6, incomeMult: 1.5 },
-    gold:   { id: 'gold',   label: 'Goldrand',        icon: '✨', valueMult: 2.2, incomeMult: 2.0 },
-    shadow: { id: 'shadow', label: 'Schatten-Glitzer',icon: '🔮', valueMult: 3.0, incomeMult: 2.8 }
+    normal: { id: 'normal', label: 'Standard',         icon: '🃏', valueMult: 1.0, incomeMult: 1.0 },
+    holo:   { id: 'holo',   label: 'Regenbogen-Holo',  icon: '🌈', valueMult: 1.6, incomeMult: 1.5 },
+    gold:   { id: 'gold',   label: 'Goldrand',         icon: '✨', valueMult: 2.2, incomeMult: 2.0 },
+    shadow: { id: 'shadow', label: 'Schatten-Glitzer', icon: '🔮', valueMult: 3.0, incomeMult: 2.8 }
   },
 
   elements: {
@@ -56,6 +55,15 @@ const KARTEN_CONFIG = {
     gold:   { id: 'gold',   label: 'Gold',   icon: '🪙', color: '#f59e0b' }
   },
 
+  worlds: [
+    { id: 'Fightzone',       label: '🥊 Fightzone',     desc: 'Helden, Waffen & Arenen aus Lieberose (#001–#030)' },
+    { id: 'Pflanzen-Welt',   label: '🌿 Pflanzen-Welt', desc: 'Fleischfresser, Donner-Ranken & Urwälder (#031–#085)' },
+    { id: 'Teleport & Zeit', label: '🌀 Teleport & Zeit', desc: 'Portale, Sanduhren & Galaxien (#086–#140)' },
+    { id: 'Drachen-Reich',   label: '🐉 Drachen-Reich', desc: 'Wyvern, Hydras & Feuer-Legenden (#141–#195)' },
+    { id: 'Mythologie',      label: '⚡ Mythologie',    desc: 'Götter, Monster & alte Sagen (#196–#250)' },
+    { id: 'Schatzkammer',    label: '👑 Schatzkammer',  desc: 'Tränke, Runen, Mimiks & Gold-Relikte (#251–#300)' }
+  ],
+
   packs: [
     {
       id: 'starter',
@@ -66,7 +74,7 @@ const KARTEN_CONFIG = {
       currency: 'coins',
       cardsPerPack: 5,
       luckLabel: '1× Glück',
-      desc: 'Günstiger Einstieg für neue Sammler mit 5 Karten.',
+      desc: 'Günstiger Einstieg aus allen 300 Karten.',
       rarityWeights: { rare: 74, epic: 20, mythic: 5, secret: 0.9, divine: 0.1 },
       finishWeights: { normal: 84, holo: 10, gold: 4.5, shadow: 1.5 },
       guaranteedMinRarity: null,
@@ -161,47 +169,176 @@ const KARTEN_CONFIG = {
     }
   ],
 
-  // 30 Grund-Karten: Kombination aus Fightzone-Stars & neuen Pflanzen/Fabel/Zeitreise-Ideen
-  cards: [
-    // --- SELTEN (10) ---
-    { id: 'mais', name: 'Wütender Mais', num: 1, rarity: 'rare', element: 'natur', world: 'Fightzone', image: '../mais.png', emoji: '🌽', bg: ['#14532d', '#eab308'], lore: 'Verteilt knuspriges Popcorn im ganzen Garten.' },
-    { id: 'katze', name: 'Wilde Katze', num: 2, rarity: 'rare', element: 'natur', world: 'Fightzone', image: '../katze.png', emoji: '🐱', bg: ['#7c2d12', '#f97316'], lore: 'Schwingt ihre Stachelkeule blitzschnell.' },
-    { id: 'maus', name: 'Krieger-Maus', num: 3, rarity: 'rare', element: 'zeit', world: 'Fightzone', image: '../maus.png', emoji: '🐭', bg: ['#1e3a8a', '#60a5fa'], lore: 'Flitzt in jedes Versteck, bevor jemand blinzelt.' },
-    { id: 'ranke', name: 'Donner-Ranke', num: 4, rarity: 'rare', element: 'natur', world: 'Pflanzen-Welt', emoji: '🌱⚡', bg: ['#064e3b', '#4ade80'], lore: 'Eine Pflanze, die kleine Blitze aus Blättern schießt.' },
-    { id: 'gurke', name: 'Lieberoser Turbo-Gurke', num: 5, rarity: 'rare', element: 'natur', world: 'Spreewald', emoji: '🥒🚀', bg: ['#14532d', '#22c55e'], lore: 'Eingelegt in geheimer Raketen-Limonade.' },
-    { id: 'kaktus', name: 'Kristall-Kaktus', num: 6, rarity: 'rare', element: 'gold', world: 'Wüste', emoji: '🌵💎', bg: ['#1e293b', '#38bdf8'], lore: 'Seine Stacheln funkeln wie kleine Diamanten.' },
-    { id: 'pilz', name: 'Sprung-Pilz', num: 7, rarity: 'rare', element: 'natur', world: 'Zauberwald', emoji: '🍄✨', bg: ['#581c87', '#f472b6'], lore: 'Katapultiert Sammler hoch bis in die Baumkronen.' },
-    { id: 'funken_fuchs', name: 'Funken-Fuchs', num: 8, rarity: 'rare', element: 'feuer', world: 'Zauberwald', emoji: '🦊🔥', bg: ['#7f1d1d', '#fb923c'], lore: 'Hinterlässt glühende Pfotenabdrücke im Gras.' },
-    { id: 'uhr_käfer', name: 'Tick-Tack-Käfer', num: 9, rarity: 'rare', element: 'zeit', world: 'Zeitreise', emoji: '🪲⏳', bg: ['#0f172a', '#0ea5e9'], lore: 'Kann jede Uhr um drei Sekunden zurückdrehen.' },
-    { id: 'münz_kröte', name: 'Münz-Kröte', num: 10, rarity: 'rare', element: 'gold', world: 'Schatz-See', emoji: '🐸🪙', bg: ['#713f12', '#facc15'], lore: 'Quakt besonders laut, wenn eine Gold-Box in der Nähe ist.' },
+  cards: typeof KARTEN_KATALOG !== 'undefined' ? KARTEN_KATALOG : [],
 
-    // --- EPISCH (8) ---
-    { id: 'kobold', name: 'Schatz-Kobold', num: 11, rarity: 'epic', element: 'gold', world: 'Fightzone', image: '../kobold.png', emoji: '🧌', bg: ['#14532d', '#facc15'], lore: 'Bewacht seinen Goldsack mit gezackter Klinge.' },
-    { id: 'fledermaus', name: 'Nacht-Fledermaus', num: 12, rarity: 'epic', element: 'kosmos', world: 'Fightzone', image: '../fledermaus.png', emoji: '🦇', bg: ['#312e81', '#a855f7'], lore: 'Segelt lautlos unter dem roten Blutmond.' },
-    { id: 'musiala', name: 'GOAT #10', num: 13, rarity: 'epic', element: 'sturm', world: 'Fightzone', image: '../goat.png', emoji: '⚽', bg: ['#0f172a', '#eab308'], lore: 'Dribbelt an drei Abwehrspielern gleichzeitig vorbei.' },
-    { id: 'fleischi', name: 'Schnapp-Blume', num: 14, rarity: 'epic', element: 'natur', world: 'Pflanzen-Welt', emoji: '🪴🦷', bg: ['#065f46', '#a3e635'], lore: 'Frisst am liebsten doppelte Karten zum Frühstück.' },
-    { id: 'teleport_krake', name: 'Teleport-Krake', num: 15, rarity: 'epic', element: 'zeit', world: 'Zeitreise', emoji: '🐙🌀', bg: ['#1e1b4b', '#38bdf8'], lore: 'Jeder Arm greift in eine andere Dimension.' },
-    { id: 'lava_lotus', name: 'Lava-Lotus', num: 16, rarity: 'epic', element: 'feuer', world: 'Vulkan-Garten', emoji: '🪷🔥', bg: ['#7c2d12', '#ef4444'], lore: 'Blüht nur dort, wo echte Magma-Steine glühen.' },
-    { id: 'nebel_eule', name: 'Nebel-Eule', num: 17, rarity: 'epic', element: 'kosmos', world: 'Zauberwald', emoji: '🦉🌙', bg: ['#1e293b', '#c084fc'], lore: 'Sieht die seltensten Karten schon durch die Verpackung.' },
-    { id: 'sturm_hirsch', name: 'Sturm-Hirsch', num: 18, rarity: 'epic', element: 'sturm', world: 'Zauberwald', emoji: '🦌⚡', bg: ['#172554', '#facc15'], lore: 'Sein Geweih leuchtet vor jedem Gewitter.' },
+  // 12 Geheime Positions-Kombos (genaue Plätze entscheiden!)
+  combos: [
+    // --- 6 TISCH-KOMBOS: [0: Links, 1: Mitte, 2: Rechts] ---
+    {
+      id: 'ur_fightzone',
+      name: 'Trio der ersten Stunde',
+      icon: '🥊',
+      where: 'table',
+      riddle: 'Tisch: Links der Schatz-Kobold, in der Mitte der Wütende Mais, rechts die Wilde Katze.',
+      bonusText: '+30 % Vitrine-Tempo',
+      incomeMultBonus: 0.30,
+      rewardCoins: 180,
+      rewardJewels: 3,
+      match: (slots) => slots[0]?.def.id === 'kobold' && slots[1]?.def.id === 'mais' && slots[2]?.def.id === 'katze'
+    },
+    {
+      id: 'sturm_duo',
+      name: 'Doppel-Sturm #10 & #19',
+      icon: '⚽',
+      where: 'table',
+      riddle: 'Tisch: Musialla #10 links, Yamal #19 rechts – dazwischen eine beliebige Sturm-Karte ⚡!',
+      bonusText: '+40 % Vitrine-Tempo',
+      incomeMultBonus: 0.40,
+      rewardCoins: 250,
+      rewardJewels: 4,
+      match: (slots) => slots[0]?.def.id === 'musiala' && slots[1]?.def.element === 'sturm' && slots[2]?.def.id === 'yamal'
+    },
+    {
+      id: 'drachen_herz',
+      name: 'Feuer-Zange um den Drachen',
+      icon: '🐉',
+      where: 'table',
+      riddle: 'Tisch: Ein Drache genau in der Mitte – links und rechts je eine Feuer-Karte 🔥!',
+      bonusText: '+35 % Vitrine-Tempo',
+      incomeMultBonus: 0.35,
+      rewardCoins: 220,
+      rewardJewels: 4,
+      match: (slots) => slots[0]?.def.element === 'feuer' && slots[1]?.def.tags.includes('dragon') && slots[2]?.def.element === 'feuer'
+    },
+    {
+      id: 'spreewald_krone',
+      name: 'Spreewald-Geheimnis',
+      icon: '🥒',
+      where: 'table',
+      riddle: 'Tisch: Eine Gurken-Karte in der Mitte – eingerahmt von zwei Pflanzen 🌿 links und rechts!',
+      bonusText: '+25 % Verkaufswert auf Natur-Karten',
+      naturSellBonus: 0.25,
+      rewardCoins: 160,
+      rewardJewels: 3,
+      match: (slots) => slots[0]?.def.tags.includes('plant') && slots[1]?.def.tags.includes('gurke') && slots[2]?.def.tags.includes('plant')
+    },
+    {
+      id: 'zeit_portal',
+      name: 'Zwillings-Portal-Sprung',
+      icon: '🌀',
+      where: 'table',
+      riddle: 'Tisch: Links und rechts je eine Portal-Karte – in der Mitte eine Zeit-Karte ⏳!',
+      bonusText: '+45 % Vitrine-Tempo',
+      incomeMultBonus: 0.45,
+      rewardCoins: 260,
+      rewardJewels: 5,
+      match: (slots) => slots[0]?.def.tags.includes('portal') && slots[1]?.def.element === 'zeit' && slots[2]?.def.tags.includes('portal')
+    },
+    {
+      id: 'olymp_thron',
+      name: 'Rat der Drei Brüder',
+      icon: '⚡',
+      where: 'table',
+      riddle: 'Tisch: Hades links, Zeus genau auf dem Thron in der Mitte, Poseidon rechts!',
+      bonusText: '+80 % Vitrine-Tempo',
+      incomeMultBonus: 0.80,
+      rewardCoins: 600,
+      rewardJewels: 12,
+      match: (slots) => slots[0]?.def.id === 'hades' && slots[1]?.def.id === 'zeus' && slots[2]?.def.id === 'poseidon'
+    },
 
-    // --- MYTHISCH (6) ---
-    { id: 'goblin', name: 'Lava-Goblin', num: 19, rarity: 'mythic', element: 'feuer', world: 'Fightzone', image: '../goblin.png', emoji: '👺', bg: ['#7f1d1d', '#f97316'], lore: 'Schleudert seinen glühenden Dreizack durch die Arena.' },
-    { id: 'yamal', name: 'Gold-Stürmer #19', num: 20, rarity: 'mythic', element: 'sturm', world: 'Fightzone', image: '../yamal.png', emoji: '🌟', bg: ['#7f1d1d', '#facc15'], lore: 'Trifft den Winkel mit purer Sternen-Energie.' },
-    { id: 'chrono_fuchs', name: 'Chrono-Fuchs', num: 21, rarity: 'mythic', element: 'zeit', world: 'Zeitreise', emoji: '🦊⏳', bg: ['#0c4a6e', '#f43f5e'], lore: 'Springt durch Portale von gestern nach morgen.' },
-    { id: 'weltenbaum', name: 'Weltenbaum-Wächter', num: 22, rarity: 'mythic', element: 'natur', world: 'Pflanzen-Welt', emoji: '🌳👑', bg: ['#052e16', '#fbbf24'], lore: 'Jedes Blatt auf seiner Krone ist eine echte Goldmünze.' },
-    { id: 'portal_phönix', name: 'Portal-Phönix', num: 23, rarity: 'mythic', element: 'feuer', world: 'Magie-Welt', emoji: '🐦‍🔥🌀', bg: ['#881337', '#fb923c'], lore: 'Schlüpft aus brennenden Sternenstaub-Packs.' },
-    { id: 'schatz_mimik', name: 'Gold-Truhen-Mimik', num: 24, rarity: 'mythic', element: 'gold', world: 'Schatz-Kammer', emoji: '🧰💎', bg: ['#78350f', '#fde047'], lore: 'Sieht aus wie eine Gold-Box, schnappt aber freundlich zurück.' },
-
-    // --- SECRET (3) ---
-    { id: 'drache', name: 'Feuersturm-Drache', num: 25, rarity: 'secret', element: 'feuer', world: 'Fightzone', image: '../drache.png', emoji: '🐉', bg: ['#0f172a', '#ef4444'], lore: 'Seine Flügel schlagen Funken über den gesamten Nachthimmel.' },
-    { id: 'astronaut_katze', name: 'Sternen-Katze', num: 26, rarity: 'secret', element: 'kosmos', world: 'Weltall', emoji: '🐱🪐', bg: ['#090d16', '#e2e8f0'], lore: 'Schwebt durch Galaxien auf der Suche nach Glitzer-Fischen.' },
-    { id: 'zeit_meister_baum', name: 'Ewiger Bonsai', num: 27, rarity: 'secret', element: 'zeit', world: 'Zeitreise', emoji: '🎋🕰️', bg: ['#18181b', '#38bdf8'], lore: 'Wächst rückwärts und blüht immer genau um Mitternacht.' },
-
-    // --- DIVINE (3) ---
-    { id: 'zeus', name: 'Donnergott ZEUS', num: 28, rarity: 'divine', element: 'sturm', world: 'Fightzone', image: '../zeus.png', emoji: '⚡', bg: ['#422006', '#fde047'], lore: 'Lässt goldene Blitze direkt auf den Sammler-Tisch regnen.' },
-    { id: 'hades', name: 'Schattenherr HADES', num: 29, rarity: 'divine', element: 'kosmos', world: 'Fightzone', image: '../hades.png', emoji: '💀', bg: ['#022c22', '#34d399'], lore: 'Hütet grünes Seelenfeuer und die seltensten Karten der Welt.' },
-    { id: 'kaiser_gurke', name: 'Gold-Kaiser von Lieberose', num: 30, rarity: 'divine', element: 'gold', world: 'Jugendklub', emoji: '👑🥒✨', bg: ['#451a03', '#facc15'], lore: 'Die sagenumwobene Hauptkarte aus dem Herzen Brandenburgs!' }
+    // --- 6 BUCH-RUNENKREIS-KOMBOS: [0: Nord ⬆️, 1: West ⬅️, 2: Ost ➡️, 3: Süd ⬇️] ---
+    {
+      id: 'weltenbaum_wurzeln',
+      name: 'Krone & Wurzeln',
+      icon: '🌳',
+      where: 'book',
+      riddle: 'Buch-Runen: Ein Baum im Norden ⬆️, Natur in West ⬅️ & Ost ➡️, ein Pilz im Süden ⬇️.',
+      bonusText: '+300 Platz im Sparschwein',
+      capBonus: 300,
+      rewardCoins: 200,
+      rewardJewels: 4,
+      match: (slots) =>
+        slots[0]?.def.tags.includes('tree') &&
+        slots[1]?.def.element === 'natur' &&
+        slots[2]?.def.element === 'natur' &&
+        slots[3]?.def.tags.includes('fungi')
+    },
+    {
+      id: 'kompass_elemente',
+      name: 'Kompass der Vier Elemente',
+      icon: '🧭',
+      where: 'book',
+      riddle: 'Buch-Runen: Sturm im Norden ⬆️, Natur im Westen ⬅️, Feuer im Osten ➡️, Gold im Süden ⬇️.',
+      bonusText: '+35 % Vitrine-Tempo',
+      incomeMultBonus: 0.35,
+      rewardCoins: 240,
+      rewardJewels: 5,
+      match: (slots) =>
+        slots[0]?.def.element === 'sturm' &&
+        slots[1]?.def.element === 'natur' &&
+        slots[2]?.def.element === 'feuer' &&
+        slots[3]?.def.element === 'gold'
+    },
+    {
+      id: 'drachen_hort',
+      name: 'Wächter des Goldhorts',
+      icon: '👑',
+      where: 'book',
+      riddle: 'Buch-Runen: Ein Drache im Norden ⬆️ bewacht drei Gold-Karten 🪙 in West, Ost und Süd.',
+      bonusText: '+500 Platz im Sparschwein',
+      capBonus: 500,
+      rewardCoins: 300,
+      rewardJewels: 6,
+      match: (slots) =>
+        slots[0]?.def.tags.includes('dragon') &&
+        slots[1]?.def.element === 'gold' &&
+        slots[2]?.def.element === 'gold' &&
+        slots[3]?.def.element === 'gold'
+    },
+    {
+      id: 'schatten_zirkel',
+      name: 'Vierfacher Glitzer-Zirkel',
+      icon: '🌈',
+      where: 'book',
+      riddle: 'Buch-Runen: Lege vier beliebige Glitzer-Karten (Holo, Goldrand oder Schatten) auf alle 4 Runenplätze!',
+      bonusText: '+50 % Glitzer-Chance in neuen Packs',
+      shinyLuckBonus: 0.50,
+      rewardCoins: 350,
+      rewardJewels: 7,
+      match: (slots) => slots.every(s => s && s.inst.finish !== 'normal')
+    },
+    {
+      id: 'mythen_waechter',
+      name: 'Sagen-Kreis',
+      icon: '🏛️',
+      where: 'book',
+      riddle: 'Buch-Runen: 4 Mythologie-Karten auf allen Plätzen – im Norden eine Mythisch+, Secret oder Divine!',
+      bonusText: '+40 % Vitrine-Tempo',
+      incomeMultBonus: 0.40,
+      rewardCoins: 320,
+      rewardJewels: 6,
+      match: (slots) =>
+        slots.every(s => s && s.def.world === 'Mythologie') &&
+        ['mythic', 'secret', 'divine'].includes(slots[0].def.rarity)
+    },
+    {
+      id: 'zeit_uhrwerk',
+      name: 'Uhrwerk der Dimensionen',
+      icon: '⏳',
+      where: 'book',
+      riddle: 'Buch-Runen: Kosmos 🌌 in Nord & Süd – Zeit ⏳ in West & Ost!',
+      bonusText: '+400 Sparschwein & +25 % Tempo',
+      capBonus: 400,
+      incomeMultBonus: 0.25,
+      rewardCoins: 280,
+      rewardJewels: 5,
+      match: (slots) =>
+        slots[0]?.def.element === 'kosmos' &&
+        slots[1]?.def.element === 'zeit' &&
+        slots[2]?.def.element === 'zeit' &&
+        slots[3]?.def.element === 'kosmos'
+    }
   ],
 
   npcNames: [

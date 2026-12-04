@@ -47,6 +47,17 @@ const Kartensound = (() => {
       tone(280, 'sawtooth', 0.08, 0.12, 0);
       tone(480, 'triangle', 0.1, 0.15, 0.05);
       tone(760, 'sine', 0.16, 0.16, 0.1);
+    } else if (kind === 'rip') {
+      tone(190, 'sawtooth', 0.09, 0.14, 0);
+      tone(340, 'sawtooth', 0.09, 0.14, 0.06);
+      tone(620, 'triangle', 0.14, 0.16, 0.12);
+      tone(980, 'sine', 0.22, 0.18, 0.2);
+    } else if (kind === 'combo') {
+      tone(523, 'triangle', 0.1, 0.16, 0);
+      tone(659, 'triangle', 0.1, 0.16, 0.07);
+      tone(784, 'triangle', 0.12, 0.18, 0.14);
+      tone(1046, 'sine', 0.26, 0.2, 0.21);
+      tone(1318, 'sine', 0.3, 0.2, 0.29);
     } else if (kind === 'flip') {
       tone(520, 'triangle', 0.06, 0.12, 0);
       tone(780, 'sine', 0.09, 0.12, 0.04);
