@@ -119,6 +119,24 @@ function mpLoescheQr(canvas) {
   canvas.width = canvas.height = 10;
 }
 
+// 💾 Den Code als Bild herunterladen, z. B. für „Bild laden“ am Laptop.
+// Immer weiß und als EIN Code, egal was gerade auf dem Bildschirm wechselt.
+function mpSpeichereQr(text, dateiname) {
+  const c = document.createElement('canvas');
+  mpMaleQr(c, text);
+  c.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = dateiname;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }, 'image/png');
+}
+
 // Malt den QR-Code mit hellem Rand und scharfen Kästchen
 function mpMaleQr(canvas, text, hell = '#ffffff', einfach = false) {
   const qr = qrcode(0, 'L'); // 0 = kleinste passende Größe

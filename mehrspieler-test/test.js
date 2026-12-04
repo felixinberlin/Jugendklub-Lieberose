@@ -98,7 +98,7 @@ function zeigeCode(meiner, text) {
   mpZeigeQr(el('qr'), text, langsam); // Wechselt von allein die Helligkeit
   el('qrTitel').textContent = gastgeber ? '1️⃣ Das ist QR 1' : '2️⃣ Das ist QR 2';
   el('weiterBtn').hidden = !gastgeber;
-  el('langsamBtn').hidden = false;
+  el('langsamBtn').hidden = el('speichernBtn').hidden = false;
   el('wEigene').textContent = mpKandidatenArten(meiner.v.wege);
   el('wNeue').textContent = String(meiner.v.neueCodes);
   el('wStatus').textContent = 'Wartet auf das andere Gerät';
@@ -126,7 +126,7 @@ async function verarbeite(text) {
       meiner.gelesen = true;
       el('wStatus').textContent = 'Verbindet …';
       zeige('zeigen');
-      el('weiterBtn').hidden = el('langsamBtn').hidden = true;
+      el('weiterBtn').hidden = el('langsamBtn').hidden = el('speichernBtn').hidden = true;
       el('qrTitel').textContent = '⏳ Verbinde …';
       mpLoescheQr(el('qr')); // Verbrauchter Code
       if (meiner.v.verbunden) istVerbunden(meiner);
@@ -245,6 +245,12 @@ el('zurueckBtn').addEventListener('click', () => {
   mpStoppeScan();
   zeigeCode(versuch, versuch.v.text);
   melde('Das andere Gerät scannt QR 1.');
+});
+el('speichernBtn').addEventListener('click', () => {
+  if (!versuch?.v.text) return;
+  const qr1 = versuch.rolle === 'gastgeber';
+  mpSpeichereQr(versuch.v.text, qr1 ? 'qr-1.png' : 'qr-2.png');
+  melde('💾 Gespeichert! Schick das Bild zum anderen Gerät und lass diese Seite offen.');
 });
 // 🖼️ QR-Code aus einem Bildschirmfoto statt mit der Kamera
 el('bildBtn').addEventListener('click', () => el('bildInput').click());

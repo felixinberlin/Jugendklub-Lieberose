@@ -133,7 +133,10 @@ const server = http.createServer((req, res) => {
     const leer = path.join(tmp, 'leer.png'); await b.screenshot({ path: leer });
     await b.locator('#bildInput').setInputFiles(leer);
     await b.waitForFunction(() => document.getElementById('meldung').textContent.includes('keinen QR-Code'));
-    const foto1 = path.join(tmp, 'qr1.png'); await a.screenshot({ path: foto1 });
+    const [download] = await Promise.all([a.waitForEvent('download'), a.locator('#speichernBtn').click()]);
+    assert.equal(download.suggestedFilename(), 'qr-1.png');
+    const foto1 = path.join(tmp, 'qr1.png'); await download.saveAs(foto1);
+    assert.match(await message(a), /Gespeichert/);
     await b.locator('#bildInput').setInputFiles(foto1); await shown(b, 'zeigen');
     await a.locator('#weiterBtn').click(); await shown(a, 'scannen');
     await b.waitForTimeout(5300); // Jetzt ist QR 2 grau
