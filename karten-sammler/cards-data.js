@@ -1,6 +1,6 @@
 /**
  * 📚 cards-data.js – Alle 300 Sammelkarten aus 6 Welten (#001–#300)
- * Mit Vorschau-Karten (hidden: false) und Geheimkarten mit Rätsel-Hinweis (hidden: true).
+ * Mit Vorschau-Karten (hidden: false), Geheimkarten (hidden: true) und Multiversum-Texten.
  */
 const KARTEN_KATALOG = [
   {
@@ -21,7 +21,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Verteilt knuspriges Popcorn im ganzen Garten."
+    "lore": "Alles begann mit einem einzigen Korn ganz allein in der Mitte auf Platz 5. Solange keine andere Karte den Tisch berührt, flüstert es den Auserwählten das erste Geheimnis zu."
   },
   {
     "id": "katze",
@@ -40,7 +40,7 @@ const KARTEN_KATALOG = [
       "fightzone"
     ],
     "hidden": false,
-    "lore": "Schwingt ihre Stachelkeule blitzschnell."
+    "lore": "Von Platz 1 aus verfolgt sie jede Bewegung über die oberste Tischreihe. Ihr Blick richtet sich direkt auf das flinke Ziel rechts neben ihr."
   },
   {
     "id": "maus",
@@ -59,7 +59,7 @@ const KARTEN_KATALOG = [
       "fightzone"
     ],
     "hidden": false,
-    "lore": "Flitzt in jedes Versteck, bevor jemand blinzelt."
+    "lore": "Auf Platz 2 schlüpft sie pfeilschnell zwischen Jägerin und grüner Rettung hindurch. Vor ihr liegt nur noch ein Sprung bis zum Ziel rechts oben."
   },
   {
     "id": "gurke",
@@ -80,7 +80,7 @@ const KARTEN_KATALOG = [
       "lieberose"
     ],
     "hidden": false,
-    "lore": "Eingelegt in geheimer Raketen-Limonade aus dem Spreewald."
+    "lore": "Auf Platz 3 am Ende der ersten Reihe öffnet ihr Spreewald-Turbo den Weg in die nächste Dimension. Wer die Drei von 1 bis 3 liest, hört das zweite Echo."
   },
   {
     "id": "kobold",
@@ -100,7 +100,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Bewacht seinen Goldsack mit gezackter Klinge."
+    "lore": "Ganz oben in der Mitte auf Platz 2 lässt er eine einzelne Goldmünze tief fallen. Sie stürzt senkrecht hinab durch das Zentrum."
   },
   {
     "id": "fledermaus",
@@ -119,7 +119,7 @@ const KARTEN_KATALOG = [
       "fightzone"
     ],
     "hidden": false,
-    "lore": "Segelt lautlos unter dem roten Blutmond."
+    "lore": "Auf Platz 5 fängt ihr dunkler Flügel das Klimpern von oben im Sturzflug auf. Die Münze fällt weiter hinab in die unterste Mitte."
   },
   {
     "id": "musiala",
@@ -139,7 +139,7 @@ const KARTEN_KATALOG = [
       "football"
     ],
     "hidden": false,
-    "lore": "Dribbelt an drei Abwehrspielern gleichzeitig vorbei."
+    "lore": "Dribbelt an drei Abwehrspielern gleichzeitig vorbei. Manche sagen, jeder Treffer in der Arena sendet ein Echo bis in andere Welten."
   },
   {
     "id": "goblin",
@@ -158,7 +158,7 @@ const KARTEN_KATALOG = [
       "fightzone"
     ],
     "hidden": false,
-    "lore": "Schleudert seinen glühenden Dreizack durch die Arena."
+    "lore": "Unten rechts auf Platz 9 schließt sein glühender Dreizack die schräge Feuerlinie. Von 1 über 5 bis 9 erwacht die alte Arena-Glut."
   },
   {
     "id": "yamal",
@@ -178,7 +178,7 @@ const KARTEN_KATALOG = [
       "football"
     ],
     "hidden": false,
-    "lore": "Trifft den Winkel mit purer Sternen-Energie."
+    "lore": "Trifft den Winkel mit purer Sternen-Energie. Elektrische Blitze springen zwischen den Karten über."
   },
   {
     "id": "drache",
@@ -199,7 +199,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein geflügelter Star aus der Fightzone, der Funken spuckt.",
-    "lore": "Seine Flügel schlagen Funken über den gesamten Nachthimmel."
+    "lore": "Als vierter Funke des Multiversums flog sein Feuer direkt hinter der Zeit her. Die vierte Stelle einer sechsstufigen Reihe gehört seinen Schwingen."
   },
   {
     "id": "zeus",
@@ -221,7 +221,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Der Herr des Donners aus dem Olymp und der Fightzone.",
-    "lore": "Lässt goldene Blitze direkt auf den Sammler-Tisch regnen."
+    "lore": "Das Multiversum entstand in genau sechs Schritten von Platz 1 bis Platz 6. Erst die Arena, dann Wald, Zeit, Drachen, Sagen und zuletzt der Schatz."
   },
   {
     "id": "hades",
@@ -243,7 +243,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Der grüne Seelenfeuer-Herrscher aus der Tiefe.",
-    "lore": "Hütet grünes Seelenfeuer und die seltensten Karten der Welt."
+    "lore": "Wer sechs verschiedene Welten der Reihe nach von 1 bis 6 auflegt, schließt den Kreis der Schöpfung. Jeder Platz gehört einer einzigen Welt."
   },
   {
     "id": "kaiser_gurke",
@@ -265,7 +265,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Die höchste Krönung aus dem Jugendklub in Brandenburg!",
-    "lore": "Die sagenumwobene Hauptkarte aus dem Herzen Brandenburgs."
+    "lore": "Ganz am Anfang des Multiversums stand die erste Welt der Fightzone auf Platz 1. Und am Ende aller sechs Welten wartet auf Platz 6 das verborgene Gold."
   },
   {
     "id": "stachelkeule",
@@ -284,7 +284,7 @@ const KARTEN_KATALOG = [
       "weapon"
     ],
     "hidden": false,
-    "lore": "Die Lieblingswaffe der wilden Katze."
+    "lore": "Die Lieblingswaffe der wilden Katze. Im ersten Ring des Multiversums prallen Wurfgeschosse auf funkelnde Arenawände."
   },
   {
     "id": "mais_lanze",
@@ -304,7 +304,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Scharf geschnitzt aus einem riesigen Maiskolben."
+    "lore": "Scharf geschnitzt aus einem riesigen Maiskolben. Grünes Leben pulsiert durch das Multiversum."
   },
   {
     "id": "kaese_wurf",
@@ -323,7 +323,7 @@ const KARTEN_KATALOG = [
       "fightzone"
     ],
     "hidden": false,
-    "lore": "Riecht so stark, dass selbst Bots ausweichen."
+    "lore": "Riecht so stark, dass selbst Bots ausweichen. Im ersten Ring des Multiversums prallen Wurfgeschosse auf funkelnde Arenawände."
   },
   {
     "id": "blutmond_torii",
@@ -342,7 +342,7 @@ const KARTEN_KATALOG = [
       "arena"
     ],
     "hidden": false,
-    "lore": "Hier leuchtet der rote Mond über den Dächern."
+    "lore": "Hier leuchtet der rote Mond über den Dächern. Manche sagen, jeder Treffer in der Arena sendet ein Echo bis in andere Welten."
   },
   {
     "id": "zauberwald_tag",
@@ -363,7 +363,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Wenn die Wolken angetippt werden, wachsen hier neue Bäume."
+    "lore": "Im alten Zauberwald erinnert ein leises Rascheln daran: Das erste Korn gehört ganz allein in die Tischmitte."
   },
   {
     "id": "popcorn_salve",
@@ -382,7 +382,7 @@ const KARTEN_KATALOG = [
       "fightzone"
     ],
     "hidden": false,
-    "lore": "Fünf knallende Körner auf einmal!"
+    "lore": "Fünf knallende Körner auf einmal. Manche sagen, jeder Treffer in der Arena sendet ein Echo bis in andere Welten."
   },
   {
     "id": "mini_kobolde",
@@ -402,7 +402,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Fängt jede feindliche Bombe im Flug ab."
+    "lore": "Fängt jede feindliche Bombe im Flug ab. Im ersten Ring des Multiversums prallen Wurfgeschosse auf funkelnde Arenawände."
   },
   {
     "id": "lava_dreizack",
@@ -422,7 +422,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Brennt drei Sekunden lang weiter nach jedem Treffer.",
-    "lore": "Geschmiedet im Vulkankern der Fightzone."
+    "lore": "Geschmiedet im Vulkankern der Fightzone. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "morgenstern_kugel",
@@ -441,7 +441,7 @@ const KARTEN_KATALOG = [
       "weapon"
     ],
     "hidden": false,
-    "lore": "Schwingt an einer schweren Kette durch die Luft."
+    "lore": "Schwingt an einer schweren Kette durch die Luft. Im ersten Ring des Multiversums prallen Wurfgeschosse auf funkelnde Arenawände."
   },
   {
     "id": "riesenball",
@@ -460,7 +460,7 @@ const KARTEN_KATALOG = [
       "football"
     ],
     "hidden": false,
-    "lore": "Rollt mitten durch gegnerische Deckungen."
+    "lore": "Rollt mitten durch gegnerische Deckungen. Manche sagen, jeder Treffer in der Arena sendet ein Echo bis in andere Welten."
   },
   {
     "id": "six_seven_jubel",
@@ -480,7 +480,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein legendärer Torjubel aus Workshop 2!",
-    "lore": "Nur echte Fightzone-Veteranen kennen diese Handgeste."
+    "lore": "Nur echte Fightzone-Veteranen kennen diese Handgeste. Elektrische Blitze springen zwischen den Karten über."
   },
   {
     "id": "geister_jagd",
@@ -500,7 +500,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Diese Geister gehören zu einem Gott im grünen Feuer.",
-    "lore": "Verfolgen jeden Sammler, bis er sich versteckt."
+    "lore": "Verfolgen jeden Sammler, bis er sich versteckt. Manche sagen, jeder Treffer in der Arena sendet ein Echo bis in andere Welten."
   },
   {
     "id": "schutzschild_gadget",
@@ -519,7 +519,7 @@ const KARTEN_KATALOG = [
       "gadget"
     ],
     "hidden": false,
-    "lore": "Blockt genau einen Volltreffer komplett ab."
+    "lore": "Blockt genau einen Volltreffer komplett ab. Im ersten Ring des Multiversums prallen Wurfgeschosse auf funkelnde Arenawände."
   },
   {
     "id": "turbo_gadget",
@@ -538,7 +538,7 @@ const KARTEN_KATALOG = [
       "gadget"
     ],
     "hidden": false,
-    "lore": "Macht jede Figur doppelt so schnell."
+    "lore": "Macht jede Figur doppelt so schnell. Sandkörner rieseln rückwärts durch verborgene Risse."
   },
   {
     "id": "riesen_arena_karte",
@@ -557,7 +557,7 @@ const KARTEN_KATALOG = [
       "arena"
     ],
     "hidden": false,
-    "lore": "So breit, dass man nach rechts wischen muss, um alles zu sehen."
+    "lore": "So breit, dass man nach rechts wischen muss, um alles zu sehen. Im ersten Ring des Multiversums prallen Wurfgeschosse auf funkelnde Arenawände."
   },
   {
     "id": "online_pokal",
@@ -578,7 +578,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Glänzt ganz oben in der Online-Rangliste.",
-    "lore": "Das Symbol für den besten Werfer im Klub."
+    "lore": "Das Symbol für den besten Werfer im Klub. Manche sagen, jeder Treffer in der Arena sendet ein Echo bis in andere Welten."
   },
   {
     "id": "klub_burg",
@@ -597,7 +597,7 @@ const KARTEN_KATALOG = [
       "lieberose"
     ],
     "hidden": false,
-    "lore": "Hier entstehen beim Vibecoding alle neuen Spiele."
+    "lore": "In den ältesten Mauern des Jugendklubs steht geschrieben, dass der Anfang allein auf Platz 5 ruht."
   },
   {
     "id": "ranke",
@@ -616,7 +616,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Eine Pflanze, die kleine Blitze aus ihren Blättern schießt."
+    "lore": "Von Platz 4 schickt sie einen grünen Funken waagerecht durch die Erde. Ihre Wurzel sucht den leuchtenden Hüter in der Mitte."
   },
   {
     "id": "kaktus",
@@ -636,7 +636,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Seine Stacheln funkeln wie echte Diamanten."
+    "lore": "Auf Platz 6 empfängt jede Kristall-Nadel die Botschaft aus der Mitte. So schließt die Pflanzen-Reihe 4–5–6 den grünen Bund."
   },
   {
     "id": "pilz",
@@ -656,7 +656,7 @@ const KARTEN_KATALOG = [
       "fungi"
     ],
     "hidden": false,
-    "lore": "Katapultiert Sammler hoch bis in die Baumkronen."
+    "lore": "Genau im Herzen der zweiten Reihe auf Platz 5 fängt seine Kappe das Wurzel-Signal auf. Er leitet die Sporen weiter nach rechts."
   },
   {
     "id": "fleischi",
@@ -675,7 +675,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Frisst am liebsten doppelte Karten zum Frühstück."
+    "lore": "Frisst am liebsten doppelte Karten zum Frühstück. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "lava_lotus",
@@ -694,7 +694,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Blüht nur dort, wo heiße Magma-Steine glühen."
+    "lore": "Im Mittelpunkt auf Platz 5 erblüht diese Flammenblüte nur im diagonalen Schein. Sie weist den Weg schräg weiter nach unten rechts."
   },
   {
     "id": "weltenbaum",
@@ -715,7 +715,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein uralter Riesenbaum, dessen Blätter aus Gold bestehen.",
-    "lore": "Jedes Blatt auf seiner Krone ist eine echte Goldmünze."
+    "lore": "Als zweite Welt des Multiversums streckt der Wald seine Krone nach dem ersten Funken der Arena aus. Auf Platz 2 blüht sein Echo."
   },
   {
     "id": "pflanze_1",
@@ -734,7 +734,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Bemooste Felsen, die freundlich zurückwinken."
+    "lore": "Bemooste Felsen, die freundlich zurückwinken. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_2",
@@ -754,7 +754,7 @@ const KARTEN_KATALOG = [
       "fungi"
     ],
     "hidden": false,
-    "lore": "Leuchtet nachts wie eine kleine grüne Laterne."
+    "lore": "Leuchtet nachts wie eine kleine grüne Laterne. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_3",
@@ -773,7 +773,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Wächst in einer Minute zwei Meter höher."
+    "lore": "Wächst in einer Minute zwei Meter höher. Grünes Leben pulsiert durch das Multiversum."
   },
   {
     "id": "pflanze_4",
@@ -792,7 +792,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Speichert Sonnenlicht für stürmische Tage."
+    "lore": "Speichert Sonnenlicht für stürmische Tage. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_5",
@@ -812,7 +812,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Klein, rund und mit harter Rüstung."
+    "lore": "Klein, rund und mit harter Rüstung. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_6",
@@ -832,7 +832,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Bringt viermal so viel Glück beim Pack-Öffnen."
+    "lore": "Bringt viermal so viel Glück beim Pack-Öffnen. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "pflanze_7",
@@ -851,7 +851,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Wunderschön, aber wehe, man greift unvorsichtig zu."
+    "lore": "Wunderschön, aber wehe, man greift unvorsichtig zu. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_8",
@@ -870,7 +870,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Versteckt sich im tiefsten Unterholz."
+    "lore": "Versteckt sich im tiefsten Unterholz. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_9",
@@ -889,7 +889,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Schmeckt erst süß und knallt dann wie Chili."
+    "lore": "Schmeckt erst süß und knallt dann wie Chili. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "pflanze_10",
@@ -908,7 +908,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Greift nach jedem Schuh im Moor."
+    "lore": "Greift nach jedem Schuh im Moor. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_11",
@@ -927,7 +927,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Tanzt im Herbstwind über den Schulhof."
+    "lore": "Tanzt im Herbstwind über den Schulhof. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_12",
@@ -946,7 +946,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Schläft unter der Erde, bis es regnet."
+    "lore": "Schläft unter der Erde, bis es regnet. Grünes Leben pulsiert durch das Multiversum."
   },
   {
     "id": "pflanze_13",
@@ -966,7 +966,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Spendet kühlen Schatten am Strand."
+    "lore": "Spendet kühlen Schatten am Strand. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_14",
@@ -985,7 +985,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Speichert klaren Tau in jedem Blatt."
+    "lore": "Speichert klaren Tau in jedem Blatt. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_15",
@@ -1004,7 +1004,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Kein Drache landet freiwillig in diesem Gebüsch."
+    "lore": "Kein Drache landet freiwillig in diesem Gebüsch. Grünes Leben pulsiert durch das Multiversum."
   },
   {
     "id": "pflanze_16",
@@ -1023,7 +1023,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Fliegt meilenweit mit dem kleinsten Luftzug."
+    "lore": "Fliegt meilenweit mit dem kleinsten Luftzug. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_17",
@@ -1042,7 +1042,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Treibt ruhig auf dem Waldsee dahin."
+    "lore": "Treibt ruhig auf dem Waldsee dahin. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_18",
@@ -1062,7 +1062,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Seine goldenen Blätter bringen Weisheit."
+    "lore": "Seine goldenen Blätter bringen Weisheit. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "pflanze_19",
@@ -1081,7 +1081,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Rollt den Berg hinunter und springt hoch."
+    "lore": "Rollt den Berg hinunter und springt hoch. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_20",
@@ -1101,7 +1101,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Unterirdisches Netz aller Waldpflanzen."
+    "lore": "Unterirdisches Netz aller Waldpflanzen. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_21",
@@ -1120,7 +1120,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Ihre Blüten klingen wie zarte Glasglocken."
+    "lore": "Ihre Blüten klingen wie zarte Glasglocken. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "pflanze_22",
@@ -1140,7 +1140,7 @@ const KARTEN_KATALOG = [
       "fungi"
     ],
     "hidden": false,
-    "lore": "Verströmt lila Nebel bei Gefahr."
+    "lore": "Verströmt lila Nebel bei Gefahr. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_23",
@@ -1160,7 +1160,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Zieht echte Blitze an und speichert ihre Kraft."
+    "lore": "Zieht echte Blitze an und speichert ihre Kraft. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_24",
@@ -1180,7 +1180,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Brennt Tag und Nacht, ohne je zu verbrennen."
+    "lore": "Brennt Tag und Nacht, ohne je zu verbrennen. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "pflanze_25",
@@ -1199,7 +1199,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Bläst Alarm, wenn Räuber den Wald betreten."
+    "lore": "Bläst Alarm, wenn Räuber den Wald betreten. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_26",
@@ -1218,7 +1218,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Öffnet ihre Knospe ausschließlich um Mitternacht."
+    "lore": "Öffnet ihre Knospe ausschließlich um Mitternacht. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_27",
@@ -1238,7 +1238,7 @@ const KARTEN_KATALOG = [
       "gurke"
     ],
     "hidden": false,
-    "lore": "Beherrscht alle Wassergräben rund um Lieberose."
+    "lore": "Beherrscht alle Wassergräben rund um Lieberose. Grünes Leben pulsiert durch das Multiversum."
   },
   {
     "id": "pflanze_28",
@@ -1258,7 +1258,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Trägt ihre eigene Krone direkt auf dem Kopf."
+    "lore": "Trägt ihre eigene Krone direkt auf dem Kopf. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_29",
@@ -1278,7 +1278,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Winzig klein, aber schwer wie ein Amboss."
+    "lore": "Winzig klein, aber schwer wie ein Amboss. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_30",
@@ -1297,7 +1297,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Seine Samen glitzern wie echter Sternenstaub."
+    "lore": "Seine Samen glitzern wie echter Sternenstaub. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "pflanze_31",
@@ -1316,7 +1316,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Wächst in Sekundenschnelle jede Burgmauer hoch."
+    "lore": "Wächst in Sekundenschnelle jede Burgmauer hoch. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_32",
@@ -1336,7 +1336,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Bleibt selbst im tiefsten Schnee leuchtend grün."
+    "lore": "Bleibt selbst im tiefsten Schnee leuchtend grün. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_33",
@@ -1356,7 +1356,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Drei weiße Stämme bewachen den Waldweg."
+    "lore": "Drei weiße Stämme bewachen den Waldweg. Grünes Leben pulsiert durch das Multiversum."
   },
   {
     "id": "pflanze_34",
@@ -1375,7 +1375,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Macht müde Entdecker sofort wieder munter."
+    "lore": "Macht müde Entdecker sofort wieder munter. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_35",
@@ -1395,7 +1395,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Ihre Äste zeigen den Weg durch das Zeit-Moor."
+    "lore": "Ihre Äste zeigen den Weg durch das Zeit-Moor. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_36",
@@ -1415,7 +1415,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Produziert flüssiges Blütengold."
+    "lore": "Produziert flüssiges Blütengold. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "pflanze_37",
@@ -1435,7 +1435,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Schwingt blitzschnell durch die Pflanzen-Welt.",
-    "lore": "Schnellt vor wie ein grüner Blitz."
+    "lore": "Schnellt vor wie ein grüner Blitz. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_38",
@@ -1455,7 +1455,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein stacheliger Wüstenriese mit Neon-Strahlung.",
-    "lore": "Leuchtet neonhell in jeder dunklen Ecke."
+    "lore": "Leuchtet neonhell in jeder dunklen Ecke. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_39",
@@ -1476,7 +1476,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine exotische Frucht mit Drachenzähnen.",
-    "lore": "Außen pinke Schuppen, innen feuriges Herz."
+    "lore": "Außen pinke Schuppen, innen feuriges Herz. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "pflanze_40",
@@ -1496,7 +1496,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Schwimmt wie eine grüne Insel auf dem Wasser.",
-    "lore": "Stark genug, um einen ganzen Ritter zu tragen."
+    "lore": "Stark genug, um einen ganzen Ritter zu tragen. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_41",
@@ -1516,7 +1516,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Ihre Wurzeln funkeln tiefgrün unter Wasser."
+    "lore": "Ihre Wurzeln funkeln tiefgrün unter Wasser. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_42",
@@ -1537,7 +1537,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Pilz, der die Zukunft im Hefter erahnt.",
-    "lore": "Wer seine Wolke einatmet, sieht die nächste Karte voraus."
+    "lore": "Wer seine Wolke einatmet, sieht die nächste Karte voraus. Sandkörner rieseln rückwärts durch verborgene Risse."
   },
   {
     "id": "pflanze_43",
@@ -1557,7 +1557,7 @@ const KARTEN_KATALOG = [
       "tree"
     ],
     "hidden": false,
-    "lore": "Überragt alle Wolken im Zauberwald."
+    "lore": "Überragt alle Wolken im Zauberwald. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_44",
@@ -1577,7 +1577,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine riesige Dornenkrone aus tiefstem Rot.",
-    "lore": "Umschlingt ganze Burgen mit feuerroten Dornen."
+    "lore": "Umschlingt ganze Burgen mit feuerroten Dornen. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_45",
@@ -1598,7 +1598,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein schimmerndes Fächerblatt aus reinem Edelmetall.",
-    "lore": "Nur ein Blatt dieses Baums ist ein kleines Vermögen wert."
+    "lore": "Nur ein Blatt dieses Baums ist ein kleines Vermögen wert. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "pflanze_46",
@@ -1618,7 +1618,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine fleischfressende Pflanze zwischen den Sternen.",
-    "lore": "Schnappt sich verirrte Kometen aus dem All."
+    "lore": "Schnappt sich verirrte Kometen aus dem All. Aus der zweiten Welt ranken lebendige Wurzeln bis unter den Sammlertisch."
   },
   {
     "id": "pflanze_47",
@@ -1639,7 +1639,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Die höchste Herrscherin der gesamten Pflanzen-Welt.",
-    "lore": "Lässt verdorrte Welten mit einem Atemzug wieder blühen."
+    "lore": "Lässt verdorrte Welten mit einem Atemzug wieder blühen. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "pflanze_48",
@@ -1660,7 +1660,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Der legendäre Baum, der Raum und Zeit zusammenhält.",
-    "lore": "Verbindet alle sechs Welten durch neun geheime Wurzeln."
+    "lore": "Verbindet alle sechs Welten durch neun geheime Wurzeln. Sandkörner rieseln rückwärts durch verborgene Risse."
   },
   {
     "id": "pflanze_49",
@@ -1681,7 +1681,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine blühende Legende aus fernen Gärten.",
-    "lore": "Die seltene Vorfahrin aller Spreewald-Wunder."
+    "lore": "Die seltene Vorfahrin aller Spreewald-Wunder. Zwischen ihren Blättern flüstert der Wind von vergessenen Samen des Multiversums."
   },
   {
     "id": "uhr_käfer",
@@ -1700,7 +1700,7 @@ const KARTEN_KATALOG = [
       "time"
     ],
     "hidden": false,
-    "lore": "Kann jede Uhr um drei Sekunden zurückdrehen."
+    "lore": "Ganz links unten auf Platz 7 dreht sein Uhrwerk die ersten Sekunden zurück. Er wartet darauf, dass Platz 8 den Riss erweitert."
   },
   {
     "id": "teleport_krake",
@@ -1720,7 +1720,7 @@ const KARTEN_KATALOG = [
       "time"
     ],
     "hidden": false,
-    "lore": "Jeder Arm greift gleichzeitig in eine andere Dimension."
+    "lore": "Auf Platz 8 in der unteren Reihe greifen seine Arme gleichzeitig nach links und rechts. So spannt er die Brücke über die letzte Zeile."
   },
   {
     "id": "nebel_eule",
@@ -1739,7 +1739,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Sieht die seltensten Karten schon durch die Verpackung."
+    "lore": "Auf Platz 9 am Ende der unteren Reihe erkennt ihr Nachtblick die letzte Ziffer der Zeit. Wer 7, 8 und 9 zusammen liest, hört das Ticken."
   },
   {
     "id": "chrono_fuchs",
@@ -1759,7 +1759,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein schlauer Fuchs, der durch Uhrenportale springt.",
-    "lore": "Springt durch Portale von gestern nach morgen."
+    "lore": "Als dritte Welt spannt die Zeit ihren Bogen genau zwischen Pflanzen und Drachen. Platz 3 einer langen Reihe gehört dem Uhrwerk."
   },
   {
     "id": "astronaut_katze",
@@ -1779,7 +1779,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine Katze im Raumanzug zwischen den Planeten.",
-    "lore": "Schwebt durch Galaxien auf der Suche nach Glitzer-Fischen."
+    "lore": "Schwebt durch Galaxien auf der Suche nach Glitzer-Fischen. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "zeit_meister_baum",
@@ -1801,7 +1801,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Bonsai-Baum, dessen Sanduhr rückwärts rieselt.",
-    "lore": "Wächst rückwärts und blüht immer genau um Mitternacht."
+    "lore": "Wächst rückwärts und blüht immer genau um Mitternacht. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_1",
@@ -1820,7 +1820,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Beamt dich vom Schulhof direkt an den Küchentisch."
+    "lore": "Beamt dich vom Schulhof direkt an den Küchentisch. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_2",
@@ -1839,7 +1839,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Zeigt dein Spiegelbild von vor fünf Minuten."
+    "lore": "Zeigt dein Spiegelbild von vor fünf Minuten. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "zeit_3",
@@ -1858,7 +1858,7 @@ const KARTEN_KATALOG = [
       "time"
     ],
     "hidden": false,
-    "lore": "Dreht die Zeit um, sobald ein Glas leer ist."
+    "lore": "Dreht die Zeit um, sobald ein Glas leer ist. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_4",
@@ -1877,7 +1877,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Zeigt nie nach Norden, sondern immer zum nächsten Schatz."
+    "lore": "Zeigt nie nach Norden, sondern immer zum nächsten Schatz. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_5",
@@ -1896,7 +1896,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Kleiner Strudel, durch den verlorene Socken wandern."
+    "lore": "Kleiner Strudel, durch den verlorene Socken wandern. Sandkörner rieseln rückwärts durch verborgene Risse."
   },
   {
     "id": "zeit_6",
@@ -1915,7 +1915,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Fliegt mit doppelter Schallgeschwindigkeit über den Himmel."
+    "lore": "Fliegt mit doppelter Schallgeschwindigkeit über den Himmel. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_7",
@@ -1934,7 +1934,7 @@ const KARTEN_KATALOG = [
       "time"
     ],
     "hidden": false,
-    "lore": "Ölt heimlich alle Zahnräder des Universums."
+    "lore": "Ölt heimlich alle Zahnräder des Universums. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_8",
@@ -1953,7 +1953,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Hüpft mit einem Satz von Krater zu Krater."
+    "lore": "Hüpft mit einem Satz von Krater zu Krater. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "zeit_9",
@@ -1973,7 +1973,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Passt in Türen, die gar keine Wände haben."
+    "lore": "Passt in Türen, die gar keine Wände haben. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_10",
@@ -1992,7 +1992,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Verschwindet und taucht zwei Meter weiter wieder auf."
+    "lore": "Verschwindet und taucht zwei Meter weiter wieder auf. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_11",
@@ -2011,7 +2011,7 @@ const KARTEN_KATALOG = [
       "time"
     ],
     "hidden": false,
-    "lore": "Ruft immer zur vollen Stunde ein anderes Jahrhundert aus."
+    "lore": "Ruft immer zur vollen Stunde ein anderes Jahrhundert aus. Sandkörner rieseln rückwärts durch verborgene Risse."
   },
   {
     "id": "zeit_12",
@@ -2030,7 +2030,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Lässt schwere Dinge federleicht schweben."
+    "lore": "Lässt schwere Dinge federleicht schweben. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_13",
@@ -2049,7 +2049,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Kontrolliert jede Teleport-Fahrkarte."
+    "lore": "Kontrolliert jede Teleport-Fahrkarte. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_14",
@@ -2068,7 +2068,7 @@ const KARTEN_KATALOG = [
       "time"
     ],
     "hidden": false,
-    "lore": "Zeigt zehn Sekunden voraus, welche Karte kommt."
+    "lore": "Zeigt zehn Sekunden voraus, welche Karte kommt. Sandkörner rieseln rückwärts durch verborgene Risse."
   },
   {
     "id": "zeit_15",
@@ -2087,7 +2087,7 @@ const KARTEN_KATALOG = [
       "time"
     ],
     "hidden": false,
-    "lore": "Friert die Sekunden ein, um Erster zu werden."
+    "lore": "Friert die Sekunden ein, um Erster zu werden. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_16",
@@ -2106,7 +2106,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Trägt einen ganzen Spiralnebel als Schneckenhaus."
+    "lore": "Trägt einen ganzen Spiralnebel als Schneckenhaus. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_17",
@@ -2125,7 +2125,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Wiederholt deine Worte noch eine Stunde später."
+    "lore": "Wiederholt deine Worte noch eine Stunde später. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "zeit_18",
@@ -2144,7 +2144,7 @@ const KARTEN_KATALOG = [
       "time"
     ],
     "hidden": false,
-    "lore": "Fliegt zurück in den Köcher, nachdem er getroffen hat."
+    "lore": "Fliegt zurück in den Köcher, nachdem er getroffen hat. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_19",
@@ -2163,7 +2163,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Landet nachts heimlich auf dem Lieberoser Fußballplatz."
+    "lore": "Landet nachts heimlich auf dem Lieberoser Fußballplatz. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_20",
@@ -2182,7 +2182,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Rudert zwischen Mond und Mars hin und her."
+    "lore": "Rudert zwischen Mond und Mars hin und her. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "zeit_21",
@@ -2201,7 +2201,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Verbindet die Schatzkammer mit dem Zauberwald."
+    "lore": "Verbindet die Schatzkammer mit dem Zauberwald. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_22",
@@ -2220,7 +2220,7 @@ const KARTEN_KATALOG = [
       "time"
     ],
     "hidden": false,
-    "lore": "Explodiert in drei Sekunden – oder schon gestern!"
+    "lore": "Explodiert in drei Sekunden – oder schon gestern. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_23",
@@ -2239,7 +2239,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Stürzt aus einem Wirbelsturm direkt auf sein Ziel."
+    "lore": "Stürzt aus einem Wirbelsturm direkt auf sein Ziel. Elektrische Blitze springen zwischen den Karten über."
   },
   {
     "id": "zeit_24",
@@ -2258,7 +2258,7 @@ const KARTEN_KATALOG = [
       "time"
     ],
     "hidden": false,
-    "lore": "Schlägt 13 Uhr, wenn ein geheimes Pack erscheint."
+    "lore": "Schlägt 13 Uhr, wenn ein geheimes Pack erscheint. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_25",
@@ -2277,7 +2277,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Teilt ein Portal in sieben bunte Farben auf."
+    "lore": "Teilt ein Portal in sieben bunte Farben auf. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_26",
@@ -2296,7 +2296,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Surft auf glühenden Weltraum-Felsen."
+    "lore": "Surft auf glühenden Weltraum-Felsen. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "zeit_27",
@@ -2315,7 +2315,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Hinten im Schrank beginnt eine neue Welt."
+    "lore": "Hinten im Schrank beginnt eine neue Welt. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_28",
@@ -2334,7 +2334,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Ist an zwei Bäumen gleichzeitig."
+    "lore": "Ist an zwei Bäumen gleichzeitig. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_29",
@@ -2353,7 +2353,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Hinterlässt einen Schweif aus blauem Glitzer."
+    "lore": "Hinterlässt einen Schweif aus blauem Glitzer. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "zeit_30",
@@ -2373,7 +2373,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Bestimmt die Glückstage im ganzen Jahr."
+    "lore": "Bestimmt die Glückstage im ganzen Jahr. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_31",
@@ -2392,7 +2392,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Rüstung aus gehärtetem Sternenlicht."
+    "lore": "Rüstung aus gehärtetem Sternenlicht. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_32",
@@ -2412,7 +2412,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Öffnet ein und dasselbe Geschenk zweimal."
+    "lore": "Öffnet ein und dasselbe Geschenk zweimal. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "zeit_33",
@@ -2432,7 +2432,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine Katze mit tiefer kosmischer Anziehungskraft.",
-    "lore": "Schluckt doppelte Karten und schnurrt zufrieden."
+    "lore": "Schluckt doppelte Karten und schnurrt zufrieden. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_34",
@@ -2452,7 +2452,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Schwingt die Klinge der ewigen Zeit.",
-    "lore": "Hält das Schwert zwischen Vergangenheit und Zukunft."
+    "lore": "Hält das Schwert zwischen Vergangenheit und Zukunft. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_35",
@@ -2471,7 +2471,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Groß genug für ganze Drachenschwärme."
+    "lore": "Groß genug für ganze Drachenschwärme. Sandkörner rieseln rückwärts durch verborgene Risse."
   },
   {
     "id": "zeit_36",
@@ -2490,7 +2490,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Geburt eines völlig neuen Karten-Sets."
+    "lore": "Geburt eines völlig neuen Karten-Sets. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_37",
@@ -2510,7 +2510,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Zwei identische Reisende aus verschiedenen Zeiten.",
-    "lore": "Die eine kommt an, bevor die andere losfliegt."
+    "lore": "Die eine kommt an, bevor die andere losfliegt. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_38",
@@ -2529,7 +2529,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Frostiger Besucher aus dem äußeren Gürtel."
+    "lore": "Frostiger Besucher aus dem äußeren Gürtel. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "zeit_39",
@@ -2550,7 +2550,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Drache, der sich selbst durch Portale jagt.",
-    "lore": "Sein Schweif verschwindet in einem Wurmloch."
+    "lore": "Sein Schweif verschwindet in einem Wurmloch. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_40",
@@ -2570,7 +2570,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Besteht aus tausend goldenen Federn und Zahnrädern."
+    "lore": "Besteht aus tausend goldenen Federn und Zahnrädern. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_41",
@@ -2591,7 +2591,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine goldene Krone voller Sanduhren.",
-    "lore": "Wer sie trägt, altert keine Sekunde."
+    "lore": "Wer sie trägt, altert keine Sekunde. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "zeit_42",
@@ -2611,7 +2611,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein gewaltiges Tor mit dem Zeichen der Unendlichkeit.",
-    "lore": "Führt in jede nur denkbare Parallelwelt."
+    "lore": "Führt in jede nur denkbare Parallelwelt. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_43",
@@ -2631,7 +2631,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Erschafft neue Planeten mit einem Fingerschnipp.",
-    "lore": "Formt ganze Sonnensysteme aus Sternenstaub."
+    "lore": "Formt ganze Sonnensysteme aus Sternenstaub. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_44",
@@ -2652,7 +2652,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Der höchste Titan aller Uhren und Zeitalter.",
-    "lore": "Herr über jede Sekunde, Stunde und Epoche."
+    "lore": "Herr über jede Sekunde, Stunde und Epoche. Sandkörner rieseln rückwärts durch verborgene Risse."
   },
   {
     "id": "zeit_45",
@@ -2672,7 +2672,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Die mächtigste Teleport-Karte im gesamten Spiel.",
-    "lore": "Ist überall gleichzeitig – am Tisch, im Hefter und im All."
+    "lore": "Ist überall gleichzeitig – am Tisch, im Hefter und im All. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "zeit_46",
@@ -2691,7 +2691,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Speichert Koordinaten von sieben geheimen Inseln."
+    "lore": "Speichert Koordinaten von sieben geheimen Inseln. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_47",
@@ -2710,7 +2710,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Bringt Nachrichten mit Lichtgeschwindigkeit."
+    "lore": "Bringt Nachrichten mit Lichtgeschwindigkeit. Elektrische Blitze springen zwischen den Karten über."
   },
   {
     "id": "zeit_48",
@@ -2729,7 +2729,7 @@ const KARTEN_KATALOG = [
       "portal"
     ],
     "hidden": false,
-    "lore": "Öffnet nur nachts das geheime Hefter-Fach."
+    "lore": "Öffnet nur nachts das geheime Hefter-Fach. Wer genau hinhört, vernimmt zwischen den Sekunden das Knistern fremder Zeitalter."
   },
   {
     "id": "zeit_49",
@@ -2748,7 +2748,7 @@ const KARTEN_KATALOG = [
       "kosmos"
     ],
     "hidden": false,
-    "lore": "Startet direkt vom Nordpol in den Orbit."
+    "lore": "Startet direkt vom Nordpol in den Orbit. In der dritten Welt verschwimmen Gestern und Morgen zu schimmernden Portalen."
   },
   {
     "id": "portal_phönix",
@@ -2769,7 +2769,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein feuriger Vogel, der aus Sternenstaub schlüpft.",
-    "lore": "Schlüpft aus brennenden Sternenstaub-Packs."
+    "lore": "Schlüpft aus brennenden Sternenstaub-Packs. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "drache_1",
@@ -2788,7 +2788,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Niest kleine Funken, wenn er kichert."
+    "lore": "Niest kleine Funken, wenn er kichert. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_2",
@@ -2807,7 +2807,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Wackelt schon verdächtig in der Schale."
+    "lore": "Wackelt schon verdächtig in der Schale. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_3",
@@ -2826,7 +2826,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Gleitflug über den Baumwipfeln des Zauberwalds."
+    "lore": "Gleitflug über den Baumwipfeln des Zauberwalds. Grünes Leben pulsiert durch das Multiversum."
   },
   {
     "id": "drache_4",
@@ -2845,7 +2845,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Lässt hohe Wellen in der Bucht tanzen."
+    "lore": "Lässt hohe Wellen in der Bucht tanzen. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_5",
@@ -2864,7 +2864,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Seine Schwanzspitze schlägt Funken wie Stahl."
+    "lore": "Seine Schwanzspitze schlägt Funken wie Stahl. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_6",
@@ -2883,7 +2883,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Undurchdringlich für normale Bomben."
+    "lore": "Undurchdringlich für normale Bomben. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "drache_7",
@@ -2902,7 +2902,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Vernebelt das ganze Tal mit weißem Dampf."
+    "lore": "Vernebelt das ganze Tal mit weißem Dampf. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_8",
@@ -2921,7 +2921,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Friert Wasserfälle im Sturzflug ein."
+    "lore": "Friert Wasserfälle im Sturzflug ein. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_9",
@@ -2940,7 +2940,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Hinterlässt tiefe Kratzer im Granit."
+    "lore": "Hinterlässt tiefe Kratzer im Granit. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "drache_10",
@@ -2959,7 +2959,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Liefert geheime Briefe über fünf Berge."
+    "lore": "Liefert geheime Briefe über fünf Berge. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_11",
@@ -2979,7 +2979,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Sammelt am liebsten einzelne glänzende Münzen."
+    "lore": "Sammelt am liebsten einzelne glänzende Münzen. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_12",
@@ -2998,7 +2998,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Schläft am liebsten direkt am Vulkanrand."
+    "lore": "Schläft am liebsten direkt am Vulkanrand. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "drache_13",
@@ -3017,7 +3017,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Ihr Gebrüll klingt wie ein Gewitter."
+    "lore": "Ihr Gebrüll klingt wie ein Gewitter. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_14",
@@ -3036,7 +3036,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Schlängelt sich lautlos durch weiße Wolken."
+    "lore": "Schlängelt sich lautlos durch weiße Wolken. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_15",
@@ -3055,7 +3055,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Jagd erst, wenn alle Sterne scheinen."
+    "lore": "Jagd erst, wenn alle Sterne scheinen. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "drache_16",
@@ -3074,7 +3074,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Aus grauer Vorzeit wieder erwacht."
+    "lore": "Aus grauer Vorzeit wieder erwacht. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_17",
@@ -3093,7 +3093,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Drei Eier glühen gemeinsam im warmen Sand."
+    "lore": "Drei Eier glühen gemeinsam im warmen Sand. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_18",
@@ -3112,7 +3112,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Glänzt rötlich in der Abendsonne."
+    "lore": "Glänzt rötlich in der Abendsonne. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "drache_19",
@@ -3131,7 +3131,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Kleiner Feuerstoß mit großem Knall."
+    "lore": "Kleiner Feuerstoß mit großem Knall. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_20",
@@ -3150,7 +3150,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Beißt selbst harte Goldkisten auf."
+    "lore": "Beißt selbst harte Goldkisten auf. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_21",
@@ -3169,7 +3169,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Zwei Köpfe streiten darüber, wer zuerst speit."
+    "lore": "Zwei Köpfe streiten darüber, wer zuerst speit. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "drache_22",
@@ -3188,7 +3188,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Fährt mit knisternden Segeln über jedes Meer."
+    "lore": "Fährt mit knisternden Segeln über jedes Meer. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_23",
@@ -3208,7 +3208,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Für jeden abgeschlagenen Kopf wachsen zwei neue."
+    "lore": "Für jeden abgeschlagenen Kopf wachsen zwei neue. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_24",
@@ -3227,7 +3227,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Verwandelt das Feld in ein Flammenmeer."
+    "lore": "Verwandelt das Feld in ein Flammenmeer. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "drache_25",
@@ -3246,7 +3246,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Jeder Flügelschlag erzeugt einen Wirbelwind."
+    "lore": "Jeder Flügelschlag erzeugt einen Wirbelwind. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_26",
@@ -3265,7 +3265,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Bricht das Sonnenlicht in Regenbogenfarben."
+    "lore": "Bricht das Sonnenlicht in Regenbogenfarben. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_27",
@@ -3285,7 +3285,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Sieben davon sollen jeden Wunsch erfüllen."
+    "lore": "Sieben davon sollen jeden Wunsch erfüllen. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "drache_28",
@@ -3304,7 +3304,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Bewacht den alten Drachen-Friedhof."
+    "lore": "Bewacht den alten Drachen-Friedhof. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_29",
@@ -3323,7 +3323,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Aus seinem Rücken sprudelt echte Lava."
+    "lore": "Aus seinem Rücken sprudelt echte Lava. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_30",
@@ -3342,7 +3342,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Seine Flügel schimmern grün und violett."
+    "lore": "Seine Flügel schimmern grün und violett. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "drache_31",
@@ -3361,7 +3361,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Glüht stärker als tausend Lagerfeuer."
+    "lore": "Glüht stärker als tausend Lagerfeuer. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_32",
@@ -3381,7 +3381,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Schläft auf einem Berg aus 10.000 Goldmünzen."
+    "lore": "Schläft auf einem Berg aus 10.000 Goldmünzen. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_33",
@@ -3400,7 +3400,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Flink wie ein Tiger und stark wie ein Drache."
+    "lore": "Flink wie ein Tiger und stark wie ein Drache. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "drache_34",
@@ -3419,7 +3419,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Jagt nachts durch das Milchstraßen-Tal."
+    "lore": "Jagt nachts durch das Milchstraßen-Tal. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_35",
@@ -3438,7 +3438,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Sein Herz ist ein glühender Hochofen."
+    "lore": "Sein Herz ist ein glühender Hochofen. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_36",
@@ -3457,7 +3457,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Rot wie ein geschliffener Edelstein."
+    "lore": "Rot wie ein geschliffener Edelstein. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "drache_37",
@@ -3478,7 +3478,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Drache aus härtestem Diamant.",
-    "lore": "Unzerstörbar und unbezahlbar."
+    "lore": "Unzerstörbar und unbezahlbar. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_38",
@@ -3498,7 +3498,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Kommt direkt von einem leuchtenden Schweifstern.",
-    "lore": "Stürzt aus dem Weltall auf den Sammler-Tisch."
+    "lore": "Stürzt aus dem Weltall auf den Sammler-Tisch. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_39",
@@ -3518,7 +3518,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Sieben brüllende Köpfe bewachen den Sumpf."
+    "lore": "Sieben brüllende Köpfe bewachen den Sumpf. Grünes Leben pulsiert durch das Multiversum."
   },
   {
     "id": "drache_40",
@@ -3537,7 +3537,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Halb Feuervogel, halb fliegender Drache."
+    "lore": "Halb Feuervogel, halb fliegender Drache. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_41",
@@ -3557,7 +3557,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Seine Zunge ist ein reiner Hochspannungsblitz.",
-    "lore": "Speit pure gelbe Elektrizität."
+    "lore": "Speit pure gelbe Elektrizität. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_42",
@@ -3577,7 +3577,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Man hört nur das Rauschen seiner schwarzen Flügel.",
-    "lore": "Unsichtbar vor einem sternenlosen Himmel."
+    "lore": "Unsichtbar vor einem sternenlosen Himmel. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "drache_43",
@@ -3597,7 +3597,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Moos und Bäume wachsen direkt auf seinem Rücken."
+    "lore": "Moos und Bäume wachsen direkt auf seinem Rücken. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_44",
@@ -3618,7 +3618,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Trägt eine Krone und beherrscht das Gold-Reich.",
-    "lore": "Der reichste Sammler unter allen Drachen."
+    "lore": "Der reichste Sammler unter allen Drachen. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_45",
@@ -3638,7 +3638,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Sein Atem malt neue Sternbilder in den Himmel.",
-    "lore": "Atmet keine Flammen, sondern funkelnde Sterne."
+    "lore": "Atmet keine Flammen, sondern funkelnde Sterne. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "drache_46",
@@ -3658,7 +3658,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Schläft tief unter der Samurai-Arena.",
-    "lore": "Erwacht nur, wenn der Mond blutrot leuchtet."
+    "lore": "Erwacht nur, wenn der Mond blutrot leuchtet. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_47",
@@ -3679,7 +3679,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Glänzt heller als jede andere Schuppe.",
-    "lore": "Spiegelt jedes Licht wie ein polierter Tresor."
+    "lore": "Spiegelt jedes Licht wie ein polierter Tresor. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_48",
@@ -3700,7 +3700,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Drache aus den Tiefen der vierten Dimension.",
-    "lore": "Fliegt gleichzeitig vorwärts und rückwärts durch die Zeit."
+    "lore": "Fliegt gleichzeitig vorwärts und rückwärts durch die Zeit. Sandkörner rieseln rückwärts durch verborgene Risse."
   },
   {
     "id": "drache_49",
@@ -3721,7 +3721,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Der allerhöchste König des Drachen-Reichs.",
-    "lore": "Alle Drachen verneigen sich vor seinem goldenen Brüllen."
+    "lore": "Alle Drachen verneigen sich vor seinem goldenen Brüllen. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_50",
@@ -3742,7 +3742,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine göttliche Drachenkönigin mit fünffacher Macht.",
-    "lore": "Vereinigt Feuer, Eis, Sturm, Gift und Kosmos in einem Körper."
+    "lore": "Vereinigt Feuer, Eis, Sturm, Gift und Kosmos in einem Körper. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_51",
@@ -3762,7 +3762,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Geboren aus einem explodierenden Stern.",
-    "lore": "Die seltenste Drachen-Legende der gesamten Sammlung."
+    "lore": "Die seltenste Drachen-Legende der gesamten Sammlung. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "drache_52",
@@ -3781,7 +3781,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Noch ganz klein, aber schon mächtig heiß."
+    "lore": "Noch ganz klein, aber schon mächtig heiß. Ihre uralten Schuppen bewahren Erinnerungen an das erste Feuer der Schöpfung."
   },
   {
     "id": "drache_53",
@@ -3800,7 +3800,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Knackt glühende Kohlen wie Nüsse."
+    "lore": "Knackt glühende Kohlen wie Nüsse. Hoch über der vierten Welt kreisen Drachen durch Aschewolken und Sternenstaub."
   },
   {
     "id": "drache_54",
@@ -3819,7 +3819,7 @@ const KARTEN_KATALOG = [
       "dragon"
     ],
     "hidden": false,
-    "lore": "Nutzt jeden Aufwind bis in die Wolken."
+    "lore": "Nutzt jeden Aufwind bis in die Wolken. Elektrische Blitze springen zwischen den Karten über."
   },
   {
     "id": "sturm_hirsch",
@@ -3838,7 +3838,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Sein Geweih leuchtet hell vor jedem Gewitter."
+    "lore": "Sein Geweih leuchtet hell vor jedem Gewitter. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "poseidon",
@@ -3859,7 +3859,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Bruder von Zeus und Hades – mit dem großen Meeres-Dreizack.",
-    "lore": "Komplettiert das olympische Trio neben Zeus und Hades!"
+    "lore": "Aus der fünften Welt der Mythologie blickt er auf Platz 5 zurück zu Fightzone, Wald, Zeit und Drachen – und voraus zum sechsten Schatz."
   },
   {
     "id": "myth_2",
@@ -3878,7 +3878,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Galoppiert über den Wolken des Olymp."
+    "lore": "Galoppiert über den Wolken des Olymp. Elektrische Blitze springen zwischen den Karten über."
   },
   {
     "id": "myth_3",
@@ -3898,7 +3898,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Schlangenhaare und ein gefährlicher Blick.",
-    "lore": "Wer ihr direkt in die Augen blickt, erstarrt zu Stein."
+    "lore": "Wer ihr direkt in die Augen blickt, erstarrt zu Stein. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_4",
@@ -3917,7 +3917,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Bewacht den Irrgarten aus alten Steinmauern."
+    "lore": "Bewacht den Irrgarten aus alten Steinmauern. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_5",
@@ -3936,7 +3936,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Halb Adler, halb Löwe – stolz und furchtlos."
+    "lore": "Halb Adler, halb Löwe – stolz und furchtlos. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "myth_6",
@@ -3956,7 +3956,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Stellt knifflige Rätsel mitten in der Wüste.",
-    "lore": "Lässt nur den durch, der ihr Rätsel löst."
+    "lore": "Lässt nur den durch, der ihr Rätsel löst. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_7",
@@ -3975,7 +3975,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Wiegt jedes gute Herz mit einer goldenen Feder ab."
+    "lore": "Wiegt jedes gute Herz mit einer goldenen Feder ab. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_8",
@@ -3994,7 +3994,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Schmiedet riesige Donnerkeile in seiner Höhle."
+    "lore": "Schmiedet riesige Donnerkeile in seiner Höhle. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "myth_9",
@@ -4013,7 +4013,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Treffsicher im vollen Galopp durch den Wald."
+    "lore": "Treffsicher im vollen Galopp durch den Wald. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_10",
@@ -4033,7 +4033,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Meeresungeheuer aus tausend Metern Tiefe.",
-    "lore": "Seine acht Arme ziehen ganze Schiffe hinab."
+    "lore": "Seine acht Arme ziehen ganze Schiffe hinab. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_11",
@@ -4053,7 +4053,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Schwingt den mächtigsten Kriegshammer des Nordens.",
-    "lore": "Sein Hammer kehrt nach jedem Wurf in die Hand zurück."
+    "lore": "Sein Hammer kehrt nach jedem Wurf in die Hand zurück. Elektrische Blitze springen zwischen den Karten über."
   },
   {
     "id": "myth_12",
@@ -4073,7 +4073,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Nordischer Göttervater mit Raben auf den Schultern.",
-    "lore": "Zwei kluge Raben berichten ihm aus jeder Welt."
+    "lore": "Zwei kluge Raben berichten ihm aus jeder Welt. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_13",
@@ -4092,7 +4092,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Führt die tapfersten Helden in die goldene Halle."
+    "lore": "Führt die tapfersten Helden in die goldene Halle. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_14",
@@ -4111,7 +4111,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "So riesig, dass seine Kiefer Himmel und Erde berühren."
+    "lore": "So riesig, dass seine Kiefer Himmel und Erde berühren. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "myth_15",
@@ -4130,7 +4130,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Bewacht das Tor der Unterwelt gleich mit drei Schnauzen."
+    "lore": "Bewacht das Tor der Unterwelt gleich mit drei Schnauzen. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_16",
@@ -4150,7 +4150,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (GOLD).",
-    "lore": "Immer mit einer Eule und dem goldenen Schild dabei."
+    "lore": "Immer mit einer Eule und dem goldenen Schild dabei. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_17",
@@ -4170,7 +4170,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (FEUER).",
-    "lore": "Zieht jeden Morgen die leuchtende Sonne über den Himmel."
+    "lore": "Zieht jeden Morgen die leuchtende Sonne über den Himmel. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "myth_18",
@@ -4191,7 +4191,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Herrscher über das alte Sonnenreich am Nil.",
-    "lore": "Trägt die glühende Sonnenscheibe auf dem Kopf."
+    "lore": "Trägt die glühende Sonnenscheibe auf dem Kopf. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_19",
@@ -4211,7 +4211,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (GOLD).",
-    "lore": "Beschützt alle Hauskatzen und Sammler-Hefte."
+    "lore": "Beschützt alle Hauskatzen und Sammler-Hefte. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_20",
@@ -4231,7 +4231,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (STURM).",
-    "lore": "Sein Auge sieht jede noch so winzige Geheimkarte."
+    "lore": "Sein Auge sieht jede noch so winzige Geheimkarte. Elektrische Blitze springen zwischen den Karten über."
   },
   {
     "id": "myth_21",
@@ -4251,7 +4251,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (NATUR).",
-    "lore": "Reinigt klares Wasser mit seinem Horn."
+    "lore": "Reinigt klares Wasser mit seinem Horn. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_22",
@@ -4270,7 +4270,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Singt im Korallenriff geheimnisvolle Melodien."
+    "lore": "Singt im Korallenriff geheimnisvolle Melodien. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_23",
@@ -4290,7 +4290,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Trägt eine lange Sense unter dem dunklen Umhang.",
-    "lore": "Erscheint leise, wenn eine Kiste komplett geleert ist."
+    "lore": "Erscheint leise, wenn eine Kiste komplett geleert ist. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "myth_24",
@@ -4310,7 +4310,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (ZEIT).",
-    "lore": "Bringt Frost und Schnee über die Gipfel."
+    "lore": "Bringt Frost und Schnee über die Gipfel. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_25",
@@ -4330,7 +4330,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Der große Feuerriese aus dem Reich Muspelheim.",
-    "lore": "Sein Flammenschwert leuchtet heller als ein Vulkan."
+    "lore": "Sein Flammenschwert leuchtet heller als ein Vulkan. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_26",
@@ -4350,7 +4350,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (GOLD).",
-    "lore": "Schützt deine wertvollsten Karten vor Verlust."
+    "lore": "Schützt deine wertvollsten Karten vor Verlust. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "myth_27",
@@ -4369,7 +4369,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Aus Lehm und alten Runen zum Leben erweckt."
+    "lore": "Aus Lehm und alten Runen zum Leben erweckt. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_28",
@@ -4388,7 +4388,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Spielt fröhliche Lieder für die Bäume."
+    "lore": "Spielt fröhliche Lieder für die Bäume. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_29",
@@ -4407,7 +4407,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Stibitzt gerne unbewachte Goldmünzen."
+    "lore": "Stibitzt gerne unbewachte Goldmünzen. Elektrische Blitze springen zwischen den Karten über."
   },
   {
     "id": "myth_30",
@@ -4426,7 +4426,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Klingt nach weitem Ozean und Abenteuern."
+    "lore": "Klingt nach weitem Ozean und Abenteuern. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_31",
@@ -4445,7 +4445,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Schaut neugierig aus den Seerosen hervor."
+    "lore": "Schaut neugierig aus den Seerosen hervor. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_32",
@@ -4465,7 +4465,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Der berühmte Gestaltwandler und Streichespieler.",
-    "lore": "Stellt jeder Karte heimlich ein Bein – oder hilft ihr."
+    "lore": "Stellt jeder Karte heimlich ein Bein – oder hilft ihr. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "myth_33",
@@ -4484,7 +4484,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Mit silbernen Runen verziert."
+    "lore": "Mit silbernen Runen verziert. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_34",
@@ -4503,7 +4503,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Roter Helmbusch für echte Kämpfer."
+    "lore": "Roter Helmbusch für echte Kämpfer. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_35",
@@ -4523,7 +4523,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (NATUR).",
-    "lore": "Von außen ein Geschenk – innen stecken fünf Helden!"
+    "lore": "Von außen ein Geschenk – innen stecken fünf Helden. Grünes Leben pulsiert durch das Multiversum."
   },
   {
     "id": "myth_36",
@@ -4543,7 +4543,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine kleine Truhe voller Überraschungen.",
-    "lore": "Vorsicht: Einmal geöffnet, fliegen alle Wunder heraus!"
+    "lore": "Vorsicht: Einmal geöffnet, fliegen alle Wunder heraus. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_37",
@@ -4562,7 +4562,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Lenkt jeden Versteinerungsblick einfach ab."
+    "lore": "Lenkt jeden Versteinerungsblick einfach ab. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_38",
@@ -4581,7 +4581,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Nicht zu nah an die Sonne fliegen!"
+    "lore": "Nicht zu nah an die Sonne fliegen. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "myth_39",
@@ -4601,7 +4601,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (STURM).",
-    "lore": "Unverwundbar – bis auf eine winzige Stelle."
+    "lore": "Unverwundbar – bis auf eine winzige Stelle. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_40",
@@ -4621,7 +4621,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (ZEIT).",
-    "lore": "Überbringt Botschaften schneller als der Wind."
+    "lore": "Überbringt Botschaften schneller als der Wind. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_41",
@@ -4641,7 +4641,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (GOLD).",
-    "lore": "Meistert gleich zwölf unmögliche Aufgaben."
+    "lore": "Meistert gleich zwölf unmögliche Aufgaben. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "myth_42",
@@ -4661,7 +4661,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (NATUR).",
-    "lore": "Taucht nur auf, wenn niemand eine Kamera bereithält."
+    "lore": "Taucht nur auf, wenn niemand eine Kamera bereithält. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_43",
@@ -4680,7 +4680,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Hinterlässt riesige Fußspuren im Pulverschnee."
+    "lore": "Hinterlässt riesige Fußspuren im Pulverschnee. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_44",
@@ -4700,7 +4700,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (KOSMOS).",
-    "lore": "Heult dem Nachthimmel entgegen."
+    "lore": "Heult dem Nachthimmel entgegen. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "myth_45",
@@ -4720,7 +4720,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (FEUER).",
-    "lore": "Trinkt am liebsten roten Traubensaft."
+    "lore": "Trinkt am liebsten roten Traubensaft. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_46",
@@ -4739,7 +4739,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Sucht bis heute nach seiner vergrabenen Kiste."
+    "lore": "Sucht bis heute nach seiner vergrabenen Kiste. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_47",
@@ -4760,7 +4760,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Der goldene Pharao unter den Pyramiden.",
-    "lore": "Seine goldene Maske strahlt tausend Jahre lang."
+    "lore": "Seine goldene Maske strahlt tausend Jahre lang. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "myth_48",
@@ -4781,7 +4781,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Das riesigste Meereswesen aller alten Sagen.",
-    "lore": "Umschlingt alle Ozeane der Welt von Pol zu Pol."
+    "lore": "Umschlingt alle Ozeane der Welt von Pol zu Pol. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_49",
@@ -4801,7 +4801,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (STURM).",
-    "lore": "Trägt das gesamte Himmelsgewölbe auf den Schultern."
+    "lore": "Trägt das gesamte Himmelsgewölbe auf den Schultern. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_50",
@@ -4820,7 +4820,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Kündigt seltene Funde mit einem Schrei an."
+    "lore": "Kündigt seltene Funde mit einem Schrei an. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "myth_51",
@@ -4840,7 +4840,7 @@ const KARTEN_KATALOG = [
       "plant"
     ],
     "hidden": false,
-    "lore": "Lebt mitten in der Rinde alter Eichen."
+    "lore": "Lebt mitten in der Rinde alter Eichen. Jede alte Sage erzählt ein weiteres Bruchstück derselben großen Geschichte."
   },
   {
     "id": "myth_52",
@@ -4859,7 +4859,7 @@ const KARTEN_KATALOG = [
       "myth"
     ],
     "hidden": false,
-    "lore": "Tanzt fröhlich mitten in glühender Asche."
+    "lore": "Tanzt fröhlich mitten in glühender Asche. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "myth_53",
@@ -4879,7 +4879,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Wälzt eine goldene Kugel vor sich her."
+    "lore": "Wälzt eine goldene Kugel vor sich her. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "myth_54",
@@ -4899,7 +4899,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Mythologie (STURM).",
-    "lore": "Wacht am Ende der Regenbogenbrücke Bifröst."
+    "lore": "Wacht am Ende der Regenbogenbrücke Bifröst. Aus der fünften Welt blicken Götter und Fabelwesen über die Grenzen der Karten hinweg."
   },
   {
     "id": "funken_fuchs",
@@ -4918,7 +4918,7 @@ const KARTEN_KATALOG = [
       "treasure"
     ],
     "hidden": false,
-    "lore": "Hinterlässt glühende Pfotenabdrücke im Gras."
+    "lore": "Oben links auf Platz 1 setzt seine brennende Pfote die erste Glutspur. Seine Fährte zieht schräg hinab zur Mitte."
   },
   {
     "id": "münz_kröte",
@@ -4937,7 +4937,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Quakt besonders laut, wenn eine Gold-Box in der Nähe ist."
+    "lore": "Auf Platz 8 unter dem Zentrum schluckt sie den fallenden Goldtaler mit tiefem Quaken. Die mittlere Säule 2–5–8 klingt wie ein Tresor."
   },
   {
     "id": "schatz_mimik",
@@ -4957,7 +4957,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Sieht aus wie eine Schatztruhe, schnappt aber freundlich zurück!",
-    "lore": "Sieht aus wie eine Gold-Box, schnappt aber freundlich zurück."
+    "lore": "Sieht aus wie eine Gold-Box, schnappt aber freundlich zurück. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_1",
@@ -4976,7 +4976,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Klimpert fröhlich bei jedem Schritt."
+    "lore": "Klimpert fröhlich bei jedem Schritt. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_2",
@@ -4995,7 +4995,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Glänzt frisch poliert auf dem Tisch."
+    "lore": "Glänzt frisch poliert auf dem Tisch. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "schatz_3",
@@ -5014,7 +5014,7 @@ const KARTEN_KATALOG = [
       "alchemy"
     ],
     "hidden": false,
-    "lore": "Leuchtet erdbeerrot und füllt Energie auf."
+    "lore": "Leuchtet erdbeerrot und füllt Energie auf. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_4",
@@ -5033,7 +5033,7 @@ const KARTEN_KATALOG = [
       "alchemy"
     ],
     "hidden": false,
-    "lore": "Sprudelt wie blaue Limonade."
+    "lore": "Sprudelt wie blaue Limonade. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_5",
@@ -5052,7 +5052,7 @@ const KARTEN_KATALOG = [
       "alchemy"
     ],
     "hidden": false,
-    "lore": "Verbessert das Händchen beim Pack-Ziehen."
+    "lore": "Verbessert das Händchen beim Pack-Ziehen. Grünes Leben pulsiert durch das Multiversum."
   },
   {
     "id": "schatz_6",
@@ -5071,7 +5071,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Ein roter Stein in massivem Gold."
+    "lore": "Ein roter Stein in massivem Gold. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_7",
@@ -5090,7 +5090,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Funkelt geheimnisvoll unter der Lampe."
+    "lore": "Funkelt geheimnisvoll unter der Lampe. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_8",
@@ -5109,7 +5109,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Wirft hundert bunte Lichtpunkte an die Decke."
+    "lore": "Wirft hundert bunte Lichtpunkte an die Decke. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "schatz_9",
@@ -5128,7 +5128,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Ein großes rotes X markiert das Versteck."
+    "lore": "Ein großes rotes X markiert das Versteck. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_10",
@@ -5147,7 +5147,7 @@ const KARTEN_KATALOG = [
       "magic"
     ],
     "hidden": false,
-    "lore": "Versprüht kleine Sternen-Funken beim Schwingen."
+    "lore": "Versprüht kleine Sternen-Funken beim Schwingen. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_11",
@@ -5167,7 +5167,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Das alte Zeichen für Reichtum und Gold."
+    "lore": "Das alte Zeichen für Reichtum und Gold. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "schatz_12",
@@ -5186,7 +5186,7 @@ const KARTEN_KATALOG = [
       "book"
     ],
     "hidden": false,
-    "lore": "Merkt sich sofort deine Lieblingsseite im Hefter."
+    "lore": "Merkt sich sofort deine Lieblingsseite im Hefter. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_13",
@@ -5205,7 +5205,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Randvoll mit funkelnden Juwelen."
+    "lore": "Randvoll mit funkelnden Juwelen. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_14",
@@ -5224,7 +5224,7 @@ const KARTEN_KATALOG = [
       "book"
     ],
     "hidden": false,
-    "lore": "Jedes Buch enthält eine geheime Kartenliste."
+    "lore": "Jedes Buch enthält eine geheime Kartenliste. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "schatz_15",
@@ -5243,7 +5243,7 @@ const KARTEN_KATALOG = [
       "craft"
     ],
     "hidden": false,
-    "lore": "Hier bekommen Karten ihren Goldrand."
+    "lore": "Hier bekommen Karten ihren Goldrand. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_16",
@@ -5262,7 +5262,7 @@ const KARTEN_KATALOG = [
       "gold"
     ],
     "hidden": false,
-    "lore": "Schlägt Edelsteine direkt aus dem Fels."
+    "lore": "Schlägt Edelsteine direkt aus dem Fels. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_17",
@@ -5281,7 +5281,7 @@ const KARTEN_KATALOG = [
       "magic"
     ],
     "hidden": false,
-    "lore": "Zeigt dir, welcher Bot gerade gute Preise zahlt."
+    "lore": "Zeigt dir, welcher Bot gerade gute Preise zahlt. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "schatz_18",
@@ -5301,7 +5301,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (ZEIT).",
-    "lore": "Öffnet jede normale Vorhängeschloss-Box."
+    "lore": "Öffnet jede normale Vorhängeschloss-Box. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_19",
@@ -5321,7 +5321,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (NATUR).",
-    "lore": "Darin brodeln drei geheime Zutaten."
+    "lore": "Darin brodeln drei geheime Zutaten. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_20",
@@ -5341,7 +5341,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (GOLD).",
-    "lore": "Zeigt fast immer eine Sechs!"
+    "lore": "Zeigt fast immer eine Sechs. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "schatz_21",
@@ -5361,7 +5361,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (GOLD).",
-    "lore": "Führt dich direkt zum nächsten Geheimfach."
+    "lore": "Führt dich direkt zum nächsten Geheimfach. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_22",
@@ -5381,7 +5381,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (ZEIT).",
-    "lore": "Schreibt von selbst die Namen neuer Karten auf."
+    "lore": "Schreibt von selbst die Namen neuer Karten auf. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_23",
@@ -5401,7 +5401,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (STURM).",
-    "lore": "Lädt jede Power-Up-Maschine blitzschnell auf."
+    "lore": "Lädt jede Power-Up-Maschine blitzschnell auf. Elektrische Blitze springen zwischen den Karten über."
   },
   {
     "id": "schatz_24",
@@ -5421,7 +5421,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine besonders seltene Secret-Karte aus Schatzkammer.",
-    "lore": "Eine klassische Glückskarte aus dem Spielzimmer."
+    "lore": "Eine klassische Glückskarte aus dem Spielzimmer. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_25",
@@ -5441,7 +5441,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (ZEIT).",
-    "lore": "Kühlt die Gedanken beim Handeln auf dem Markt."
+    "lore": "Kühlt die Gedanken beim Handeln auf dem Markt. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_26",
@@ -5461,7 +5461,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (GOLD).",
-    "lore": "Schwerer als ein ganzes Regal voller Steine."
+    "lore": "Schwerer als ein ganzes Regal voller Steine. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "schatz_27",
@@ -5481,7 +5481,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (FEUER).",
-    "lore": "Seine Seiten schlagen sich von allein um."
+    "lore": "Seine Seiten schlagen sich von allein um. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_28",
@@ -5501,7 +5501,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (STURM).",
-    "lore": "Knistert vor lauter gespeicherten Blitzen."
+    "lore": "Knistert vor lauter gespeicherten Blitzen. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_29",
@@ -5521,7 +5521,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (GOLD).",
-    "lore": "Zeichen eines echten Basar-Händlers."
+    "lore": "Zeichen eines echten Basar-Händlers. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "schatz_30",
@@ -5541,7 +5541,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (KOSMOS).",
-    "lore": "Hält seltene Holo-Energie im Gleichgewicht."
+    "lore": "Hält seltene Holo-Energie im Gleichgewicht. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_31",
@@ -5561,7 +5561,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (GOLD).",
-    "lore": "Verdoppelt ihren Wert im richtigen Moment."
+    "lore": "Verdoppelt ihren Wert im richtigen Moment. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_32",
@@ -5581,7 +5581,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (GOLD).",
-    "lore": "Misst jeden fairen Tausch aufs Gramm genau."
+    "lore": "Misst jeden fairen Tausch aufs Gramm genau. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "schatz_33",
@@ -5601,7 +5601,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (KOSMOS).",
-    "lore": "Leuchtet in allen fünf Seltenheitsfarben."
+    "lore": "Leuchtet in allen fünf Seltenheitsfarben. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_34",
@@ -5621,7 +5621,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (GOLD).",
-    "lore": "Randvoll mit alten Münzen und Perlen."
+    "lore": "Randvoll mit alten Münzen und Perlen. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_35",
@@ -5641,7 +5641,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (FEUER).",
-    "lore": "Schmiedet Waffen aus Sterneneisen."
+    "lore": "Schmiedet Waffen aus Sterneneisen. Heiße Funken verbinden diese Welt mit fernen Sternen."
   },
   {
     "id": "schatz_36",
@@ -5662,7 +5662,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Das berühmteste Geheimnis aller Alchemisten!",
-    "lore": "Verwandelt einfache Steine in funkelndes Gold."
+    "lore": "Verwandelt einfache Steine in funkelndes Gold. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_37",
@@ -5682,7 +5682,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (GOLD).",
-    "lore": "Es passt immer noch eine Münze mehr hinein."
+    "lore": "Es passt immer noch eine Münze mehr hinein. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_38",
@@ -5702,7 +5702,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (GOLD).",
-    "lore": "Schenkt der ganzen Vitrine neue Energie."
+    "lore": "Schenkt der ganzen Vitrine neue Energie. Goldener Schimmer zeigt denen den Weg, die aufmerksam lesen."
   },
   {
     "id": "schatz_39",
@@ -5722,7 +5722,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein schwarzes Zauberbuch voller geheimer Runen.",
-    "lore": "Nur bei Vollmond lesbar."
+    "lore": "Nur bei Vollmond lesbar. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_40",
@@ -5742,7 +5742,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (GOLD).",
-    "lore": "Ein wandelnder Tresor auf zwei Beinen."
+    "lore": "Ein wandelnder Tresor auf zwei Beinen. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_41",
@@ -5762,7 +5762,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Geheimnis aus Schatzkammer (KOSMOS).",
-    "lore": "Verzaubert jede Karte mit Regenbogen-Glanz."
+    "lore": "Verzaubert jede Karte mit Regenbogen-Glanz. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "schatz_42",
@@ -5782,7 +5782,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Eine majestätische Krone über alle Seltenheiten.",
-    "lore": "Vereint Selten, Episch, Mythisch, Secret und Divine."
+    "lore": "Vereint Selten, Episch, Mythisch, Secret und Divine. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_43",
@@ -5803,7 +5803,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Schließt jede verschlossene Tür der Sammlung auf.",
-    "lore": "Öffnet das geheime Fach im Sammelhefter."
+    "lore": "Öffnet das geheime Fach im Sammelhefter. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_44",
@@ -5823,7 +5823,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Ein Kelch gefüllt mit flüssigem Sternenlicht.",
-    "lore": "Ein Schluck bringt pures Sammler-Glück."
+    "lore": "Ein Schluck bringt pures Sammler-Glück. Sternenstaub markiert den Pfad zwischen sechs Welten."
   },
   {
     "id": "schatz_45",
@@ -5843,7 +5843,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Die größte, glänzendste Schatzkiste der Welt.",
-    "lore": "Das ultimative Ziel jedes Händlers und Sammlers!"
+    "lore": "Das ultimative Ziel jedes Händlers und Sammlers. Tief in der sechsten Welt liegen Runen, Tränke und Schlüssel aus allen Zeitaltern verborgen."
   },
   {
     "id": "schatz_46",
@@ -5863,7 +5863,7 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Das heilige Sammelbuch aller sechs Welten.",
-    "lore": "Kennt alle 300 Karten auswendig."
+    "lore": "Kennt alle 300 Karten auswendig. Gold glänzt hier nicht nur für Münzen – manche Relikte bewahren Geheimnisse für Auserwählte."
   },
   {
     "id": "schatz_47",
@@ -5884,6 +5884,6 @@ const KARTEN_KATALOG = [
     ],
     "hidden": true,
     "hint": "Grünes Glück vereint mit höchstem Gold.",
-    "lore": "Multipliziert das Glück bei jeder neuen Gold-Box."
+    "lore": "Multipliziert das Glück bei jeder neuen Gold-Box. Grünes Leben pulsiert durch das Multiversum."
   }
 ];

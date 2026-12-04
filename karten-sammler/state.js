@@ -275,6 +275,7 @@ const KartenEngine = (() => {
       binder: {},
       showcase: new Array(KARTEN_CONFIG.showcaseSlots).fill(null),
       discoveredCombos: [],
+      unlockedBookChapters: [],
       powerUps: {
         clover: 0,
         holoPolish: 0,
@@ -353,6 +354,13 @@ const KartenEngine = (() => {
     base.discoveredCombos = Array.isArray(raw.discoveredCombos)
       ? [...new Set(raw.discoveredCombos.filter(id => validComboIds.has(id)))]
       : [];
+
+    if (typeof GeheimBuch !== 'undefined') {
+      const validChapterIds = new Set(GeheimBuch.CHAPTERS.map(c => c.id));
+      base.unlockedBookChapters = Array.isArray(raw.unlockedBookChapters)
+        ? [...new Set(raw.unlockedBookChapters.filter(id => validChapterIds.has(id)))]
+        : [];
+    }
 
     base.deskPacks = Array.isArray(raw.deskPacks)
       ? raw.deskPacks.filter(p => p && typeof p.uid === 'string' && packs[p.packId] && ['stored', 'in_hand', 'revealing'].includes(p.status))
@@ -604,6 +612,21 @@ const KartenEngine = (() => {
     return { ok: true, inBinder: true, msg: 'In deinen Hefter einsortiert!' };
   }
 
+  function checkSecretBook(state) {
+    if (typeof GeheimBuch === 'undefined') return null;
+    if (!Array.isArray(state.unlockedBookChapters)) state.unlockedBookChapters = [];
+    const tableSlots = slotEntries(state, state.showcase || new Array(KARTEN_CONFIG.showcaseSlots).fill(null));
+    const matched = GeheimBuch.evaluateBookSeals(tableSlots);
+    let newlyUnlocked = null;
+    for (const ch of matched) {
+      if (!state.unlockedBookChapters.includes(ch.id)) {
+        state.unlockedBookChapters.push(ch.id);
+        if (!newlyUnlocked) newlyUnlocked = ch;
+      }
+    }
+    return newlyUnlocked;
+  }
+
   function placeInShowcaseSlot(state, slotIndex, cardUid) {
     if (slotIndex < 0 || slotIndex >= KARTEN_CONFIG.showcaseSlots) return { ok: false, msg: 'Ungültiger Platz.' };
     const card = state.inventory.find(c => c.uid === cardUid);
@@ -618,34 +641,37 @@ const KartenEngine = (() => {
     arr[slotIndex] = cardUid;
 
     const comboResult = evaluateCombos(state, true);
+    const unlockedBookChapter = checkSecretBook(state);
     const discovered = comboResult.newlyDiscovered;
     const msg = discovered.length
       ? `🎉 GEHEIM-KOMBO ENTDECKT: ${discovered[0].icon} ${discovered[0].name} (+${discovered[0].rewardCoins} 🪙, +${discovered[0].rewardJewels} 💎)!`
       : `${cardDefMap()[card.defId].name} auf Tisch-Platz ${slotIndex + 1} gelegt!`;
-    return { ok: true, msg, comboResult };
+    return { ok: true, msg, comboResult, unlockedBookChapter };
   }
 
   function swapShowcaseSlots(state, idxA, idxB) {
     if (idxA < 0 || idxA >= KARTEN_CONFIG.showcaseSlots || idxB < 0 || idxB >= KARTEN_CONFIG.showcaseSlots) {
       return { ok: false };
     }
-    if (idxA === idxB) return { ok: true, comboResult: evaluateCombos(state, false) };
+    if (idxA === idxB) return { ok: true, comboResult: evaluateCombos(state, false), unlockedBookChapter: checkSecretBook(state) };
     const arr = state.showcase;
     const tmp = arr[idxA];
     arr[idxA] = arr[idxB];
     arr[idxB] = tmp;
     const comboResult = evaluateCombos(state, true);
+    const unlockedBookChapter = checkSecretBook(state);
     const discovered = comboResult.newlyDiscovered;
     const msg = discovered.length
       ? `🎉 GEHEIM-KOMBO ENTDECKT: ${discovered[0].icon} ${discovered[0].name} (+${discovered[0].rewardCoins} 🪙, +${discovered[0].rewardJewels} 💎)!`
       : `Plätze ${idxA + 1} und ${idxB + 1} getauscht!`;
-    return { ok: true, msg, comboResult };
+    return { ok: true, msg, comboResult, unlockedBookChapter };
   }
 
   function clearShowcaseSlot(state, slotIndex) {
     if (slotIndex < 0 || slotIndex >= KARTEN_CONFIG.showcaseSlots) return { ok: false };
     state.showcase[slotIndex] = null;
-    return { ok: true, msg: 'Zurück in deinen Hefter gelegt!' };
+    const unlockedBookChapter = checkSecretBook(state);
+    return { ok: true, msg: 'Zurück in deinen Hefter gelegt!', unlockedBookChapter };
   }
 
   function returnCardToBinder(state, cardUid) {
@@ -654,7 +680,8 @@ const KartenEngine = (() => {
     const idx = state.showcase.indexOf(cardUid);
     if (idx !== -1) state.showcase[idx] = null;
     if (!state.binder[card.defId]) state.binder[card.defId] = card.uid;
-    return { ok: true, msg: `${cardDefMap()[card.defId].name} zurück in deinen Hefter gelegt!` };
+    const unlockedBookChapter = checkSecretBook(state);
+    return { ok: true, msg: `${cardDefMap()[card.defId].name} zurück in deinen Hefter gelegt!`, unlockedBookChapter };
   }
 
   function clearAllShowcase(state) {

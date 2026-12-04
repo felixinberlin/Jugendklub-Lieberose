@@ -86,6 +86,7 @@
         </div>
         ${artHtml}
         <div class="tcg-name" title="${def.name}">${def.name}</div>
+        <div class="tcg-lore">${def.lore || ''}</div>
         <div class="tcg-meta">
           <span>${finish.icon} ${value}🪙</span>
           <span>+${inc.toFixed(1)}/s</span>
@@ -108,6 +109,7 @@
         </div>
         ${artHtml}
         <div class="tcg-name">${def.name}</div>
+        <div class="tcg-lore">${def.lore || ''}</div>
         <div class="tcg-meta">
           <span>👁️ Vorschau</span>
           <span>${def.world}</span>
@@ -128,6 +130,11 @@
     const pCount = state.deskPacks.length;
     el('packBadgeTop').textContent = String(pCount);
     el('packBadgeNav').textContent = String(pCount);
+    const bookBtn = el('secretBookBtn');
+    if (bookBtn) {
+      const hasBook = Array.isArray(state.unlockedBookChapters) && state.unlockedBookChapters.length > 0;
+      bookBtn.hidden = !hasBook;
+    }
   }
 
   function renderWorkspace() {
@@ -169,6 +176,19 @@
         comboInfo.activeCombos.map(c => `${c.icon} ${c.name}`).join(' · ');
     } else {
       el('tischComboBar').textContent = '💡 Ziehe Karten auf Plätze 1–9 (Reihe, Spalte, Diagonale, Kreuz, 4 Ecken) für Geheim-Kombos!';
+    }
+
+    const loreLinesEl = el('tischLoreLines');
+    if (loreLinesEl) {
+      const placedLines = (state.showcase || []).map((uid, idx) => {
+        const card = uid ? byUid.get(uid) : null;
+        if (!card) return null;
+        const d = defMap[card.defId];
+        return `<div class="tisch-lore-line"><strong>Platz ${idx + 1} · ${d.name}:</strong> ${d.lore}</div>`;
+      }).filter(Boolean);
+      loreLinesEl.innerHTML = placedLines.length
+        ? placedLines.join('')
+        : '<div class="muted">Lege Karten auf den Tisch, um ihre Zeilen der Reihe nach von 1 bis 9 zu lesen.</div>';
     }
 
     const solvedCount = (state.discoveredCombos || []).length;
@@ -644,14 +664,9 @@
     const cardEl = e.target.closest('[data-card-uid]');
     if (!cardEl || pickerTargetSlot === null) return;
     const res = KartenEngine.placeInShowcaseSlot(state, pickerTargetSlot, cardEl.dataset.cardUid);
-    if (res.ok) {
-      const found = res.comboResult?.newlyDiscovered?.length > 0;
-      Kartensound.play(found ? 'combo' : 'coin');
-      setToast(res.msg);
-    }
     el('pickerModal').hidden = true;
     pickerTargetSlot = null;
-    persistAndRender();
+    if (res.ok) handleActionResult(res);
   });
 
   function openCardModal(uid) {
@@ -711,11 +726,9 @@
         const res = showIdx === idx
           ? KartenEngine.returnCardToBinder(state, uid)
           : KartenEngine.placeInShowcaseSlot(state, idx, uid);
-        setToast(res.msg);
-        const found = res.comboResult && res.comboResult.newlyDiscovered.length > 0;
-        Kartensound.play(found ? 'combo' : 'coin');
-        persistAndRender();
-        openCardModal(uid);
+        handleActionResult(res);
+        if (res.unlockedBookChapter) closeCardModal();
+        else openCardModal(uid);
       };
     });
 
@@ -723,10 +736,9 @@
     if (retBtn) {
       retBtn.onclick = () => {
         const res = KartenEngine.returnCardToBinder(state, uid);
-        setToast(res.msg);
-        Kartensound.play('pickup');
-        persistAndRender();
-        openCardModal(uid);
+        handleActionResult(res);
+        if (res.unlockedBookChapter) closeCardModal();
+        else openCardModal(uid);
       };
     }
 
@@ -749,6 +761,68 @@
     };
 
     el('cardModal').hidden = false;
+  }
+
+  let activeBookChapterId = null;
+  function openSecretBook(focusChapterId = null) {
+    if (typeof GeheimBuch === 'undefined') return;
+    const unlocked = state.unlockedBookChapters || [];
+    if (!unlocked.length) return;
+    activeBookChapterId = focusChapterId && unlocked.includes(focusChapterId)
+      ? focusChapterId
+      : unlocked[unlocked.length - 1];
+    renderSecretBook();
+    el('secretBookModal').hidden = false;
+  }
+
+  function renderSecretBook() {
+    if (typeof GeheimBuch === 'undefined') return;
+    const unlocked = new Set(state.unlockedBookChapters || []);
+    el('secretBookTabs').innerHTML = GeheimBuch.CHAPTERS.map(ch => {
+      const isOpen = unlocked.has(ch.id);
+      return `<button type="button" class="codex-tab ${ch.id === activeBookChapterId ? 'active' : ''}" data-book-tab="${ch.id}" ${isOpen ? '' : 'disabled'}>${isOpen ? `Kapitel ${ch.roman}` : '✦ ? ✦'}</button>`;
+    }).join('');
+
+    const ch = GeheimBuch.CHAPTERS.find(c => c.id === activeBookChapterId);
+    if (!ch || !unlocked.has(ch.id)) {
+      el('secretBookPage').innerHTML = '<p>…</p>';
+      return;
+    }
+    if (ch.minimalMaisChapter) {
+      el('secretBookPage').innerHTML = `
+        <img class="codex-mais-img" src="${ch.image}" alt="Mais">
+        <p>${ch.text}</p>
+      `;
+      return;
+    }
+    el('secretBookPage').innerHTML = `
+      <h3>${ch.title}</h3>
+      <p>${ch.text}</p>
+    `;
+  }
+
+  el('secretBookTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-book-tab]');
+    if (!btn || btn.disabled) return;
+    activeBookChapterId = btn.dataset.bookTab;
+    renderSecretBook();
+  });
+  el('secretBookBtn').addEventListener('click', () => openSecretBook());
+  el('secretBookCloseBtn').addEventListener('click', () => { el('secretBookModal').hidden = true; });
+  el('secretBookBackdrop').addEventListener('click', () => { el('secretBookModal').hidden = true; });
+
+  function handleActionResult(res) {
+    if (!res || !res.ok) return;
+    const foundCombo = res.comboResult?.newlyDiscovered?.length > 0;
+    const foundBook = res.unlockedBookChapter;
+    if (foundBook) Kartensound.play('book');
+    else Kartensound.play(foundCombo ? 'combo' : 'coin');
+    setToast(foundBook ? `📕 Ein Kapitel erwacht: ${foundBook.title} …` : res.msg);
+    persistAndRender();
+    if (foundCombo && typeof KartenAnim !== 'undefined') {
+      KartenAnim.triggerComboPulse(document.querySelectorAll('.tisch-slot.is-combo'));
+    }
+    if (foundBook) openSecretBook(foundBook.id);
   }
 
   function closeCardModal() {
@@ -885,21 +959,13 @@
         ? KartenEngine.swapShowcaseSlots(state, slotIdx, targetIdx)
         : KartenEngine.placeInShowcaseSlot(state, targetIdx, uid);
       if (res.ok) {
-        const found = res.comboResult?.newlyDiscovered?.length > 0;
-        Kartensound.play(found ? 'combo' : 'coin');
-        setToast(res.msg);
         selectedCardForMove = null;
-        persistAndRender();
-        if (found && typeof KartenAnim !== 'undefined') {
-          KartenAnim.triggerComboPulse(document.querySelectorAll('.tisch-slot.is-combo'));
-        }
+        handleActionResult(res);
       }
     } else if (source === 'tisch' && bZone) {
       const res = KartenEngine.returnCardToBinder(state, uid);
       if (res.ok) {
-        Kartensound.play('pickup');
-        setToast(res.msg);
-        persistAndRender();
+        handleActionResult(res);
       }
     }
   }
@@ -918,11 +984,7 @@
     const returnBtn = e.target.closest('[data-return-uid]');
     if (returnBtn) {
       const res = KartenEngine.returnCardToBinder(state, returnBtn.dataset.returnUid);
-      if (res.ok) {
-        Kartensound.play('pickup');
-        setToast(res.msg);
-        persistAndRender();
-      }
+      if (res.ok) handleActionResult(res);
       return;
     }
 
@@ -932,12 +994,7 @@
       if (selectedCardForMove) {
         const res = KartenEngine.placeInShowcaseSlot(state, slotIdx, selectedCardForMove);
         selectedCardForMove = null;
-        if (res.ok) {
-          const found = res.comboResult?.newlyDiscovered?.length > 0;
-          Kartensound.play(found ? 'combo' : 'coin');
-          setToast(res.msg);
-          persistAndRender();
-        }
+        if (res.ok) handleActionResult(res);
       } else {
         openSlotPicker(slotIdx);
       }

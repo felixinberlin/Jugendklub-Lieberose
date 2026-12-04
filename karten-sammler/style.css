@@ -444,6 +444,28 @@ body.dragging-from-tisch .binder-drop-hint { display: block; }
 .tcg-name { font-size: 11px; font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tcg-card.reveal-big .tcg-name { font-size: 18px; white-space: normal; }
 
+.tcg-lore {
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: #cbd5e1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 23px;
+}
+.tcg-card.reveal-big .tcg-lore {
+  font-size: 12px;
+  line-height: 1.35;
+  -webkit-line-clamp: unset;
+  display: block;
+  background: rgba(15, 23, 42, 0.55);
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.tisch-slot .tcg-lore { display: none; }
+
 .tcg-meta { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #cbd5e1; }
 .tcg-card.reveal-big .tcg-meta { font-size: 12px; }
 
@@ -662,3 +684,62 @@ body.dragging-from-tisch .binder-drop-hint { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .hand-pack, .hand-pack::after, .tcg-card.reveal-big, .burst-rays, .spark-dot { animation: none; }
 }
+
+/* 📜 Tisch-Inschrift & Verborgenes Buch */
+.tisch-lore-reader {
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid #475569;
+  border-radius: 14px;
+  padding: 7px 10px;
+}
+.tisch-lore-reader summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #bae6fd; }
+.tisch-lore-lines { display: flex; flex-direction: column; gap: 5px; margin-top: 7px; max-height: 180px; overflow-y: auto; }
+.tisch-lore-line { font-size: 12px; line-height: 1.35; color: #e2e8f0; background: #0f172a; padding: 6px 8px; border-radius: 8px; border-left: 3px solid #38bdf8; }
+
+.pill-book {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, #581c87, #3b0764);
+  color: #fef08a;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+}
+
+.secret-codex {
+  background: linear-gradient(155deg, #27170b, #140b05);
+  border: 3px solid #d97706;
+  box-shadow: 0 0 42px rgba(245, 158, 11, 0.35);
+}
+.codex-wrap { display: flex; flex-direction: column; gap: 12px; }
+.codex-title {
+  color: #fde68a;
+  font-size: clamp(18px, 3vw, 24px);
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 4px 40px 8px;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.4);
+}
+.codex-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.codex-tab {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid #92400e;
+  background: #29180c;
+  color: #fde68a;
+  font-weight: 800;
+  cursor: pointer;
+}
+.codex-tab.active { background: #b45309; border-color: #fde047; color: #fff; }
+.codex-tab:disabled { opacity: 0.4; cursor: default; }
+.codex-page {
+  background: radial-gradient(circle at top, #f5e6c8, #e6cfa3);
+  color: #2c1808;
+  border-radius: 16px;
+  padding: 22px 20px;
+  border: 2px solid #92400e;
+  box-shadow: inset 0 0 28px rgba(120, 53, 15, 0.25);
+  text-align: center;
+}
+.codex-page h3 { font-size: 20px; margin-bottom: 12px; color: #451a03; }
+.codex-page p { font-size: 17px; line-height: 1.6; max-width: 560px; margin: 0 auto; font-family: Georgia, serif; }
+.codex-mais-img { width: 150px; height: 150px; object-fit: contain; margin: 0 auto 14px; display: block; filter: drop-shadow(0 8px 14px rgba(69, 26, 3, 0.35)); }

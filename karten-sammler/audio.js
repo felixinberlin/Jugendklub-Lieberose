@@ -58,6 +58,11 @@ const Kartensound = (() => {
       tone(784, 'triangle', 0.12, 0.18, 0.14);
       tone(1046, 'sine', 0.26, 0.2, 0.21);
       tone(1318, 'sine', 0.3, 0.2, 0.29);
+    } else if (kind === 'book') {
+      tone(392, 'sine', 0.2, 0.14, 0);
+      tone(493.88, 'sine', 0.22, 0.14, 0.12);
+      tone(587.33, 'triangle', 0.26, 0.15, 0.24);
+      tone(783.99, 'sine', 0.42, 0.18, 0.38);
     } else if (kind === 'flip') {
       tone(520, 'triangle', 0.06, 0.12, 0);
       tone(780, 'sine', 0.09, 0.12, 0.04);

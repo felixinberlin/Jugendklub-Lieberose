@@ -26,24 +26,25 @@ function loadDemoEngine() {
   vm.createContext(sandbox);
   const animeCode = fs.readFileSync(path.resolve(__dirname, '../lib/anime-3.2.2.min.js'), 'utf8');
   vm.runInContext(animeCode, sandbox, { filename: 'anime-3.2.2.min.js' });
-  for (const file of ['icons.js', 'cards-data.js', 'config.js', 'card-animations.js', 'state.js']) {
+  for (const file of ['icons.js', 'cards-data.js', 'config.js', 'secret-book.js', 'card-animations.js', 'state.js']) {
     const code = fs.readFileSync(path.resolve(__dirname, '../karten-sammler', file), 'utf8');
     vm.runInContext(code, sandbox, { filename: file });
   }
   vm.runInContext(
-    'this.KARTEN_ICONS = KARTEN_ICONS; this.KARTEN_KATALOG = KARTEN_KATALOG; this.KARTEN_CONFIG = KARTEN_CONFIG; this.KartenAnim = KartenAnim; this.KartenEngine = KartenEngine;',
+    'this.KARTEN_ICONS = KARTEN_ICONS; this.KARTEN_KATALOG = KARTEN_KATALOG; this.KARTEN_CONFIG = KARTEN_CONFIG; this.GeheimBuch = GeheimBuch; this.KartenAnim = KartenAnim; this.KartenEngine = KartenEngine;',
     sandbox
   );
   return {
     KARTEN_ICONS: sandbox.KARTEN_ICONS,
     KARTEN_CONFIG: sandbox.KARTEN_CONFIG,
+    GeheimBuch: sandbox.GeheimBuch,
     KartenAnim: sandbox.KartenAnim,
     KartenEngine: sandbox.KartenEngine,
     mockStorage
   };
 }
 
-const { KARTEN_ICONS, KARTEN_CONFIG, KartenAnim, KartenEngine, mockStorage } = loadDemoEngine();
+const { KARTEN_ICONS, KARTEN_CONFIG, GeheimBuch, KartenAnim, KartenEngine, mockStorage } = loadDemoEngine();
 
 // 1. 300-Karten-Katalog, 14 Tisch-Kombos & 9 Plätze prüfen
 assert.equal(KARTEN_CONFIG.cards.length, 300, 'Expected exactly 300 cards');
@@ -180,5 +181,79 @@ assert.ok(sampleSvgHtml.includes('data-living-hero="1"') && sampleSvgHtml.includ
 const sampleMorphHtml = KartenAnim.renderLivingStageHtml(KARTEN_CONFIG.cards.find(c => c.id === 'ranke'), 'shadow', { hero: true });
 assert.ok(sampleMorphHtml.includes('lc-morph-path') && sampleMorphHtml.includes('lc-fin-shadow'));
 
-console.log('✅ Alle 3×3-Tisch-, Drag/Swap-, 14-Kombo-, 300-Karten- & 5-Schichten-Animations-Tests bestanden!');
+// 7. Multiversum-Lore (1-2 Sätze pro Karte) & Verborgenes Buch der Mysterien und Faszinationen
+for (const c of KARTEN_CONFIG.cards) {
+  assert.ok(typeof c.lore === 'string' && c.lore.trim().length >= 8, `Missing lore on ${c.id}`);
+  const sentences = c.lore.split(/(?<!\d)[.!?]+(?!\d)/).filter(t => t.trim().length > 0);
+  assert.ok(sentences.length >= 1 && sentences.length <= 2, `Card ${c.id} has ${sentences.length} sentences`);
+}
+
+const bState = KartenEngine.createInitialState();
+assert.equal(bState.unlockedBookChapters.length, 0);
+const putCard = (uid, defId) => { bState.inventory.push({ uid, defId, finish: 'normal', fromPack: 'test', obtainedAt: 1 }); return uid; };
+
+// Kapitel I: Katze + Mais darf NICHT freischalten; erst wenn Mais allein auf Platz 5 (index 4) bleibt, schaltet Kapitel I frei
+const bMais = putCard('bm', 'mais');
+const bKat = putCard('bk', 'katze');
+KartenEngine.placeInShowcaseSlot(bState, 0, bKat);
+KartenEngine.placeInShowcaseSlot(bState, 4, bMais);
+assert.equal(bState.unlockedBookChapters.includes('cap_1'), false, 'Mais with another card must NOT unlock cap_1');
+const cap1Res = KartenEngine.clearShowcaseSlot(bState, 0);
+assert.equal(cap1Res.unlockedBookChapter?.id, 'cap_1', 'Mais alone on center Platz 5 unlocks cap_1');
+assert.equal(cap1Res.unlockedBookChapter.minimalMaisChapter, true);
+assert.equal(cap1Res.unlockedBookChapter.image, '../mais.png');
+
+// Kapitel II-VII prüfen
+KartenEngine.clearAllShowcase(bState);
+KartenEngine.placeInShowcaseSlot(bState, 0, bKat);
+KartenEngine.placeInShowcaseSlot(bState, 1, putCard('bmau', 'maus'));
+assert.equal(KartenEngine.placeInShowcaseSlot(bState, 2, putCard('bgur', 'gurke')).unlockedBookChapter?.id, 'cap_2');
+
+KartenEngine.clearAllShowcase(bState);
+KartenEngine.placeInShowcaseSlot(bState, 3, putCard('br1', 'ranke'));
+KartenEngine.placeInShowcaseSlot(bState, 4, putCard('br2', 'pilz'));
+assert.equal(KartenEngine.placeInShowcaseSlot(bState, 5, putCard('br3', 'kaktus')).unlockedBookChapter?.id, 'cap_3');
+
+KartenEngine.clearAllShowcase(bState);
+KartenEngine.placeInShowcaseSlot(bState, 6, putCard('bt1', 'uhr_käfer'));
+KartenEngine.placeInShowcaseSlot(bState, 7, putCard('bt2', 'teleport_krake'));
+assert.equal(KartenEngine.placeInShowcaseSlot(bState, 8, putCard('bt3', 'nebel_eule')).unlockedBookChapter?.id, 'cap_4');
+
+KartenEngine.clearAllShowcase(bState);
+KartenEngine.placeInShowcaseSlot(bState, 0, putCard('bd1', 'funken_fuchs'));
+KartenEngine.placeInShowcaseSlot(bState, 4, putCard('bd2', 'lava_lotus'));
+assert.equal(KartenEngine.placeInShowcaseSlot(bState, 8, putCard('bd3', 'goblin')).unlockedBookChapter?.id, 'cap_5');
+
+KartenEngine.clearAllShowcase(bState);
+KartenEngine.placeInShowcaseSlot(bState, 1, putCard('bs1', 'kobold'));
+KartenEngine.placeInShowcaseSlot(bState, 4, putCard('bs2', 'fledermaus'));
+assert.equal(KartenEngine.placeInShowcaseSlot(bState, 7, putCard('bs3', 'münz_kröte')).unlockedBookChapter?.id, 'cap_6');
+
+// Kapitel VII: 6 Welten in Schöpfungs-Reihenfolge 1..6 (falsche Reihenfolge darf nicht auslösen)
+KartenEngine.clearAllShowcase(bState);
+const w1 = putCard('w1', 'musiala');       // Fightzone
+const w2 = putCard('w2', 'weltenbaum');    // Pflanzen-Welt
+const w3 = putCard('w3', 'chrono_fuchs');  // Teleport & Zeit
+const w4 = putCard('w4', 'drache_1');      // Drachen-Reich
+const w5 = putCard('w5', 'poseidon');      // Mythologie
+const w6 = putCard('w6', 'schatz_1');      // Schatzkammer
+KartenEngine.placeInShowcaseSlot(bState, 0, w2); // falsch auf 1
+KartenEngine.placeInShowcaseSlot(bState, 1, w1);
+KartenEngine.placeInShowcaseSlot(bState, 2, w3);
+KartenEngine.placeInShowcaseSlot(bState, 3, w4);
+KartenEngine.placeInShowcaseSlot(bState, 4, w5);
+assert.equal(KartenEngine.placeInShowcaseSlot(bState, 5, w6).unlockedBookChapter, null, 'Wrong world order must NOT unlock cap_7');
+assert.equal(KartenEngine.swapShowcaseSlots(bState, 0, 1).unlockedBookChapter?.id, 'cap_7', 'Exact 6-world order unlocks cap_7');
+assert.equal(bState.unlockedBookChapters.length, GeheimBuch.CHAPTERS.length);
+
+// Geheimhaltung prüfen: weder in credits.js noch in der Spielanleitung (#helpModal) erwähnt
+const creditsText = fs.readFileSync(path.resolve(__dirname, '../js/credits.js'), 'utf8');
+const htmlText = fs.readFileSync(path.resolve(__dirname, '../karten-sammler/index.html'), 'utf8');
+const helpStart = htmlText.indexOf('id="helpModal"');
+const helpEnd = htmlText.indexOf('id="secretBookModal"');
+const helpSection = htmlText.slice(helpStart, helpEnd);
+assert.equal(/mysterien|faszination|geheimbuch|das buch/i.test(creditsText), false, 'Secret book must NOT appear in credits');
+assert.equal(/mysterien|faszination|geheimbuch|das buch/i.test(helpSection), false, 'Secret book must NOT appear in instructions');
+
+console.log('✅ Alle 3×3-Tisch-, Drag/Swap-, 14-Kombo-, 300-Karten-, Lore-, Geheim-Buch- & Animations-Tests bestanden!');
 console.log('🎬 Kreatur-Bewegungen:', motionCounts);

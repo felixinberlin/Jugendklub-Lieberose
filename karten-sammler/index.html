@@ -25,6 +25,7 @@
       </div>
       <div class="top-actions">
         <a class="pill pill-switch" href="../index.html?auswahl=1" title="Zurück zur Spiel-Auswahl">🕹️ Spiele</a>
+        <button id="secretBookBtn" class="pill pill-book" type="button" hidden title="Das Buch der Mysterien und Faszinationen">📕 Das Buch</button>
         <button id="helpBtn" class="icon-btn" type="button" aria-label="Spielanleitung öffnen" title="Spielanleitung">❓</button>
         <button id="soundBtn" class="icon-btn" type="button" aria-label="Ton an oder aus">🔊</button>
         <button id="resetBtn" class="icon-btn" type="button" aria-label="Demo zurücksetzen" title="Spielstand zurücksetzen">🔄</button>
@@ -54,6 +55,11 @@
 
             <div id="tischGrid" class="tisch-grid"></div>
             <div id="tischComboBar" class="tisch-combo-bar"></div>
+
+            <details class="tisch-lore-reader">
+              <summary>📜 Inschrift auf dem Tisch (1 → 9 lesen)</summary>
+              <div id="tischLoreLines" class="tisch-lore-lines"></div>
+            </details>
 
             <details class="combo-list-details">
               <summary id="comboSummary">🔮 Geheime Tisch-Kombos (0 / 14 entdeckt)</summary>
@@ -278,10 +284,24 @@
     </div>
   </div>
 
+  <!-- Geheimes Buch Modal (erst sichtbar, sobald ein Auserwählter ein Kapitel entsiegelt) -->
+  <div id="secretBookModal" class="modal" hidden>
+    <div class="modal-backdrop" id="secretBookBackdrop"></div>
+    <div class="modal-box modal-help secret-codex" role="dialog" aria-modal="true" aria-labelledby="secretBookTitle">
+      <button id="secretBookCloseBtn" class="modal-close" type="button" aria-label="Buch schließen">✖</button>
+      <div class="codex-wrap">
+        <h2 id="secretBookTitle" class="codex-title">📕 DAS BUCH DER MYSTERIEN UND FASZINATIONEN</h2>
+        <div id="secretBookTabs" class="codex-tabs"></div>
+        <article id="secretBookPage" class="codex-page"></article>
+      </div>
+    </div>
+  </div>
+
   <script src="../lib/anime-3.2.2.min.js"></script>
   <script src="../karten-sammler/icons.js"></script>
   <script src="../karten-sammler/cards-data.js"></script>
   <script src="../karten-sammler/config.js"></script>
+  <script src="../karten-sammler/secret-book.js"></script>
   <script src="../karten-sammler/card-animations.js"></script>
   <script src="../karten-sammler/audio.js"></script>
   <script src="../karten-sammler/state.js"></script>
