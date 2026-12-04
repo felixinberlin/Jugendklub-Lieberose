@@ -181,11 +181,29 @@ assert.ok(sampleSvgHtml.includes('data-living-hero="1"') && sampleSvgHtml.includ
 const sampleMorphHtml = KartenAnim.renderLivingStageHtml(KARTEN_CONFIG.cards.find(c => c.id === 'ranke'), 'shadow', { hero: true });
 assert.ok(sampleMorphHtml.includes('lc-morph-path') && sampleMorphHtml.includes('lc-fin-shadow'));
 
-// 7. Multiversum-Lore (1-2 Sätze pro Karte) & Verborgenes Buch der Mysterien und Faszinationen
+// 7. Multiversum-Lore (300 einzigartige 1-2-Satz-Geschichten ohne Wiederholungen) & Verborgenes Buch (9 Kapitel)
+const uniqueLoreSet = new Set();
+const uniqueSentenceSet = new Set();
+let totalSentences = 0;
 for (const c of KARTEN_CONFIG.cards) {
-  assert.ok(typeof c.lore === 'string' && c.lore.trim().length >= 8, `Missing lore on ${c.id}`);
-  const sentences = c.lore.split(/(?<!\d)[.!?]+(?!\d)/).filter(t => t.trim().length > 0);
+  assert.ok(typeof c.lore === 'string' && c.lore.trim().length >= 25 && c.lore.trim().length <= 230, `Bad lore length on ${c.id}: ${c.lore?.length}`);
+  const sentences = c.lore.split(/(?<!\d)[.!?]+(?!\d)/).map(t => t.trim()).filter(t => t.length > 0);
   assert.ok(sentences.length >= 1 && sentences.length <= 2, `Card ${c.id} has ${sentences.length} sentences`);
+  assert.equal(uniqueLoreSet.has(c.lore), false, `Duplicate lore string on ${c.id}`);
+  uniqueLoreSet.add(c.lore);
+  for (const s of sentences) {
+    const norm = s.toLowerCase().replace(/[^a-zäöüß0-9]+/gi, ' ').trim();
+    assert.equal(uniqueSentenceSet.has(norm), false, `Duplicate sentence across catalog on ${c.id}: "${s}"`);
+    uniqueSentenceSet.add(norm);
+    totalSentences++;
+  }
+}
+assert.equal(uniqueLoreSet.size, 300, 'All 300 cards must have unique full lore');
+assert.equal(uniqueSentenceSet.size, totalSentences, 'Zero duplicate sentences allowed across 300 cards');
+
+const mythosCorpus = KARTEN_CONFIG.cards.map(c => c.lore).join(' ');
+for (const term of ['Saat-Architekten', 'Malakor', 'Knall', 'Riss', 'Mais', 'Götter']) {
+  assert.ok(mythosCorpus.includes(term), `Connected mythos must include ${term}`);
 }
 
 const bState = KartenEngine.createInitialState();
@@ -203,7 +221,7 @@ assert.equal(cap1Res.unlockedBookChapter?.id, 'cap_1', 'Mais alone on center Pla
 assert.equal(cap1Res.unlockedBookChapter.minimalMaisChapter, true);
 assert.equal(cap1Res.unlockedBookChapter.image, '../mais.png');
 
-// Kapitel II-VII prüfen
+// Kapitel II-VI prüfen
 KartenEngine.clearAllShowcase(bState);
 KartenEngine.placeInShowcaseSlot(bState, 0, bKat);
 KartenEngine.placeInShowcaseSlot(bState, 1, putCard('bmau', 'maus'));
@@ -244,6 +262,28 @@ KartenEngine.placeInShowcaseSlot(bState, 3, w4);
 KartenEngine.placeInShowcaseSlot(bState, 4, w5);
 assert.equal(KartenEngine.placeInShowcaseSlot(bState, 5, w6).unlockedBookChapter, null, 'Wrong world order must NOT unlock cap_7');
 assert.equal(KartenEngine.swapShowcaseSlots(bState, 0, 1).unlockedBookChapter?.id, 'cap_7', 'Exact 6-world order unlocks cap_7');
+
+// Kapitel VIII: Gegendiagonale 3 -> 5 -> 7 (Malakor / Riss-im-Spiegel -> Steinerner Golem -> Kristall-Kugel)
+KartenEngine.clearAllShowcase(bState);
+const m1 = putCard('mal1', 'zeit_2');
+const m2 = putCard('mal2', 'myth_27');
+const m3 = putCard('mal3', 'schatz_17');
+KartenEngine.placeInShowcaseSlot(bState, 2, m3); // falsch oben rechts
+KartenEngine.placeInShowcaseSlot(bState, 4, m2);
+assert.equal(KartenEngine.placeInShowcaseSlot(bState, 6, m1).unlockedBookChapter, null, 'Wrong anti-diagonal order must NOT unlock cap_8');
+assert.equal(KartenEngine.swapShowcaseSlots(bState, 2, 6).unlockedBookChapter?.id, 'cap_8', 'Exact 3->5->7 order unlocks cap_8');
+
+// Kapitel IX: Rechte Spalte 3 -> 6 -> 9 (Finale Offenbarung: Drachen-Ei -> Lesezeichen -> Jugendklub-Festung)
+KartenEngine.clearAllShowcase(bState);
+const r1 = putCard('rev1', 'drache_2');
+const r2 = putCard('rev2', 'schatz_12');
+const r3 = putCard('rev3', 'klub_burg');
+KartenEngine.placeInShowcaseSlot(bState, 2, r1);
+KartenEngine.placeInShowcaseSlot(bState, 5, r3); // falsch vertauscht
+assert.equal(KartenEngine.placeInShowcaseSlot(bState, 8, r2).unlockedBookChapter, null, 'Wrong right-column order must NOT unlock cap_9');
+assert.equal(KartenEngine.swapShowcaseSlots(bState, 5, 8).unlockedBookChapter?.id, 'cap_9', 'Exact 3->6->9 order unlocks cap_9');
+
+assert.equal(GeheimBuch.CHAPTERS.length, 9);
 assert.equal(bState.unlockedBookChapters.length, GeheimBuch.CHAPTERS.length);
 
 // Geheimhaltung prüfen: weder in credits.js noch in der Spielanleitung (#helpModal) erwähnt
@@ -255,5 +295,5 @@ const helpSection = htmlText.slice(helpStart, helpEnd);
 assert.equal(/mysterien|faszination|geheimbuch|das buch/i.test(creditsText), false, 'Secret book must NOT appear in credits');
 assert.equal(/mysterien|faszination|geheimbuch|das buch/i.test(helpSection), false, 'Secret book must NOT appear in instructions');
 
-console.log('✅ Alle 3×3-Tisch-, Drag/Swap-, 14-Kombo-, 300-Karten-, Lore-, Geheim-Buch- & Animations-Tests bestanden!');
+console.log(`✅ Alle 3×3-Tisch-, Drag/Swap-, 14-Kombo-, 300-Karten- (${totalSentences} einzigartige Sätze!), 9-Kapitel- & Animations-Tests bestanden!`);
 console.log('🎬 Kreatur-Bewegungen:', motionCounts);
