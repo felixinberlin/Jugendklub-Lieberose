@@ -73,6 +73,9 @@
 
     const copies = opts.copyCount > 1 ? `<span class="count-pill">×${opts.copyCount}</span>` : '';
     const grip = opts.draggable ? `<span class="drag-grip" data-drag-grip="1" title="Auf Tisch oder Hefter ziehen">✋</span>` : '';
+    const artHtml = typeof KartenAnim !== 'undefined'
+      ? KartenAnim.renderLivingStageHtml(def, instance.finish, { hero: Boolean(opts.big || opts.dragSource === 'tisch') })
+      : `<div class="tcg-art" style="background:linear-gradient(145deg, ${def.bg[0]}, ${def.bg[1]});">${renderCardArt(def)}</div>`;
 
     return `
       <div class="${cls}" data-card-uid="${instance.uid}" ${opts.dragSource ? `data-drag-source="${opts.dragSource}"` : ''} ${opts.slotIdx !== undefined ? `data-drag-slot="${opts.slotIdx}"` : ''}>
@@ -81,9 +84,7 @@
           <span>#${String(def.num).padStart(3, '0')} ${elem.icon}</span>
           <span class="rarity-tag ${def.rarity}">${rarity.label}</span>
         </div>
-        <div class="tcg-art" style="background:linear-gradient(145deg, ${def.bg[0]}, ${def.bg[1]});">
-          ${renderCardArt(def)}
-        </div>
+        ${artHtml}
         <div class="tcg-name" title="${def.name}">${def.name}</div>
         <div class="tcg-meta">
           <span>${finish.icon} ${value}🪙</span>
@@ -96,15 +97,16 @@
   function renderPreviewGhostHtml(def) {
     const rarity = KARTEN_CONFIG.rarities[def.rarity];
     const elem = KARTEN_CONFIG.elements[def.element];
+    const artHtml = typeof KartenAnim !== 'undefined'
+      ? KartenAnim.renderLivingStageHtml(def, 'normal', { ghost: true })
+      : `<div class="tcg-art" style="background:linear-gradient(145deg, ${def.bg[0]}, ${def.bg[1]});">${renderCardArt(def)}</div>`;
     return `
       <div class="tcg-card rarity-${def.rarity} is-ghost" data-preview-def="${def.id}" title="Vorschau – noch nicht gezogen">
         <div class="tcg-top">
           <span>#${String(def.num).padStart(3, '0')} ${elem.icon}</span>
           <span class="rarity-tag ${def.rarity}">${rarity.label}</span>
         </div>
-        <div class="tcg-art" style="background:linear-gradient(145deg, ${def.bg[0]}, ${def.bg[1]});">
-          ${renderCardArt(def)}
-        </div>
+        ${artHtml}
         <div class="tcg-name">${def.name}</div>
         <div class="tcg-meta">
           <span>👁️ Vorschau</span>
@@ -137,6 +139,7 @@
     const byUid = new Map(state.inventory.map(c => [c.uid, c]));
     const slotDirs = ['1 ↖', '2 ⬆️', '3 ↗', '4 ⬅️', '5 🎯', '6 ➡️', '7 ↙', '8 ⬇️', '9 ↘'];
 
+    if (typeof KartenAnim !== 'undefined') KartenAnim.unmountHeroAnimations(el('tischGrid'));
     el('tischGrid').innerHTML = (state.showcase || new Array(9).fill(null)).map((uid, idx) => {
       const card = uid ? byUid.get(uid) : null;
       const isCenter = idx === 4;
@@ -159,6 +162,7 @@
         </div>
       `;
     }).join('');
+    if (typeof KartenAnim !== 'undefined') KartenAnim.mountHeroAnimations(el('tischGrid'));
 
     if (comboInfo.activeCombos.length) {
       el('tischComboBar').innerHTML = `🔮 Aktiv (×${comboInfo.totalIncomeMultiplier} Tempo): ` +
@@ -369,6 +373,7 @@
 
     const active = KartenEngine.activePack(state);
     const centerEl = el('deskCenter');
+    if (typeof KartenAnim !== 'undefined') KartenAnim.unmountHeroAnimations(centerEl);
 
     if (active && rippingPackUid === active.uid) {
       const def = packMap[active.packId];
@@ -463,6 +468,7 @@
 
       const bigCard = centerEl.querySelector('.tcg-card.reveal-big');
       if (bigCard) attachTilt(bigCard);
+      if (typeof KartenAnim !== 'undefined') KartenAnim.mountHeroAnimations(centerEl);
 
       if (!done) {
         el('pullCardBtn').addEventListener('click', () => {
@@ -660,9 +666,16 @@
     const sellVal = KartenEngine.cardSellValue(card, state);
     const inc = KartenEngine.cardIncomePerSec(card);
 
+    if (typeof KartenAnim !== 'undefined') KartenAnim.unmountHeroAnimations(el('modalCardPreview'));
     el('modalCardPreview').innerHTML = renderCardHtml(card, { big: true });
     const previewCard = el('modalCardPreview').querySelector('.tcg-card');
     if (previewCard) attachTilt(previewCard);
+    if (typeof KartenAnim !== 'undefined') KartenAnim.mountHeroAnimations(el('modalCardPreview'));
+
+    const layersInfo = typeof KartenAnim !== 'undefined' ? KartenAnim.resolveLayers(def, card.finish) : null;
+    const layersRow = layersInfo
+      ? `<div><strong>🎬 Animations-Schichten:</strong> ${layersInfo.creature.icon} ${layersInfo.creature.label} · ${layersInfo.element.icon} ${layersInfo.element.label} · ${layersInfo.rarity.icon} ${layersInfo.rarity.label} · ${layersInfo.finish.icon} ${layersInfo.finish.label}</div>`
+      : '';
 
     el('modalTitle').textContent = `#${String(def.num).padStart(3, '0')} ${def.name}`;
     el('modalLore').textContent = def.lore;
@@ -671,6 +684,7 @@
       <div><strong>Ausführung:</strong> ${finish.icon} ${finish.label}</div>
       <div><strong>Element &amp; Welt:</strong> ${elem.icon} ${elem.label} · ${def.world}</div>
       <div><strong>Ladenwert:</strong> ${sellVal} 🪙 · <strong>Tempo:</strong> +${inc.toFixed(2)} 🪙/s</div>
+      ${layersRow}
     `;
 
     el('modalActions').innerHTML = `
@@ -738,6 +752,7 @@
   }
 
   function closeCardModal() {
+    if (typeof KartenAnim !== 'undefined') KartenAnim.unmountHeroAnimations(el('modalCardPreview'));
     el('cardModal').hidden = true;
   }
 
@@ -875,6 +890,9 @@
         setToast(res.msg);
         selectedCardForMove = null;
         persistAndRender();
+        if (found && typeof KartenAnim !== 'undefined') {
+          KartenAnim.triggerComboPulse(document.querySelectorAll('.tisch-slot.is-combo'));
+        }
       }
     } else if (source === 'tisch' && bZone) {
       const res = KartenEngine.returnCardToBinder(state, uid);

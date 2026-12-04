@@ -24,23 +24,26 @@ function loadDemoEngine() {
     window: {}
   };
   vm.createContext(sandbox);
-  for (const file of ['icons.js', 'cards-data.js', 'config.js', 'state.js']) {
+  const animeCode = fs.readFileSync(path.resolve(__dirname, '../lib/anime-3.2.2.min.js'), 'utf8');
+  vm.runInContext(animeCode, sandbox, { filename: 'anime-3.2.2.min.js' });
+  for (const file of ['icons.js', 'cards-data.js', 'config.js', 'card-animations.js', 'state.js']) {
     const code = fs.readFileSync(path.resolve(__dirname, '../karten-sammler', file), 'utf8');
     vm.runInContext(code, sandbox, { filename: file });
   }
   vm.runInContext(
-    'this.KARTEN_ICONS = KARTEN_ICONS; this.KARTEN_KATALOG = KARTEN_KATALOG; this.KARTEN_CONFIG = KARTEN_CONFIG; this.KartenEngine = KartenEngine;',
+    'this.KARTEN_ICONS = KARTEN_ICONS; this.KARTEN_KATALOG = KARTEN_KATALOG; this.KARTEN_CONFIG = KARTEN_CONFIG; this.KartenAnim = KartenAnim; this.KartenEngine = KartenEngine;',
     sandbox
   );
   return {
     KARTEN_ICONS: sandbox.KARTEN_ICONS,
     KARTEN_CONFIG: sandbox.KARTEN_CONFIG,
+    KartenAnim: sandbox.KartenAnim,
     KartenEngine: sandbox.KartenEngine,
     mockStorage
   };
 }
 
-const { KARTEN_ICONS, KARTEN_CONFIG, KartenEngine, mockStorage } = loadDemoEngine();
+const { KARTEN_ICONS, KARTEN_CONFIG, KartenAnim, KartenEngine, mockStorage } = loadDemoEngine();
 
 // 1. 300-Karten-Katalog, 14 Tisch-Kombos & 9 Plätze prüfen
 assert.equal(KARTEN_CONFIG.cards.length, 300, 'Expected exactly 300 cards');
@@ -158,4 +161,24 @@ for (const packDef of KARTEN_CONFIG.packs) {
   assert.ok(avgEv < packDef.price, `${packDef.name} EV (${avgEv.toFixed(1)}) must be < price (${packDef.price})`);
 }
 
-console.log('✅ Alle 3×3-Tisch-, Drag/Swap-, 14-Kombo- & 300-Karten-Tests bestanden!');
+// 6. Modulares 5-Schichten-Animationssystem prüfen (Base, Creature, Element, Rarity, Finish)
+const motionCounts = { breathe: 0, float: 0, wings: 0, rotate: 0, morph: 0 };
+for (const c of KARTEN_CONFIG.cards) {
+  const layers = KartenAnim.resolveLayers(c, 'holo');
+  assert.ok(layers.base && layers.base.src);
+  assert.ok(motionCounts[layers.creature.id] !== undefined, `Unknown creature anim ${layers.creature.id}`);
+  motionCounts[layers.creature.id]++;
+  assert.equal(layers.element.id, c.element);
+  assert.equal(layers.rarity.id, c.rarity);
+  assert.equal(layers.finish.id, 'holo');
+}
+for (const [m, count] of Object.entries(motionCounts)) {
+  assert.ok(count >= 5, `Expected at least 5 cards with creature motion '${m}', got ${count}`);
+}
+const sampleSvgHtml = KartenAnim.renderLivingStageHtml(KARTEN_CONFIG.cards.find(c => c.id === 'drache'), 'gold', { hero: true });
+assert.ok(sampleSvgHtml.includes('data-living-hero="1"') && sampleSvgHtml.includes('lc-fin-gold'));
+const sampleMorphHtml = KartenAnim.renderLivingStageHtml(KARTEN_CONFIG.cards.find(c => c.id === 'ranke'), 'shadow', { hero: true });
+assert.ok(sampleMorphHtml.includes('lc-morph-path') && sampleMorphHtml.includes('lc-fin-shadow'));
+
+console.log('✅ Alle 3×3-Tisch-, Drag/Swap-, 14-Kombo-, 300-Karten- & 5-Schichten-Animations-Tests bestanden!');
+console.log('🎬 Kreatur-Bewegungen:', motionCounts);
