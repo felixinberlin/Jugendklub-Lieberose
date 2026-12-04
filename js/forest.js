@@ -229,11 +229,25 @@ function drawArena() {
     const c = document.createElement('canvas');
     c.width = Math.ceil(width * renderDpr);
     c.height = Math.ceil(height * renderDpr);
-    // „cover“: Bild füllt alles, Überstand wird gleichmäßig abgeschnitten
-    const s = Math.max(c.width / arenaImg.naturalWidth, c.height / arenaImg.naturalHeight);
-    const dw = arenaImg.naturalWidth * s;
-    const dh = arenaImg.naturalHeight * s;
-    c.getContext('2d').drawImage(arenaImg, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+    const g = c.getContext('2d');
+    const iw = arenaImg.naturalWidth, ih = arenaImg.naturalHeight;
+    const tw = iw * c.height / ih; // Bildbreite bei voller Welthöhe
+    if (tw < c.width * 0.9) {
+      // 🧪 Riesen-Arena: Panorama! Bild in voller Höhe, nebeneinander und abwechselnd
+      // gespiegelt – so passen die Ränder zusammen und nichts wird unscharf aufgeblasen.
+      const half = Math.ceil((c.width / tw - 1) / 2);
+      for (let i = -half; i <= half; i++) {
+        const x = c.width / 2 - tw / 2 + i * tw;
+        g.save();
+        if (i % 2 !== 0) { g.translate(x + tw, 0); g.scale(-1, 1); g.drawImage(arenaImg, 0, 0, tw, c.height); }
+        else g.drawImage(arenaImg, x, 0, tw, c.height);
+        g.restore();
+      }
+    } else {
+      // „cover“: Bild füllt alles, Überstand wird gleichmäßig abgeschnitten
+      const s = Math.max(c.width / iw, c.height / ih);
+      g.drawImage(arenaImg, (c.width - iw * s) / 2, (c.height - ih * s) / 2, iw * s, ih * s);
+    }
     arenaCache = { key, canvas: c };
   }
   ctx.drawImage(arenaCache.canvas, 0, 0, width, height);
