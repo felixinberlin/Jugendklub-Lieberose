@@ -9,7 +9,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Obere Leiste: Kontostand, Sparschwein, Anleitung, Sound, Neustart -->
+    <!-- Obere Leiste -->
     <header class="topbar">
       <div class="brand">
         <span class="brand-badge">300 KARTEN</span>
@@ -30,25 +30,115 @@
       </div>
     </header>
 
-    <!-- Status-Meldung -->
     <div id="toastBar" class="toast-bar" role="status" aria-live="polite">
-      Willkommen am Sammler-Tisch! Tippe auf dein Start-Pack rechts! 👇
+      Ziehe Karten einfach aus dem 📖 Hefter auf deinen 🪑 3×3-Tisch und zurück! 👇
     </div>
 
-    <!-- Hauptbereich mit 4 Tabs -->
     <main class="stage">
-      <!-- TAB 1: MEIN TISCH -->
-      <section id="tab-desk" class="tab-panel active" aria-label="Mein Sammler-Tisch">
+      <!-- TAB 1: TISCH & HEFTER NEBENEINANDER (Drag & Drop!) -->
+      <section id="tab-workspace" class="tab-panel active" aria-label="Tisch und Hefter">
+        <div id="workspaceSplit" class="workspace-split">
+          <!-- LINKER BEREICH: 3×3 KOMBO-TISCH (9 Plätze) -->
+          <aside id="tischPanel" class="tisch-panel" aria-label="Mein 3 mal 3 Kombo-Tisch">
+            <div class="tisch-head">
+              <div>
+                <h2>🪑 3×3 Kombo-Tisch</h2>
+                <p class="muted" id="tischSub">Ziehe Karten hierher – die Position macht Kombos!</p>
+              </div>
+              <div class="tisch-head-btns">
+                <button id="packsShortcutBtn" class="btn btn-small btn-gold" type="button">📦 <span id="packBadgeTop">0</span> Packs</button>
+                <button id="clearTischBtn" class="btn btn-small" type="button" title="Alle vom Tisch in den Hefter">↩ Leeren</button>
+              </div>
+            </div>
+
+            <div id="tischGrid" class="tisch-grid"></div>
+            <div id="tischComboBar" class="tisch-combo-bar"></div>
+
+            <details class="combo-list-details">
+              <summary id="comboSummary">🔮 Geheime Tisch-Kombos (0 / 14 entdeckt)</summary>
+              <div id="comboRiddleList" class="combo-riddle-list"></div>
+            </details>
+          </aside>
+
+          <!-- RECHTER BEREICH: KOMPAKTER HEFTER MIT SCHNELL-FILTERN -->
+          <section id="binderPanel" class="binder-panel" data-binder-dropzone="true" aria-label="Mein Sammelhefter">
+            <div class="binder-topbar">
+              <div>
+                <h2>📖 Mein Hefter <small id="binderProgress" class="muted"></small></h2>
+              </div>
+              <div class="binder-topbar-actions">
+                <button id="toggleTischBtn" class="btn btn-small" type="button">📐 Nur Hefter groß</button>
+                <div class="page-nav">
+                  <button id="firstPageBtn" class="btn btn-small" type="button" title="Erste Seite">⏮️</button>
+                  <button id="prevPageBtn" class="btn btn-small" type="button" title="Vorherige Seite">⬅️</button>
+                  <span id="pageLabel" class="page-label">1/9</span>
+                  <button id="nextPageBtn" class="btn btn-small" type="button" title="Nächste Seite">➡️</button>
+                  <button id="lastPageBtn" class="btn btn-small" type="button" title="Letzte Seite">⏭️</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Einfache Schnell-Filter -->
+            <div class="filter-bar">
+              <div id="statusChips" class="chip-row" role="group" aria-label="Status-Filter"></div>
+              <div id="rarityChips" class="chip-row" role="group" aria-label="Seltenheits-Filter"></div>
+              <div class="filter-controls-row">
+                <div id="elementChips" class="chip-row" role="group" aria-label="Element-Filter"></div>
+                <div class="filter-selects">
+                  <input id="binderSearch" class="search-ui" type="search" placeholder="🔍 Name, #Nr., Welt…" aria-label="Karte suchen">
+                  <select id="binderWorldFilter" class="select-ui" aria-label="Welt wählen">
+                    <option value="all">🌍 Alle 6 Welten</option>
+                    <option value="Fightzone">🥊 Fightzone</option>
+                    <option value="Pflanzen-Welt">🌿 Pflanzen-Welt</option>
+                    <option value="Teleport & Zeit">🌀 Teleport &amp; Zeit</option>
+                    <option value="Drachen-Reich">🐉 Drachen-Reich</option>
+                    <option value="Mythologie">⚡ Mythologie</option>
+                    <option value="Schatzkammer">👑 Schatzkammer</option>
+                  </select>
+                  <select id="binderSort" class="select-ui" aria-label="Sortieren">
+                    <option value="num">🔢 Nr. #001–#300</option>
+                    <option value="rarity">💎 Seltenheit</option>
+                    <option value="value">🪙 Wert</option>
+                    <option value="name">🔤 Name A–Z</option>
+                    <option value="newest">🆕 Neueste</option>
+                  </select>
+                  <select id="binderPageSize" class="select-ui" aria-label="Karten pro Seite">
+                    <option value="24">24 / Seite</option>
+                    <option value="36" selected>36 / Seite</option>
+                    <option value="72">72 / Seite</option>
+                    <option value="300">Alle 300</option>
+                  </select>
+                  <button id="resetFiltersBtn" class="btn btn-small btn-danger" type="button" hidden>✖ Filter aus</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="binder-drop-hint">📖 Hierhin ziehen = Zurück in den Hefter!</div>
+
+            <div class="binder-book">
+              <div class="binder-rings" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+              <div id="binderGrid" class="binder-grid"></div>
+            </div>
+
+            <details class="extras-details">
+              <summary id="extrasSummary">🎒 Doppelte &amp; Ersatzkarten im Inventar</summary>
+              <div id="inventoryExtras" class="extras-grid"></div>
+            </details>
+          </section>
+        </div>
+      </section>
+
+      <!-- TAB 2: PACKS ÖFFNEN -->
+      <section id="tab-packs" class="tab-panel" aria-label="Packs öffnen">
         <div class="desk-layout">
           <div class="desk-main">
             <div id="activeBoosts" class="active-boosts"></div>
             <div id="deskCenter" class="desk-center"></div>
           </div>
 
-          <!-- Rechte Tischseite: Stapel mit ungeöffneten Packs -->
-          <aside class="desk-tray" aria-label="Ungeöffnete Packs auf dem Tisch">
+          <aside class="desk-tray" aria-label="Ungeöffnete Packs">
             <div class="tray-head">
-              <h2>📦 Packs auf dem Tisch</h2>
+              <h2>📦 Deine Packs</h2>
               <span id="trayCount" class="tray-count">0</span>
             </div>
             <div id="deskPackList" class="desk-pack-list"></div>
@@ -60,73 +150,11 @@
         </div>
       </section>
 
-      <!-- TAB 2: MEIN HEFTER -->
-      <section id="tab-binder" class="tab-panel" aria-label="Mein Sammelhefter">
-        <div class="binder-header">
-          <div>
-            <h2>📖 Mein Sammelhefter (300 Plätze)</h2>
-            <p id="binderProgress" class="muted">0 / 300 Karten entdeckt</p>
-          </div>
-          <div class="binder-controls">
-            <input id="binderSearch" class="search-ui" type="search" placeholder="🔍 Name oder #Nr." aria-label="Karte suchen">
-            <select id="binderWorldFilter" class="select-ui" aria-label="Welt wählen">
-              <option value="all">🌍 Alle 6 Welten</option>
-              <option value="Fightzone">🥊 Fightzone</option>
-              <option value="Pflanzen-Welt">🌿 Pflanzen-Welt</option>
-              <option value="Teleport & Zeit">🌀 Teleport & Zeit</option>
-              <option value="Drachen-Reich">🐉 Drachen-Reich</option>
-              <option value="Mythologie">⚡ Mythologie</option>
-              <option value="Schatzkammer">👑 Schatzkammer</option>
-            </select>
-            <select id="binderFilter" class="select-ui" aria-label="Karten filtern">
-              <option value="all">Alle Karten</option>
-              <option value="owned">✅ Nur meine Karten</option>
-              <option value="preview">👁️ Vorschau-Karten</option>
-              <option value="hidden">🔒 Geheimkarten</option>
-              <option value="shiny">🌈 Nur Glitzer</option>
-              <option value="duplicates">🪙 Freie Doppelte</option>
-            </select>
-            <div class="page-nav">
-              <button id="firstPageBtn" class="btn btn-small" type="button" title="Erste Seite">⏮️</button>
-              <button id="prevPageBtn" class="btn btn-small" type="button" title="Vorherige Seite">⬅️</button>
-              <span id="pageLabel" class="page-label">1/25</span>
-              <button id="nextPageBtn" class="btn btn-small" type="button" title="Nächste Seite">➡️</button>
-              <button id="lastPageBtn" class="btn btn-small" type="button" title="Letzte Seite">⏭️</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Geheime Runen-Seite & Kombo-Rätsel -->
-        <details id="runeBookSection" class="rune-details">
-          <summary id="runeSummary">🔮 Geheime Runen-Seite &amp; Kombo-Rätsel (0 / 12 gelöst)</summary>
-          <div class="rune-board">
-            <div>
-              <h4>🧭 Der geheime Runen-Kreis (4 Buch-Plätze)</h4>
-              <p class="muted">Lege bestimmte Karten genau auf Nord, West, Ost oder Süd, um Buch-Kombos zu wecken!</p>
-              <div id="bookRuneGrid" class="book-rune-grid"></div>
-            </div>
-            <div>
-              <h4>📜 Alle 12 Kombo-Rätsel (Tisch &amp; Buch)</h4>
-              <div id="comboRiddleList" class="combo-riddle-list"></div>
-            </div>
-          </div>
-        </details>
-
-        <div class="binder-book">
-          <div class="binder-rings" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-          <div id="binderGrid" class="binder-grid"></div>
-        </div>
-        <section class="inventory-drawer">
-          <h3>🎒 Weitere Karten im Inventar (Doppelte &amp; Ersatz)</h3>
-          <div id="inventoryExtras" class="extras-grid"></div>
-        </section>
-      </section>
-
-      <!-- TAB 3: BOXEN & POWER-UPS -->
+      <!-- TAB 3: GOLD-BOXEN & POWER-UPS -->
       <section id="tab-shop" class="tab-panel" aria-label="Boxen und Power-Ups Shop">
         <div class="shop-head">
           <h2>🛍️ Packs, Gold-Boxen &amp; Power-Ups</h2>
-          <p class="muted">Gekaufte Boxen landen direkt auf deinem Tisch. Alle Werte lassen sich in <code>config.js</code> anpassen.</p>
+          <p class="muted">Gekaufte Boxen landen direkt bei „📦 Packs öffnen“. Alle Werte stehen in <code>config.js</code>.</p>
         </div>
         <div id="shopPackGrid" class="shop-pack-grid"></div>
 
@@ -162,7 +190,7 @@
         <div class="shop-counter">
           <div>
             <h3>🏪 Kartenladen-Sofortankauf</h3>
-            <p id="dupeSummary" class="muted">Karten im Hefter, auf dem Tisch &amp; im Runenkreis bleiben automatisch geschützt!</p>
+            <p id="dupeSummary" class="muted">Karten im Hefter &amp; auf dem 3×3-Tisch bleiben automatisch geschützt!</p>
           </div>
           <button id="sellDupesBtn" class="btn btn-gold" type="button">🪙 Alle freien Doppelten verkaufen</button>
         </div>
@@ -174,11 +202,11 @@
 
     <!-- Untere Navigation -->
     <nav class="bottom-nav" aria-label="Bereiche wechseln">
-      <button class="nav-btn active" data-tab="desk" type="button">
-        <span>🪑</span><small>Mein Tisch</small>
+      <button class="nav-btn active" data-tab="workspace" type="button">
+        <span>🪑</span><small>Tisch &amp; Hefter</small>
       </button>
-      <button class="nav-btn" data-tab="binder" type="button">
-        <span>📖</span><small>Hefter</small>
+      <button class="nav-btn" data-tab="packs" type="button">
+        <span>📦</span><small>Packs (<b id="packBadgeNav">0</b>)</small>
       </button>
       <button class="nav-btn" data-tab="shop" type="button">
         <span>👑</span><small>Gold-Boxen</small>
@@ -204,6 +232,19 @@
     </div>
   </div>
 
+  <!-- Schnelle Karten-Auswahl für einen freien Tisch-Platz -->
+  <div id="pickerModal" class="modal" hidden>
+    <div class="modal-backdrop" id="pickerBackdrop"></div>
+    <div class="modal-box modal-help" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <button id="pickerCloseBtn" class="modal-close" type="button" aria-label="Schließen">✖</button>
+      <div class="help-content">
+        <h2 id="pickerTitle">🃏 Karte auf Tisch-Platz legen</h2>
+        <input id="pickerSearch" class="search-ui" type="search" placeholder="🔍 Deine Karten durchsuchen…" style="width:100%;margin-bottom:10px;">
+        <div id="pickerGrid" class="picker-grid"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Spielanleitung Modal -->
   <div id="helpModal" class="modal" hidden>
     <div class="modal-backdrop" id="helpBackdrop"></div>
@@ -213,20 +254,20 @@
         <h2 id="helpTitle">📖 So funktioniert der Kartensammler</h2>
         <div class="help-grid">
           <div class="help-card">
-            <h3>1. 📦 Packs öffnen</h3>
-            <p>Alle gekauften Boxen liegen rechts auf deinem Tisch. Tippe ein Pack an → <b>in die Hand nehmen</b> → noch einmal tippen zum <b>Aufreißen</b> → zieh Karte für Karte heraus!</p>
+            <h3>1. ✋ Ziehen zwischen Hefter &amp; Tisch</h3>
+            <p>Auf <b>„Tisch &amp; Hefter“</b> siehst du beides nebeneinander! Ziehe jede Karte mit der Maus oder am <b>✋-Griff</b> (auf dem Handy kurz halten oder antippen) direkt auf einen der <b>9 Tisch-Plätze</b> — und ziehe sie einfach zurück ins Buch!</p>
           </div>
           <div class="help-card">
-            <h3>2. 👁️ Vorschau &amp; 🔒 Geheimkarten</h3>
-            <p>Es gibt <b>300 Karten</b> in 6 Welten (Fightzone, Pflanzen, Teleport/Zeit, Drachen, Mythologie &amp; Schätze). Einige Karten siehst du als Vorschau im Hefter – rund 100 sind <b>Geheimkarten</b> mit Rätsel-Hinweis!</p>
+            <h3>2. 🔮 Die Position macht Kombos!</h3>
+            <p>Auf dem <b>3×3-Tisch</b> stecken <b>14 geheime Positions-Kombos</b>: Reihen (1-2-3), Spalten, Diagonalen (1-5-9), Kreuz (2·4·6·8), alle 4 Ecken oder das Zentrum (Platz 5). Richtige Plätze leuchten golden und bringen Coins + Juwelen!</p>
           </div>
           <div class="help-card">
-            <h3>3. 🔮 Geheime Positions-Kombos</h3>
-            <p>Die Position entscheidet! Auf dem <b>Tisch (Links · Mitte · Rechts)</b> und auf der <b>Runen-Seite im Hefter (Nord · West · Ost · Süd)</b> stecken <b>12 geheime Kombos</b> mit Extra-Münzen, Juwelen und Boni.</p>
+            <h3>3. 🔍 Hefter &amp; Schnell-Filter</h3>
+            <p>Finde jede der <b>300 Karten</b> sofort über Status-Knöpfe (Meine, Frei, Doppelte, Glitzer, Am Tisch, Vorschau, Geheim), Seltenheiten, Elemente, Welt oder Sortierung – mit bis zu 72 Karten pro Seite!</p>
           </div>
           <div class="help-card">
-            <h3>4. 🪙 Wirtschaft &amp; Tausch-Markt</h3>
-            <p>Deine Vitrine auf dem Tisch verdient Coins pro Sekunde (oben aufs 🐷 tippen!). Doppelte verkaufst du sicher im Laden oder mit Bonus an <b>🤖 Computer-Sammler</b>.</p>
+            <h3>4. 📦 Packs, Gold-Boxen &amp; Bots</h3>
+            <p>Kaufe Packs unter <b>👑 Gold-Boxen</b>, reiße sie unter <b>📦 Packs</b> auf und handle freie Doppelte mit <b>🤖 Computer-Sammlern</b> auf dem Marktplatz.</p>
           </div>
         </div>
         <p class="muted" style="margin-top:12px;">

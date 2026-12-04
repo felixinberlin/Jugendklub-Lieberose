@@ -1,12 +1,5 @@
 /**
- * 🧠 state.js – Reine Spiellogik, Boostersystem, Hefter, geheime Kombos, Marktplatz & Speicher
- *
- * Wichtige Prinzipien:
- * - Booster-Lebenszyklus: stored -> in_hand -> revealing -> completed
- *   Karten werden beim Öffnen EINMAL erzeugt und gespeichert (Neuladen verliert nichts).
- * - CardDefinition (KARTEN_CONFIG.cards) getrennt von CardInstance (im Inventar).
- * - 12 geheime Positions-Kombos auf dem Tisch (3 Plätze) und im Buch-Runenkreis (4 Plätze).
- * - Karten im Hefter, in der Tisch-Vitrine oder im Buch-Runenkreis sind vor Massenverkauf geschützt!
+ * 🧠 state.js – Spiellogik, Boostersystem, Hefter, 9-Plätze 3×3 Kombo-Tisch, Marktplatz & Speicher
  */
 
 const KartenEngine = (() => {
@@ -66,10 +59,10 @@ const KartenEngine = (() => {
   }
 
   function evaluateCombos(state, awardDiscovery = false) {
-    const tableSlots = slotEntries(state, state.showcase || [null, null, null]);
-    const bookSlots = slotEntries(state, state.bookRuneSlots || [null, null, null, null]);
+    const tableSlots = slotEntries(state, state.showcase || new Array(KARTEN_CONFIG.showcaseSlots).fill(null));
     const activeCombos = [];
     const newlyDiscovered = [];
+    const highlightedSet = new Set();
     if (!Array.isArray(state.discoveredCombos)) state.discoveredCombos = [];
 
     let totalIncomeMultiplier = 1;
@@ -78,15 +71,15 @@ const KartenEngine = (() => {
     let naturSellMult = 1;
 
     for (const combo of KARTEN_CONFIG.combos) {
-      const targetSlots = combo.where === 'table' ? tableSlots : bookSlots;
-      let matched = false;
+      let matched = null;
       try {
-        matched = Boolean(combo.match(targetSlots));
+        matched = combo.matchedSlots(tableSlots);
       } catch (e) {
-        matched = false;
+        matched = null;
       }
-      if (matched) {
+      if (Array.isArray(matched) && matched.length > 0) {
         activeCombos.push(combo);
+        for (const idx of matched) highlightedSet.add(idx);
         if (combo.incomeMultBonus) totalIncomeMultiplier += combo.incomeMultBonus;
         if (combo.capBonus) extraPiggyCap += combo.capBonus;
         if (combo.shinyLuckBonus) extraShinyLuck += combo.shinyLuckBonus;
@@ -103,6 +96,7 @@ const KartenEngine = (() => {
 
     return {
       activeCombos,
+      highlightedSlots: [...highlightedSet],
       newlyDiscovered,
       totalIncomeMultiplier: Number(totalIncomeMultiplier.toFixed(2)),
       extraPiggyCap,
@@ -203,7 +197,6 @@ const KartenEngine = (() => {
       });
     }
 
-    // Seltene Karten zum Schluss aufdecken für mehr Spannung!
     pulled.sort((a, b) => {
       const defs = cardDefMap();
       const diff = rarityRank(defs[a.defId].rarity) - rarityRank(defs[b.defId].rarity);
@@ -253,7 +246,7 @@ const KartenEngine = (() => {
       npcName: names[2],
       rewardDefId: rewardEpic.id,
       title: `Tauscht 2× Selten → ${rewardEpic.emoji} ${rewardEpic.name}`,
-      desc: 'Gib 2 freie Seltene Karten (nicht im Hefter/Tisch/Runen!) ab und bekomme eine Epische Karte.'
+      desc: 'Gib 2 freie Seltene Karten (nicht im Hefter oder auf dem Tisch!) ab und bekomme eine Epische Karte.'
     });
 
     offers.push({
@@ -270,7 +263,7 @@ const KartenEngine = (() => {
 
   function createInitialState() {
     const state = {
-      schemaVersion: 2,
+      schemaVersion: 3,
       nextUid: 1,
       coins: KARTEN_CONFIG.startCoins,
       jewels: KARTEN_CONFIG.startJewels,
@@ -280,8 +273,7 @@ const KartenEngine = (() => {
       deskPacks: [],
       inventory: [],
       binder: {},
-      showcase: [null, null, null],
-      bookRuneSlots: [null, null, null, null],
+      showcase: new Array(KARTEN_CONFIG.showcaseSlots).fill(null),
       discoveredCombos: [],
       powerUps: {
         clover: 0,
@@ -327,7 +319,7 @@ const KartenEngine = (() => {
   }
 
   function sanitizeState(raw) {
-    if (!raw || typeof raw !== 'object' || (raw.schemaVersion !== 1 && raw.schemaVersion !== 2)) {
+    if (!raw || typeof raw !== 'object' || ![1, 2, 3].includes(raw.schemaVersion)) {
       return createInitialState();
     }
     const base = createInitialState();
@@ -356,7 +348,6 @@ const KartenEngine = (() => {
     }
 
     base.showcase = sanitizeFixedSlots(raw.showcase, KARTEN_CONFIG.showcaseSlots, validUids);
-    base.bookRuneSlots = sanitizeFixedSlots(raw.bookRuneSlots, KARTEN_CONFIG.bookRuneSlots, validUids);
 
     const validComboIds = new Set(KARTEN_CONFIG.combos.map(c => c.id));
     base.discoveredCombos = Array.isArray(raw.discoveredCombos)
@@ -484,7 +475,7 @@ const KartenEngine = (() => {
       boughtAt: Date.now()
     };
     state.deskPacks.push(packInstance);
-    return { ok: true, pack: packInstance, msg: `${packDef.icon} ${packDef.name} liegt jetzt auf deinem Tisch!` };
+    return { ok: true, pack: packInstance, msg: `${packDef.icon} ${packDef.name} liegt bereit zum Öffnen!` };
   }
 
   function canClaimRescuePack(state) {
@@ -493,7 +484,7 @@ const KartenEngine = (() => {
 
   function claimRescuePack(state) {
     if (!canClaimRescuePack(state)) {
-      return { ok: false, msg: 'Du hast noch Coins oder Packs auf dem Tisch!' };
+      return { ok: false, msg: 'Du hast noch Coins oder Packs!' };
     }
     const packInstance = {
       uid: makeUid('pack', state),
@@ -506,7 +497,7 @@ const KartenEngine = (() => {
     };
     state.deskPacks.push(packInstance);
     state.lastFreeRescueAt = Date.now();
-    return { ok: true, pack: packInstance, msg: '🎁 Gratis-Trost-Pack liegt auf deinem Tisch! Viel Glück!' };
+    return { ok: true, pack: packInstance, msg: '🎁 Gratis-Trost-Pack wartet bei „📦 Packs öffnen“!' };
   }
 
   function activePack(state) {
@@ -519,7 +510,7 @@ const KartenEngine = (() => {
       return { ok: false, msg: 'Öffne erst das Pack in deiner Hand zu Ende!' };
     }
     const target = state.deskPacks.find(p => p.uid === packUid);
-    if (!target) return { ok: false, msg: 'Dieses Pack liegt nicht mehr auf dem Tisch.' };
+    if (!target) return { ok: false, msg: 'Dieses Pack gibt es nicht mehr.' };
     if (target.status === 'stored') target.status = 'in_hand';
     return { ok: true, pack: target };
   }
@@ -599,7 +590,6 @@ const KartenEngine = (() => {
 
   function isProtectedCard(state, cardUid) {
     if ((state.showcase || []).includes(cardUid)) return true;
-    if ((state.bookRuneSlots || []).includes(cardUid)) return true;
     return Object.values(state.binder).includes(cardUid);
   }
 
@@ -608,66 +598,76 @@ const KartenEngine = (() => {
     if (!card) return { ok: false, msg: 'Karte nicht gefunden.' };
     if (state.binder[card.defId] === cardUid) {
       delete state.binder[card.defId];
-      return { ok: true, inBinder: false, msg: 'Aus dem Hefter genommen (liegt im Inventar).' };
+      return { ok: true, inBinder: false, msg: 'Aus dem Hefter genommen.' };
     }
     state.binder[card.defId] = cardUid;
     return { ok: true, inBinder: true, msg: 'In deinen Hefter einsortiert!' };
   }
 
-  function placeInSlotArray(state, arrKey, slotCount, slotIndex, cardUid) {
-    if (slotIndex < 0 || slotIndex >= slotCount) return { ok: false, msg: 'Ungültiger Platz.' };
+  function placeInShowcaseSlot(state, slotIndex, cardUid) {
+    if (slotIndex < 0 || slotIndex >= KARTEN_CONFIG.showcaseSlots) return { ok: false, msg: 'Ungültiger Platz.' };
     const card = state.inventory.find(c => c.uid === cardUid);
     if (!card) return { ok: false, msg: 'Karte nicht gefunden.' };
-    const arr = state[arrKey];
-    const existingIdx = arr.indexOf(cardUid);
-    if (existingIdx !== -1 && existingIdx !== slotIndex) {
-      arr[existingIdx] = null;
+
+    const arr = state.showcase;
+    const prevIdx = arr.indexOf(cardUid);
+    if (prevIdx !== -1 && prevIdx !== slotIndex) {
+      // Tauscht mit der Karte auf dem Zielplatz (oder leert den alten Platz)
+      arr[prevIdx] = arr[slotIndex] || null;
     }
     arr[slotIndex] = cardUid;
-    const comboResult = evaluateCombos(state, true);
-    return { ok: true, comboResult };
-  }
 
-  function placeInShowcaseSlot(state, slotIndex, cardUid) {
-    const res = placeInSlotArray(state, 'showcase', KARTEN_CONFIG.showcaseSlots, slotIndex, cardUid);
-    if (!res.ok) return res;
-    const label = ['Links', 'Mitte', 'Rechts'][slotIndex];
-    const discovered = res.comboResult.newlyDiscovered;
+    const comboResult = evaluateCombos(state, true);
+    const discovered = comboResult.newlyDiscovered;
     const msg = discovered.length
       ? `🎉 GEHEIM-KOMBO ENTDECKT: ${discovered[0].icon} ${discovered[0].name} (+${discovered[0].rewardCoins} 🪙, +${discovered[0].rewardJewels} 💎)!`
-      : `Karte auf Tisch-Platz ${slotIndex + 1} (${label}) gelegt!`;
-    return { ok: true, msg, comboResult: res.comboResult };
+      : `${cardDefMap()[card.defId].name} auf Tisch-Platz ${slotIndex + 1} gelegt!`;
+    return { ok: true, msg, comboResult };
+  }
+
+  function swapShowcaseSlots(state, idxA, idxB) {
+    if (idxA < 0 || idxA >= KARTEN_CONFIG.showcaseSlots || idxB < 0 || idxB >= KARTEN_CONFIG.showcaseSlots) {
+      return { ok: false };
+    }
+    if (idxA === idxB) return { ok: true, comboResult: evaluateCombos(state, false) };
+    const arr = state.showcase;
+    const tmp = arr[idxA];
+    arr[idxA] = arr[idxB];
+    arr[idxB] = tmp;
+    const comboResult = evaluateCombos(state, true);
+    const discovered = comboResult.newlyDiscovered;
+    const msg = discovered.length
+      ? `🎉 GEHEIM-KOMBO ENTDECKT: ${discovered[0].icon} ${discovered[0].name} (+${discovered[0].rewardCoins} 🪙, +${discovered[0].rewardJewels} 💎)!`
+      : `Plätze ${idxA + 1} und ${idxB + 1} getauscht!`;
+    return { ok: true, msg, comboResult };
   }
 
   function clearShowcaseSlot(state, slotIndex) {
     if (slotIndex < 0 || slotIndex >= KARTEN_CONFIG.showcaseSlots) return { ok: false };
     state.showcase[slotIndex] = null;
-    return { ok: true, msg: 'Tisch-Platz geleert.' };
+    return { ok: true, msg: 'Zurück in deinen Hefter gelegt!' };
   }
 
-  function placeInBookRuneSlot(state, slotIndex, cardUid) {
-    const res = placeInSlotArray(state, 'bookRuneSlots', KARTEN_CONFIG.bookRuneSlots, slotIndex, cardUid);
-    if (!res.ok) return res;
-    const label = ['Nord ⬆️', 'West ⬅️', 'Ost ➡️', 'Süd ⬇️'][slotIndex];
-    const discovered = res.comboResult.newlyDiscovered;
-    const msg = discovered.length
-      ? `🎉 RUNEN-KOMBO ENTDECKT: ${discovered[0].icon} ${discovered[0].name} (+${discovered[0].rewardCoins} 🪙, +${discovered[0].rewardJewels} 💎)!`
-      : `Karte in Buch-Runenplatz ${label} gesteckt!`;
-    return { ok: true, msg, comboResult: res.comboResult };
+  function returnCardToBinder(state, cardUid) {
+    const card = state.inventory.find(c => c.uid === cardUid);
+    if (!card) return { ok: false, msg: 'Karte nicht gefunden.' };
+    const idx = state.showcase.indexOf(cardUid);
+    if (idx !== -1) state.showcase[idx] = null;
+    if (!state.binder[card.defId]) state.binder[card.defId] = card.uid;
+    return { ok: true, msg: `${cardDefMap()[card.defId].name} zurück in deinen Hefter gelegt!` };
   }
 
-  function clearBookRuneSlot(state, slotIndex) {
-    if (slotIndex < 0 || slotIndex >= KARTEN_CONFIG.bookRuneSlots) return { ok: false };
-    state.bookRuneSlots[slotIndex] = null;
-    return { ok: true, msg: 'Buch-Runenplatz geleert.' };
+  function clearAllShowcase(state) {
+    state.showcase = new Array(KARTEN_CONFIG.showcaseSlots).fill(null);
+    return { ok: true, msg: 'Alle Karten vom Tisch zurück in den Hefter gelegt.' };
   }
 
   function toggleShowcaseCard(state, cardUid) {
     const idx = state.showcase.indexOf(cardUid);
-    if (idx !== -1) return clearShowcaseSlot(state, idx);
+    if (idx !== -1) return returnCardToBinder(state, cardUid);
     const freeIdx = state.showcase.findIndex(u => !u);
     if (freeIdx === -1) {
-      return { ok: false, msg: `Alle ${KARTEN_CONFIG.showcaseSlots} Tisch-Plätze sind voll! Wähle Platz 1, 2 oder 3.` };
+      return { ok: false, msg: `Alle ${KARTEN_CONFIG.showcaseSlots} Tisch-Plätze sind voll! Ziehe auf einen Platz zum Tauschen.` };
     }
     return placeInShowcaseSlot(state, freeIdx, cardUid);
   }
@@ -681,8 +681,6 @@ const KartenEngine = (() => {
     }
     const sIdx = state.showcase.indexOf(cardUid);
     if (sIdx !== -1) state.showcase[sIdx] = null;
-    const bIdx = state.bookRuneSlots.indexOf(cardUid);
-    if (bIdx !== -1) state.bookRuneSlots[bIdx] = null;
     return removed;
   }
 
@@ -690,7 +688,7 @@ const KartenEngine = (() => {
     const card = state.inventory.find(c => c.uid === cardUid);
     if (!card) return { ok: false, msg: 'Karte nicht im Inventar.' };
     if (!force && isProtectedCard(state, cardUid)) {
-      return { ok: false, needsConfirm: true, msg: 'Diese Karte steckt in deinem Hefter, auf dem Tisch oder im Runenkreis!' };
+      return { ok: false, needsConfirm: true, msg: 'Diese Karte steckt in deinem Hefter oder liegt auf deinem Tisch!' };
     }
     const price = cardSellValue(card, state);
     removeCardFromAllSlots(state, cardUid);
@@ -706,7 +704,7 @@ const KartenEngine = (() => {
   function sellAllDuplicates(state) {
     const free = getSellableDuplicates(state);
     if (!free.length) {
-      return { ok: false, count: 0, gained: 0, msg: 'Keine freien Doppelten zum Verkaufen (Hefter, Tisch & Runen sind geschützt)!' };
+      return { ok: false, count: 0, gained: 0, msg: 'Keine freien Doppelten zum Verkaufen (Hefter & Tisch sind geschützt)!' };
     }
     let gained = 0;
     for (const c of free) {
@@ -721,18 +719,10 @@ const KartenEngine = (() => {
   function matchingCardsForOffer(state, offer) {
     const defs = cardDefMap();
     const free = getSellableDuplicates(state);
-    if (offer.kind === 'buy_element') {
-      return free.filter(c => defs[c.defId].element === offer.element);
-    }
-    if (offer.kind === 'buy_specific') {
-      return free.filter(c => c.defId === offer.defId);
-    }
-    if (offer.kind === 'buy_shiny') {
-      return free.filter(c => c.finish !== 'normal');
-    }
-    if (offer.kind === 'trade_2rare_for_epic') {
-      return free.filter(c => defs[c.defId].rarity === 'rare');
-    }
+    if (offer.kind === 'buy_element') return free.filter(c => defs[c.defId].element === offer.element);
+    if (offer.kind === 'buy_specific') return free.filter(c => c.defId === offer.defId);
+    if (offer.kind === 'buy_shiny') return free.filter(c => c.finish !== 'normal');
+    if (offer.kind === 'trade_2rare_for_epic') return free.filter(c => defs[c.defId].rarity === 'rare');
     return [];
   }
 
@@ -744,7 +734,7 @@ const KartenEngine = (() => {
 
     if (offer.kind === 'trade_2rare_for_epic') {
       if (candidates.length < 2) {
-        return { ok: false, msg: 'Du brauchst 2 freie Seltene Karten (außerhalb von Hefter, Tisch & Runen)!' };
+        return { ok: false, msg: 'Du brauchst 2 freie Seltene Karten (außerhalb von Hefter & Tisch)!' };
       }
       const chosen = candidates.slice(0, 2);
       for (const c of chosen) removeCardFromAllSlots(state, c.uid);
@@ -764,7 +754,7 @@ const KartenEngine = (() => {
     }
 
     if (!candidates.length) {
-      return { ok: false, msg: 'Keine passende freie Karte außerhalb von Hefter, Tisch & Runen!' };
+      return { ok: false, msg: 'Keine passende freie Karte außerhalb von Hefter & Tisch!' };
     }
     const targetCard = cardUid ? candidates.find(c => c.uid === cardUid) : candidates[0];
     if (!targetCard) return { ok: false, msg: 'Diese Karte passt nicht zum Angebot.' };
@@ -849,9 +839,10 @@ const KartenEngine = (() => {
     isProtectedCard,
     toggleBinderCard,
     placeInShowcaseSlot,
+    swapShowcaseSlots,
     clearShowcaseSlot,
-    placeInBookRuneSlot,
-    clearBookRuneSlot,
+    returnCardToBinder,
+    clearAllShowcase,
     toggleShowcaseCard,
     sellCardShop,
     getSellableDuplicates,

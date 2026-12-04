@@ -1,16 +1,13 @@
 /**
- * ⚙️ config.js – Live-Vibecoding-Zentrale für den Kartensammler (300 Karten + Geheim-Kombos)
+ * ⚙️ config.js – Live-Vibecoding-Zentrale für den Kartensammler (300 Karten + 3×3 Kombo-Tisch)
  *
  * Alle Werte sind auf einen Blick veränderbar:
- * - Startgeld & Gratis-Schutz (damit niemand pleite steckenbleibt)
- * - 4 Booster-Pack-Stufen (inkl. Gold-Box & God-Box)
- * - 5 Seltenheiten (wie in The Fightzone) + 4 Glitzer-Varianten
- * - 300 Grund-Karten aus KARTEN_KATALOG (cards-data.js)
- * - 12 geheime Positions-Kombos (6 auf dem Tisch, 6 im Buch-Runenkreis)
+ * - 9 Plätze auf dem 3×3-Tisch: Plätze 1–3 (oben), 4–6 (Mitte), 7–9 (unten)
+ * - 14 geheime Positions-Kombos direkt über Reihen, Spalten, Diagonalen, Kreuz & Ecken!
  */
 
 const KARTEN_CONFIG = {
-  version: '0.2-300cards',
+  version: '0.3-tisch3x3',
   storageKey: 'lieberose_kartensammler_v1',
 
   features: {
@@ -26,17 +23,16 @@ const KARTEN_CONFIG = {
   rescueMinCoins: 100,
   jewelExchange: { jewels: 10, coins: 400 },
 
-  showcaseSlots: 3,
-  bookRuneSlots: 4,
-  piggyBaseCap: 400,
+  showcaseSlots: 9,
+  piggyBaseCap: 600,
   maxOfflineIncomeSeconds: 180,
 
   rarities: {
-    rare:   { id: 'rare',   label: 'Selten',   color: '#60a5fa', baseValue: 8,   incomePerSec: 0.3 },
-    epic:   { id: 'epic',   label: 'Episch',   color: '#c084fc', baseValue: 20,  incomePerSec: 0.8 },
-    mythic: { id: 'mythic', label: 'Mythisch', color: '#ff606a', baseValue: 50,  incomePerSec: 1.8 },
-    secret: { id: 'secret', label: 'Secret',   color: '#e2e8f0', baseValue: 120, incomePerSec: 3.5 },
-    divine: { id: 'divine', label: 'Divine',   color: '#ffe365', baseValue: 280, incomePerSec: 7.0 }
+    rare:   { id: 'rare',   label: 'Selten',   color: '#60a5fa', baseValue: 8,   incomePerSec: 0.2 },
+    epic:   { id: 'epic',   label: 'Episch',   color: '#c084fc', baseValue: 20,  incomePerSec: 0.5 },
+    mythic: { id: 'mythic', label: 'Mythisch', color: '#ff606a', baseValue: 50,  incomePerSec: 1.1 },
+    secret: { id: 'secret', label: 'Secret',   color: '#e2e8f0', baseValue: 120, incomePerSec: 2.4 },
+    divine: { id: 'divine', label: 'Divine',   color: '#ffe365', baseValue: 280, incomePerSec: 5.0 }
   },
 
   finishes: {
@@ -56,12 +52,12 @@ const KARTEN_CONFIG = {
   },
 
   worlds: [
-    { id: 'Fightzone',       label: '🥊 Fightzone',     desc: 'Helden, Waffen & Arenen aus Lieberose (#001–#030)' },
-    { id: 'Pflanzen-Welt',   label: '🌿 Pflanzen-Welt', desc: 'Fleischfresser, Donner-Ranken & Urwälder (#031–#085)' },
+    { id: 'Fightzone',       label: '🥊 Fightzone',       desc: 'Helden, Waffen & Arenen aus Lieberose (#001–#030)' },
+    { id: 'Pflanzen-Welt',   label: '🌿 Pflanzen-Welt',   desc: 'Fleischfresser, Donner-Ranken & Urwälder (#031–#085)' },
     { id: 'Teleport & Zeit', label: '🌀 Teleport & Zeit', desc: 'Portale, Sanduhren & Galaxien (#086–#140)' },
-    { id: 'Drachen-Reich',   label: '🐉 Drachen-Reich', desc: 'Wyvern, Hydras & Feuer-Legenden (#141–#195)' },
-    { id: 'Mythologie',      label: '⚡ Mythologie',    desc: 'Götter, Monster & alte Sagen (#196–#250)' },
-    { id: 'Schatzkammer',    label: '👑 Schatzkammer',  desc: 'Tränke, Runen, Mimiks & Gold-Relikte (#251–#300)' }
+    { id: 'Drachen-Reich',   label: '🐉 Drachen-Reich',   desc: 'Wyvern, Hydras & Feuer-Legenden (#141–#195)' },
+    { id: 'Mythologie',      label: '⚡ Mythologie',      desc: 'Götter, Monster & alte Sagen (#196–#250)' },
+    { id: 'Schatzkammer',    label: '👑 Schatzkammer',    desc: 'Tränke, Runen, Mimiks & Gold-Relikte (#251–#300)' }
   ],
 
   packs: [
@@ -155,7 +151,7 @@ const KARTEN_CONFIG = {
       maxLevel: 5,
       type: 'upgrade',
       bonusPerLevel: 0.25,
-      desc: '+25 % mehr Coins pro Sekunde aus deiner Ehren-Vitrine (pro Stufe).'
+      desc: '+25 % mehr Coins pro Sekunde aus deinem 3×3-Tisch (pro Stufe).'
     },
     {
       id: 'piggy',
@@ -171,173 +167,241 @@ const KARTEN_CONFIG = {
 
   cards: typeof KARTEN_KATALOG !== 'undefined' ? KARTEN_KATALOG : [],
 
-  // 12 Geheime Positions-Kombos (genaue Plätze entscheiden!)
+  // 14 Geheime 3×3-Tisch-Kombos (Index 0..8 = Plätze 1..9)
   combos: [
-    // --- 6 TISCH-KOMBOS: [0: Links, 1: Mitte, 2: Rechts] ---
     {
       id: 'ur_fightzone',
       name: 'Trio der ersten Stunde',
       icon: '🥊',
-      where: 'table',
-      riddle: 'Tisch: Links der Schatz-Kobold, in der Mitte der Wütende Mais, rechts die Wilde Katze.',
-      bonusText: '+30 % Vitrine-Tempo',
+      patternHint: 'Reihe (1-2-3 / 4-5-6 / 7-8-9)',
+      riddle: 'In einer Reihe nebeneinander: Schatz-Kobold → Wütender Mais → Wilde Katze.',
+      bonusText: '+30 % Tisch-Tempo',
       incomeMultBonus: 0.30,
       rewardCoins: 180,
       rewardJewels: 3,
-      match: (slots) => slots[0]?.def.id === 'kobold' && slots[1]?.def.id === 'mais' && slots[2]?.def.id === 'katze'
+      matchedSlots: (slots) => {
+        for (const row of [[0, 1, 2], [3, 4, 5], [6, 7, 8]]) {
+          if (slots[row[0]]?.def.id === 'kobold' && slots[row[1]]?.def.id === 'mais' && slots[row[2]]?.def.id === 'katze') return row;
+        }
+        return null;
+      }
     },
     {
       id: 'sturm_duo',
       name: 'Doppel-Sturm #10 & #19',
       icon: '⚽',
-      where: 'table',
-      riddle: 'Tisch: Musialla #10 links, Yamal #19 rechts – dazwischen eine beliebige Sturm-Karte ⚡!',
-      bonusText: '+40 % Vitrine-Tempo',
+      patternHint: 'Reihe (1-2-3 / 4-5-6 / 7-8-9)',
+      riddle: 'In einer Reihe: Musialla #10 links, eine Sturm-Karte ⚡ in der Mitte, Lamine Yamal #19 rechts.',
+      bonusText: '+40 % Tisch-Tempo',
       incomeMultBonus: 0.40,
       rewardCoins: 250,
       rewardJewels: 4,
-      match: (slots) => slots[0]?.def.id === 'musiala' && slots[1]?.def.element === 'sturm' && slots[2]?.def.id === 'yamal'
-    },
-    {
-      id: 'drachen_herz',
-      name: 'Feuer-Zange um den Drachen',
-      icon: '🐉',
-      where: 'table',
-      riddle: 'Tisch: Ein Drache genau in der Mitte – links und rechts je eine Feuer-Karte 🔥!',
-      bonusText: '+35 % Vitrine-Tempo',
-      incomeMultBonus: 0.35,
-      rewardCoins: 220,
-      rewardJewels: 4,
-      match: (slots) => slots[0]?.def.element === 'feuer' && slots[1]?.def.tags.includes('dragon') && slots[2]?.def.element === 'feuer'
-    },
-    {
-      id: 'spreewald_krone',
-      name: 'Spreewald-Geheimnis',
-      icon: '🥒',
-      where: 'table',
-      riddle: 'Tisch: Eine Gurken-Karte in der Mitte – eingerahmt von zwei Pflanzen 🌿 links und rechts!',
-      bonusText: '+25 % Verkaufswert auf Natur-Karten',
-      naturSellBonus: 0.25,
-      rewardCoins: 160,
-      rewardJewels: 3,
-      match: (slots) => slots[0]?.def.tags.includes('plant') && slots[1]?.def.tags.includes('gurke') && slots[2]?.def.tags.includes('plant')
-    },
-    {
-      id: 'zeit_portal',
-      name: 'Zwillings-Portal-Sprung',
-      icon: '🌀',
-      where: 'table',
-      riddle: 'Tisch: Links und rechts je eine Portal-Karte – in der Mitte eine Zeit-Karte ⏳!',
-      bonusText: '+45 % Vitrine-Tempo',
-      incomeMultBonus: 0.45,
-      rewardCoins: 260,
-      rewardJewels: 5,
-      match: (slots) => slots[0]?.def.tags.includes('portal') && slots[1]?.def.element === 'zeit' && slots[2]?.def.tags.includes('portal')
+      matchedSlots: (slots) => {
+        for (const row of [[0, 1, 2], [3, 4, 5], [6, 7, 8]]) {
+          if (slots[row[0]]?.def.id === 'musiala' && slots[row[1]]?.def.element === 'sturm' && slots[row[2]]?.def.id === 'yamal') return row;
+        }
+        return null;
+      }
     },
     {
       id: 'olymp_thron',
       name: 'Rat der Drei Brüder',
       icon: '⚡',
-      where: 'table',
-      riddle: 'Tisch: Hades links, Zeus genau auf dem Thron in der Mitte, Poseidon rechts!',
-      bonusText: '+80 % Vitrine-Tempo',
+      patternHint: 'Reihe (1-2-3 / 4-5-6 / 7-8-9)',
+      riddle: 'In einer Reihe: Hades links, Zeus in der Mitte, Poseidon rechts!',
+      bonusText: '+80 % Tisch-Tempo',
       incomeMultBonus: 0.80,
       rewardCoins: 600,
       rewardJewels: 12,
-      match: (slots) => slots[0]?.def.id === 'hades' && slots[1]?.def.id === 'zeus' && slots[2]?.def.id === 'poseidon'
+      matchedSlots: (slots) => {
+        for (const row of [[0, 1, 2], [3, 4, 5], [6, 7, 8]]) {
+          if (slots[row[0]]?.def.id === 'hades' && slots[row[1]]?.def.id === 'zeus' && slots[row[2]]?.def.id === 'poseidon') return row;
+        }
+        return null;
+      }
     },
-
-    // --- 6 BUCH-RUNENKREIS-KOMBOS: [0: Nord ⬆️, 1: West ⬅️, 2: Ost ➡️, 3: Süd ⬇️] ---
+    {
+      id: 'spreewald_krone',
+      name: 'Spreewald-Geheimnis',
+      icon: '🥒',
+      patternHint: 'Reihe (1-2-3 / 4-5-6 / 7-8-9)',
+      riddle: 'In einer Reihe: Pflanze 🌿 – Gurke 🥒 – Pflanze 🌿.',
+      bonusText: '+25 % Verkaufswert auf Natur-Karten',
+      naturSellBonus: 0.25,
+      rewardCoins: 160,
+      rewardJewels: 3,
+      matchedSlots: (slots) => {
+        for (const row of [[0, 1, 2], [3, 4, 5], [6, 7, 8]]) {
+          if (slots[row[0]]?.def.tags.includes('plant') && slots[row[1]]?.def.tags.includes('gurke') && slots[row[2]]?.def.tags.includes('plant')) return row;
+        }
+        return null;
+      }
+    },
+    {
+      id: 'drachen_herz',
+      name: 'Herz des Drachenfeuers',
+      icon: '🐉',
+      patternHint: 'Mittelreihe 4 · 5 · 6',
+      riddle: 'Ein Drache genau ins Zentrum (Platz 5), flankiert von zwei Feuer-Karten 🔥 auf Platz 4 und Platz 6!',
+      bonusText: '+35 % Tisch-Tempo',
+      incomeMultBonus: 0.35,
+      rewardCoins: 220,
+      rewardJewels: 4,
+      matchedSlots: (slots) => (
+        slots[3]?.def.element === 'feuer' && slots[4]?.def.tags.includes('dragon') && slots[5]?.def.element === 'feuer'
+          ? [3, 4, 5]
+          : null
+      )
+    },
+    {
+      id: 'zeit_portal',
+      name: 'Diagonaler Zeitsprung',
+      icon: '🌀',
+      patternHint: 'Diagonale (1-5-9 / 3-5-7)',
+      riddle: 'Diagonal über die Mitte (Platz 5): Portal – Zeit ⏳ (Platz 5) – Portal!',
+      bonusText: '+45 % Tisch-Tempo',
+      incomeMultBonus: 0.45,
+      rewardCoins: 260,
+      rewardJewels: 5,
+      matchedSlots: (slots) => {
+        for (const diag of [[0, 4, 8], [2, 4, 6]]) {
+          if (slots[diag[0]]?.def.tags.includes('portal') && slots[diag[1]]?.def.element === 'zeit' && slots[diag[2]]?.def.tags.includes('portal')) return diag;
+        }
+        return null;
+      }
+    },
+    {
+      id: 'kompass_elemente',
+      name: 'Kompass-Kreuz',
+      icon: '🧭',
+      patternHint: 'Kreuz 2 · 4 · 6 · 8',
+      riddle: 'Oben (Platz 2) Sturm ⚡, Links (4) Natur 🌿, Rechts (6) Feuer 🔥, Unten (8) Gold 🪙!',
+      bonusText: '+35 % Tisch-Tempo',
+      incomeMultBonus: 0.35,
+      rewardCoins: 240,
+      rewardJewels: 5,
+      matchedSlots: (slots) => (
+        slots[1]?.def.element === 'sturm' &&
+        slots[3]?.def.element === 'natur' &&
+        slots[5]?.def.element === 'feuer' &&
+        slots[7]?.def.element === 'gold'
+          ? [1, 3, 5, 7]
+          : null
+      )
+    },
+    {
+      id: 'drachen_hort',
+      name: 'Gold-Festung der 4 Ecken',
+      icon: '👑',
+      patternHint: '4 Ecken (1·3·7·9) + Mitte (5)',
+      riddle: 'Ein Drache im Zentrum (Platz 5) bewacht 4 Gold-Karten 🪙 in allen vier Ecken (1, 3, 7, 9)!',
+      bonusText: '+500 Platz im Sparschwein',
+      capBonus: 500,
+      rewardCoins: 320,
+      rewardJewels: 6,
+      matchedSlots: (slots) => (
+        slots[4]?.def.tags.includes('dragon') &&
+        [0, 2, 6, 8].every(i => slots[i]?.def.element === 'gold')
+          ? [0, 2, 4, 6, 8]
+          : null
+      )
+    },
     {
       id: 'weltenbaum_wurzeln',
-      name: 'Krone & Wurzeln',
+      name: 'Weltenbaum-Säule',
       icon: '🌳',
-      where: 'book',
-      riddle: 'Buch-Runen: Ein Baum im Norden ⬆️, Natur in West ⬅️ & Ost ➡️, ein Pilz im Süden ⬇️.',
+      patternHint: 'Spalte (1-4-7 / 2-5-8 / 3-6-9)',
+      riddle: 'Senkrecht untereinander: Ein Baum oben, Natur in der Mitte, ein Pilz unten!',
       bonusText: '+300 Platz im Sparschwein',
       capBonus: 300,
       rewardCoins: 200,
       rewardJewels: 4,
-      match: (slots) =>
-        slots[0]?.def.tags.includes('tree') &&
-        slots[1]?.def.element === 'natur' &&
-        slots[2]?.def.element === 'natur' &&
-        slots[3]?.def.tags.includes('fungi')
-    },
-    {
-      id: 'kompass_elemente',
-      name: 'Kompass der Vier Elemente',
-      icon: '🧭',
-      where: 'book',
-      riddle: 'Buch-Runen: Sturm im Norden ⬆️, Natur im Westen ⬅️, Feuer im Osten ➡️, Gold im Süden ⬇️.',
-      bonusText: '+35 % Vitrine-Tempo',
-      incomeMultBonus: 0.35,
-      rewardCoins: 240,
-      rewardJewels: 5,
-      match: (slots) =>
-        slots[0]?.def.element === 'sturm' &&
-        slots[1]?.def.element === 'natur' &&
-        slots[2]?.def.element === 'feuer' &&
-        slots[3]?.def.element === 'gold'
-    },
-    {
-      id: 'drachen_hort',
-      name: 'Wächter des Goldhorts',
-      icon: '👑',
-      where: 'book',
-      riddle: 'Buch-Runen: Ein Drache im Norden ⬆️ bewacht drei Gold-Karten 🪙 in West, Ost und Süd.',
-      bonusText: '+500 Platz im Sparschwein',
-      capBonus: 500,
-      rewardCoins: 300,
-      rewardJewels: 6,
-      match: (slots) =>
-        slots[0]?.def.tags.includes('dragon') &&
-        slots[1]?.def.element === 'gold' &&
-        slots[2]?.def.element === 'gold' &&
-        slots[3]?.def.element === 'gold'
+      matchedSlots: (slots) => {
+        for (const col of [[0, 3, 6], [1, 4, 7], [2, 5, 8]]) {
+          if (slots[col[0]]?.def.tags.includes('tree') && slots[col[1]]?.def.element === 'natur' && slots[col[2]]?.def.tags.includes('fungi')) return col;
+        }
+        return null;
+      }
     },
     {
       id: 'schatten_zirkel',
-      name: 'Vierfacher Glitzer-Zirkel',
+      name: 'Vier-Ecken-Prisma',
       icon: '🌈',
-      where: 'book',
-      riddle: 'Buch-Runen: Lege vier beliebige Glitzer-Karten (Holo, Goldrand oder Schatten) auf alle 4 Runenplätze!',
+      patternHint: '4 Ecken 1 · 3 · 7 · 9',
+      riddle: 'Lege 4 Glitzer-Karten (Holo, Goldrand oder Schatten) in alle vier Ecken (1, 3, 7, 9)!',
       bonusText: '+50 % Glitzer-Chance in neuen Packs',
       shinyLuckBonus: 0.50,
       rewardCoins: 350,
       rewardJewels: 7,
-      match: (slots) => slots.every(s => s && s.inst.finish !== 'normal')
+      matchedSlots: (slots) => ([0, 2, 6, 8].every(i => slots[i] && slots[i].inst.finish !== 'normal') ? [0, 2, 6, 8] : null)
     },
     {
       id: 'mythen_waechter',
-      name: 'Sagen-Kreis',
+      name: 'Säule der Alten Götter',
       icon: '🏛️',
-      where: 'book',
-      riddle: 'Buch-Runen: 4 Mythologie-Karten auf allen Plätzen – im Norden eine Mythisch+, Secret oder Divine!',
-      bonusText: '+40 % Vitrine-Tempo',
+      patternHint: 'Spalte (1-4-7 / 2-5-8 / 3-6-9)',
+      riddle: 'Eine senkrechte Spalte aus 3 Mythologie-Karten – ganz oben mindestens Mythisch+!',
+      bonusText: '+40 % Tisch-Tempo',
       incomeMultBonus: 0.40,
-      rewardCoins: 320,
+      rewardCoins: 300,
       rewardJewels: 6,
-      match: (slots) =>
-        slots.every(s => s && s.def.world === 'Mythologie') &&
-        ['mythic', 'secret', 'divine'].includes(slots[0].def.rarity)
+      matchedSlots: (slots) => {
+        for (const col of [[0, 3, 6], [1, 4, 7], [2, 5, 8]]) {
+          if (col.every(i => slots[i]?.def.world === 'Mythologie') && ['mythic', 'secret', 'divine'].includes(slots[col[0]].def.rarity)) {
+            return col;
+          }
+        }
+        return null;
+      }
     },
     {
       id: 'zeit_uhrwerk',
-      name: 'Uhrwerk der Dimensionen',
+      name: 'Kosmische Sanduhr',
       icon: '⏳',
-      where: 'book',
-      riddle: 'Buch-Runen: Kosmos 🌌 in Nord & Süd – Zeit ⏳ in West & Ost!',
+      patternHint: 'Sanduhr-X (1·3·5·7·9)',
+      riddle: 'Kosmos 🌌 in alle vier Ecken (1, 3, 7, 9) – eine Zeit-Karte ⏳ genau ins Zentrum (5)!',
       bonusText: '+400 Sparschwein & +25 % Tempo',
       capBonus: 400,
       incomeMultBonus: 0.25,
-      rewardCoins: 280,
+      rewardCoins: 300,
       rewardJewels: 5,
-      match: (slots) =>
-        slots[0]?.def.element === 'kosmos' &&
-        slots[1]?.def.element === 'zeit' &&
-        slots[2]?.def.element === 'zeit' &&
-        slots[3]?.def.element === 'kosmos'
+      matchedSlots: (slots) => (
+        slots[4]?.def.element === 'zeit' && [0, 2, 6, 8].every(i => slots[i]?.def.element === 'kosmos')
+          ? [0, 2, 4, 6, 8]
+          : null
+      )
+    },
+    {
+      id: 'divine_dreieck',
+      name: 'Magisches Dreieck',
+      icon: '✨',
+      patternHint: 'Dreieck 2 · 7 · 9',
+      riddle: 'Drei mächtige Karten (Mythisch, Secret oder Divine) genau auf Platz 2, Platz 7 und Platz 9!',
+      bonusText: '+50 % Tisch-Tempo',
+      incomeMultBonus: 0.50,
+      rewardCoins: 380,
+      rewardJewels: 8,
+      matchedSlots: (slots) => (
+        [1, 6, 8].every(i => slots[i] && ['mythic', 'secret', 'divine'].includes(slots[i].def.rarity))
+          ? [1, 6, 8]
+          : null
+      )
+    },
+    {
+      id: 'voller_tisch',
+      name: 'Meister-Tafel',
+      icon: '🪑',
+      patternHint: 'Alle 9 Plätze (1–9)',
+      riddle: 'Belege alle 9 Tisch-Plätze mit Karten aus mindestens 4 verschiedenen Welten!',
+      bonusText: '+25 % Tisch-Tempo',
+      incomeMultBonus: 0.25,
+      rewardCoins: 220,
+      rewardJewels: 5,
+      matchedSlots: (slots) => {
+        if (slots.some(s => !s)) return null;
+        const worlds = new Set(slots.map(s => s.def.world));
+        return worlds.size >= 4 ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : null;
+      }
     }
   ],
 

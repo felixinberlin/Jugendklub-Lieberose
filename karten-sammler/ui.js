@@ -1,18 +1,29 @@
 /**
- * 🎨 ui.js – Oberfläche für 300 Karten, Aufreiß-Animation, Geheimkarten, Runen-Kombos & Anleitung
+ * 🎨 ui.js – Split Tisch & Hefter, Pointer Drag & Drop (Hefter ⇄ Tisch), Schnell-Filter & Animationen
  */
 
 (() => {
-  const PAGE_SIZE = 12;
   let state = KartenEngine.loadState();
-  let currentTab = 'desk';
+  let currentTab = 'workspace';
+  let binderOnlyMode = false;
   let binderPage = 0;
   let lastRevealed = null;
   let rippingPackUid = null;
+  let selectedCardForMove = null;
+
+  // Filter-Zustand für schnelles Finden im Hefter
+  const filters = {
+    status: 'all',   // all | owned | free | duplicates | shiny | table | preview | hidden
+    rarity: 'all',   // all | rare | epic | mythic | secret | divine
+    element: 'all',  // all | natur | feuer | sturm | zeit | kosmos | gold
+    world: 'all',
+    sort: 'num',     // num | rarity | value | name | newest
+    query: '',
+    pageSize: 36
+  };
 
   const defMap = KartenEngine.cardDefMap();
   const packMap = KartenEngine.packDefMap();
-
   const el = id => document.getElementById(id);
 
   function setToast(msg) {
@@ -32,6 +43,12 @@
     return `<span class="tcg-emoji">${def.emoji}</span>`;
   }
 
+  function countCopiesByDef() {
+    const counts = Object.create(null);
+    for (const c of state.inventory) counts[c.defId] = (counts[c.defId] || 0) + 1;
+    return counts;
+  }
+
   function renderCardHtml(instance, opts = {}) {
     const def = defMap[instance.defId];
     const rarity = KARTEN_CONFIG.rarities[def.rarity];
@@ -39,34 +56,27 @@
     const elem = KARTEN_CONFIG.elements[def.element];
     const value = KartenEngine.cardSellValue(instance, state);
     const inc = KartenEngine.cardIncomePerSec(instance);
-    const inBinder = state.binder[def.id] === instance.uid;
     const showIdx = (state.showcase || []).indexOf(instance.uid);
-    const runeIdx = (state.bookRuneSlots || []).indexOf(instance.uid);
 
     const cls = [
       'tcg-card',
       `rarity-${def.rarity}`,
       `finish-${instance.finish}`,
-      opts.big ? 'reveal-big' : ''
+      opts.big ? 'reveal-big' : '',
+      selectedCardForMove === instance.uid ? 'is-selected-move' : ''
     ].filter(Boolean).join(' ');
 
     let badge = '';
-    if (opts.wasHidden) {
-      badge = '<span class="new-badge" style="background:#a855f7;color:#fff;">🔓 GEHEIMKARTE!</span>';
-    } else if (opts.isNew) {
-      badge = '<span class="new-badge">🎉 NEU!</span>';
-    } else if (showIdx !== -1) {
-      badge = `<span class="new-badge" style="background:#facc15;color:#422006;">⚡ TISCH ${showIdx + 1}</span>`;
-    } else if (runeIdx !== -1) {
-      const dirs = ['⬆️', '⬅️', '➡️', '⬇️'];
-      badge = `<span class="new-badge" style="background:#c084fc;color:#1e1b4b;">🔮 RUNE ${dirs[runeIdx]}</span>`;
-    } else if (inBinder) {
-      badge = '<span class="new-badge" style="background:#38bdf8;color:#082f49;">📖 HEFTER</span>';
-    }
+    if (opts.wasHidden) badge = '<span class="new-badge" style="background:#a855f7;color:#fff;">🔓 GEHEIM!</span>';
+    else if (opts.isNew) badge = '<span class="new-badge">🎉 NEU!</span>';
+    else if (!opts.big && showIdx !== -1) badge = `<span class="tisch-badge">🪑 #${showIdx + 1}</span>`;
+
+    const copies = opts.copyCount > 1 ? `<span class="count-pill">×${opts.copyCount}</span>` : '';
+    const grip = opts.draggable ? `<span class="drag-grip" data-drag-grip="1" title="Auf Tisch oder Hefter ziehen">✋</span>` : '';
 
     return `
-      <div class="${cls}" data-card-uid="${instance.uid}">
-        ${badge}
+      <div class="${cls}" data-card-uid="${instance.uid}" ${opts.dragSource ? `data-drag-source="${opts.dragSource}"` : ''} ${opts.slotIdx !== undefined ? `data-drag-slot="${opts.slotIdx}"` : ''}>
+        ${badge}${copies}${grip}
         <div class="tcg-top">
           <span>#${String(def.num).padStart(3, '0')} ${elem.icon}</span>
           <span class="rarity-tag ${def.rarity}">${rarity.label}</span>
@@ -74,13 +84,9 @@
         <div class="tcg-art" style="background:linear-gradient(145deg, ${def.bg[0]}, ${def.bg[1]});">
           ${renderCardArt(def)}
         </div>
-        <div class="tcg-name">${def.name}</div>
+        <div class="tcg-name" title="${def.name}">${def.name}</div>
         <div class="tcg-meta">
-          <span>${finish.icon} ${finish.label}</span>
-          <span>${value} 🪙</span>
-        </div>
-        <div class="tcg-meta">
-          <span>${def.world}</span>
+          <span>${finish.icon} ${value}🪙</span>
           <span>+${inc.toFixed(1)}/s</span>
         </div>
       </div>
@@ -92,7 +98,6 @@
     const elem = KARTEN_CONFIG.elements[def.element];
     return `
       <div class="tcg-card rarity-${def.rarity} is-ghost" data-preview-def="${def.id}" title="Vorschau – noch nicht gezogen">
-        <span class="new-badge" style="background:#334155;color:#e2e8f0;">👁️ VORSCHAU</span>
         <div class="tcg-top">
           <span>#${String(def.num).padStart(3, '0')} ${elem.icon}</span>
           <span class="rarity-tag ${def.rarity}">${rarity.label}</span>
@@ -102,8 +107,8 @@
         </div>
         <div class="tcg-name">${def.name}</div>
         <div class="tcg-meta">
+          <span>👁️ Vorschau</span>
           <span>${def.world}</span>
-          <span>Noch offen</span>
         </div>
       </div>
     `;
@@ -118,23 +123,235 @@
     el('hudPiggy').textContent = `${wholePig}/${cap}`;
     el('hudRate').textContent = `(+${rate.toFixed(1)}/s)`;
     el('soundBtn').textContent = Kartensound.isEnabled() ? '🔊' : '🔇';
+    const pCount = state.deskPacks.length;
+    el('packBadgeTop').textContent = String(pCount);
+    el('packBadgeNav').textContent = String(pCount);
   }
 
-  function renderDesk() {
+  function renderWorkspace() {
+    el('workspaceSplit').classList.toggle('binder-only', binderOnlyMode);
+    el('toggleTischBtn').textContent = binderOnlyMode ? '🪑 Tisch zeigen' : '📐 Nur Hefter groß';
+
     const comboInfo = KartenEngine.evaluateCombos(state, false);
+    const highlighted = new Set(comboInfo.highlightedSlots || []);
+    const byUid = new Map(state.inventory.map(c => [c.uid, c]));
+    const slotDirs = ['1 ↖', '2 ⬆️', '3 ↗', '4 ⬅️', '5 🎯', '6 ➡️', '7 ↙', '8 ⬇️', '9 ↘'];
+
+    el('tischGrid').innerHTML = (state.showcase || new Array(9).fill(null)).map((uid, idx) => {
+      const card = uid ? byUid.get(uid) : null;
+      const isCenter = idx === 4;
+      const isCombo = highlighted.has(idx);
+      const pickReady = selectedCardForMove ? 'is-pick-target' : '';
+      if (card) {
+        return `
+          <div class="tisch-slot is-filled ${isCenter ? 'is-center' : ''} ${isCombo ? 'is-combo' : ''} ${pickReady}" data-tisch-slot="${idx}">
+            <button type="button" class="slot-remove-btn" data-return-uid="${card.uid}" title="Zurück in den Hefter">↩</button>
+            ${renderCardHtml(card, { draggable: true, dragSource: 'tisch', slotIdx: idx })}
+          </div>
+        `;
+      }
+      return `
+        <div class="tisch-slot ${isCenter ? 'is-center' : ''} ${pickReady}" data-tisch-slot="${idx}">
+          <button type="button" class="slot-empty-btn" data-pick-slot="${idx}">
+            <span class="slot-num-pill">${slotDirs[idx]}</span>
+            <span>${selectedCardForMove ? '📥 Hierher!' : '+ Karte'}</span>
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    if (comboInfo.activeCombos.length) {
+      el('tischComboBar').innerHTML = `🔮 Aktiv (×${comboInfo.totalIncomeMultiplier} Tempo): ` +
+        comboInfo.activeCombos.map(c => `${c.icon} ${c.name}`).join(' · ');
+    } else {
+      el('tischComboBar').textContent = '💡 Ziehe Karten auf Plätze 1–9 (Reihe, Spalte, Diagonale, Kreuz, 4 Ecken) für Geheim-Kombos!';
+    }
+
+    const solvedCount = (state.discoveredCombos || []).length;
+    el('comboSummary').textContent = `🔮 Geheime Tisch-Kombos (${solvedCount} / ${KARTEN_CONFIG.combos.length} entdeckt)`;
+    const activeIds = new Set(comboInfo.activeCombos.map(c => c.id));
+    const solvedIds = new Set(state.discoveredCombos || []);
+    el('comboRiddleList').innerHTML = KARTEN_CONFIG.combos.map(c => {
+      const solved = solvedIds.has(c.id);
+      const active = activeIds.has(c.id);
+      return `
+        <div class="combo-riddle-item ${solved ? 'is-solved' : ''} ${active ? 'is-active' : ''}">
+          <div><strong>${c.icon} ${solved ? c.name : 'Geheime Tisch-Kombo'}</strong> · <small>${c.patternHint}</small> ${active ? '✨ AKTIV' : solved ? '✅' : '🔒'}</div>
+          <div class="muted">${c.riddle}</div>
+          <div style="font-size:11px;color:#fde047;margin-top:2px;">+${c.rewardCoins} 🪙, +${c.rewardJewels} 💎 · ${c.bonusText}</div>
+        </div>
+      `;
+    }).join('');
+
+    renderBinder();
+  }
+
+  function renderFilterChips() {
+    const ownedDefs = Object.keys(state.binder).length;
+    const dupes = KartenEngine.getSellableDuplicates(state).length;
+    const shinyOwned = new Set(state.inventory.filter(c => c.finish !== 'normal').map(c => c.defId)).size;
+    const onTable = (state.showcase || []).filter(Boolean).length;
+    const freeUnique = Object.entries(state.binder).filter(([, uid]) => !(state.showcase || []).includes(uid)).length;
+
+    const statusDefs = [
+      ['all', `📚 Alle (${KARTEN_CONFIG.cards.length})`],
+      ['owned', `✅ Meine (${ownedDefs})`],
+      ['free', `✋ Frei (${freeUnique})`],
+      ['duplicates', `🪙 Doppelte (${dupes})`],
+      ['shiny', `🌈 Glitzer (${shinyOwned})`],
+      ['table', `🪑 Am Tisch (${onTable})`],
+      ['preview', '👁️ Vorschau'],
+      ['hidden', '🔒 Geheim']
+    ];
+    el('statusChips').innerHTML = statusDefs.map(([id, lbl]) =>
+      `<button type="button" class="f-chip ${filters.status === id ? 'active' : ''}" data-filter-status="${id}">${lbl}</button>`
+    ).join('');
+
+    const rarDefs = [
+      ['all', 'Alle Stufen'], ['rare', 'Selten'], ['epic', 'Episch'], ['mythic', 'Mythisch'], ['secret', 'Secret'], ['divine', 'Divine']
+    ];
+    el('rarityChips').innerHTML = rarDefs.map(([id, lbl]) =>
+      `<button type="button" class="f-chip ${filters.rarity === id ? 'active' : ''}" data-rarity="${id}" data-filter-rarity="${id}">${lbl}</button>`
+    ).join('');
+
+    const elemDefs = [
+      ['all', 'Alle Elem.'], ['natur', '🌿'], ['feuer', '🔥'], ['sturm', '⚡'], ['zeit', '⏳'], ['kosmos', '🌌'], ['gold', '🪙']
+    ];
+    el('elementChips').innerHTML = elemDefs.map(([id, lbl]) =>
+      `<button type="button" class="f-chip ${filters.element === id ? 'active' : ''}" data-filter-element="${id}">${lbl}</button>`
+    ).join('');
+
+    const anyFilter = filters.status !== 'all' || filters.rarity !== 'all' || filters.element !== 'all' || filters.world !== 'all' || filters.query !== '';
+    el('resetFiltersBtn').hidden = !anyFilter;
+  }
+
+  function renderBinder() {
+    renderFilterChips();
+    const ownedDefs = Object.keys(state.binder).length;
+    el('binderProgress').textContent = `${ownedDefs}/${KARTEN_CONFIG.cards.length} entdeckt · ${state.inventory.length} Karten gesamt`;
+
+    const copyCounts = countCopiesByDef();
+    const byUid = new Map(state.inventory.map(c => [c.uid, c]));
+    const q = filters.query.trim().toLowerCase();
+
+    // Duplikate-Ansicht zeigt direkt jede einzelne doppelte CardInstance
+    if (filters.status === 'duplicates') {
+      let dupes = KartenEngine.getSellableDuplicates(state).filter(c => {
+        const def = defMap[c.defId];
+        if (filters.world !== 'all' && def.world !== filters.world) return false;
+        if (filters.rarity !== 'all' && def.rarity !== filters.rarity) return false;
+        if (filters.element !== 'all' && def.element !== filters.element) return false;
+        if (q && !def.name.toLowerCase().includes(q) && !String(def.num).includes(q) && !def.world.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const ps = filters.pageSize;
+      const totalPages = Math.max(1, Math.ceil(dupes.length / ps));
+      binderPage = Math.max(0, Math.min(totalPages - 1, binderPage));
+      const slice = dupes.slice(binderPage * ps, (binderPage + 1) * ps);
+      el('pageLabel').textContent = `${binderPage + 1}/${totalPages}`;
+      el('firstPageBtn').disabled = binderPage <= 0;
+      el('prevPageBtn').disabled = binderPage <= 0;
+      el('nextPageBtn').disabled = binderPage >= totalPages - 1;
+      el('lastPageBtn').disabled = binderPage >= totalPages - 1;
+      el('binderGrid').innerHTML = slice.length
+        ? slice.map(c => renderCardHtml(c, { draggable: true, dragSource: 'binder', copyCount: copyCounts[c.defId] })).join('')
+        : '<div class="binder-secret-slot" style="grid-column:1/-1;cursor:default;">Keine freien Doppelten für diesen Filter.</div>';
+      renderExtrasDrawer(copyCounts);
+      return;
+    }
+
+    // Standard: 300-Karten-Sammelansicht
+    let entries = KARTEN_CONFIG.cards.map(def => {
+      const uid = state.binder[def.id];
+      const onTableInst = state.inventory.find(c => c.defId === def.id && (state.showcase || []).includes(c.uid));
+      const bestInst = uid ? byUid.get(uid) : onTableInst || state.inventory.find(c => c.defId === def.id) || null;
+      return { def, instance: bestInst };
+    });
+
+    if (filters.world !== 'all') entries = entries.filter(e => e.def.world === filters.world);
+    if (filters.rarity !== 'all') entries = entries.filter(e => e.def.rarity === filters.rarity);
+    if (filters.element !== 'all') entries = entries.filter(e => e.def.element === filters.element);
+
+    if (q) {
+      entries = entries.filter(e => {
+        if (e.def.hidden && !e.instance) return String(e.def.num).includes(q) || e.def.world.toLowerCase().includes(q);
+        return e.def.name.toLowerCase().includes(q) || String(e.def.num).includes(q) || e.def.world.toLowerCase().includes(q);
+      });
+    }
+
+    if (filters.status === 'owned') entries = entries.filter(e => e.instance);
+    else if (filters.status === 'free') entries = entries.filter(e => e.instance && !(state.showcase || []).includes(e.instance.uid));
+    else if (filters.status === 'table') entries = entries.filter(e => e.instance && (state.showcase || []).includes(e.instance.uid));
+    else if (filters.status === 'shiny') entries = entries.filter(e => e.instance && state.inventory.some(c => c.defId === e.def.id && c.finish !== 'normal'));
+    else if (filters.status === 'preview') entries = entries.filter(e => !e.def.hidden);
+    else if (filters.status === 'hidden') entries = entries.filter(e => e.def.hidden);
+
+    // Sortierung
+    const rarRank = r => KartenEngine.RARITY_ORDER.indexOf(r);
+    if (filters.sort === 'rarity') {
+      entries.sort((a, b) => rarRank(b.def.rarity) - rarRank(a.def.rarity) || a.def.num - b.def.num);
+    } else if (filters.sort === 'value') {
+      entries.sort((a, b) => {
+        const va = a.instance ? KartenEngine.cardSellValue(a.instance, state) : KARTEN_CONFIG.rarities[a.def.rarity].baseValue;
+        const vb = b.instance ? KartenEngine.cardSellValue(b.instance, state) : KARTEN_CONFIG.rarities[b.def.rarity].baseValue;
+        return vb - va || a.def.num - b.def.num;
+      });
+    } else if (filters.sort === 'name') {
+      entries.sort((a, b) => a.def.name.localeCompare(b.def.name, 'de'));
+    } else if (filters.sort === 'newest') {
+      entries.sort((a, b) => (b.instance?.obtainedAt || 0) - (a.instance?.obtainedAt || 0) || a.def.num - b.def.num);
+    }
+
+    const ps = filters.pageSize;
+    const totalPages = Math.max(1, Math.ceil(entries.length / ps));
+    binderPage = Math.max(0, Math.min(totalPages - 1, binderPage));
+    const slice = entries.slice(binderPage * ps, (binderPage + 1) * ps);
+
+    el('pageLabel').textContent = `${binderPage + 1}/${totalPages}`;
+    el('firstPageBtn').disabled = binderPage <= 0;
+    el('prevPageBtn').disabled = binderPage <= 0;
+    el('nextPageBtn').disabled = binderPage >= totalPages - 1;
+    el('lastPageBtn').disabled = binderPage >= totalPages - 1;
+
+    el('binderGrid').innerHTML = slice.length ? slice.map(({ def, instance }) => {
+      if (instance) {
+        return renderCardHtml(instance, { draggable: true, dragSource: 'binder', copyCount: copyCounts[def.id] });
+      }
+      if (!def.hidden) return renderPreviewGhostHtml(def);
+      const r = KARTEN_CONFIG.rarities[def.rarity];
+      return `
+        <button type="button" class="binder-secret-slot" data-secret-hint="${def.id}">
+          <strong>#${String(def.num).padStart(3, '0')} · GEHEIM</strong>
+          <span class="lock-q">🔒</span>
+          <span style="color:${r.color};font-weight:900;">${r.label}</span>
+          <small>${def.world}</small>
+        </button>
+      `;
+    }).join('') : '<div class="binder-secret-slot" style="grid-column:1/-1;cursor:default;">Keine Karten für diesen Filter.</div>';
+
+    renderExtrasDrawer(copyCounts);
+  }
+
+  function renderExtrasDrawer(copyCounts) {
+    const free = KartenEngine.getSellableDuplicates(state);
+    el('extrasSummary').textContent = `🎒 Doppelte & Ersatzkarten im Inventar (${free.length} frei)`;
+    const box = el('inventoryExtras');
+    box.innerHTML = free.length
+      ? free.slice(0, 60).map(c => renderCardHtml(c, { draggable: true, dragSource: 'binder', copyCount: copyCounts[c.defId] })).join('')
+      : '<p class="muted">Alle deine Karten stecken sicher im Hefter oder auf dem 3×3-Tisch.</p>';
+  }
+
+  function renderPacksTab() {
     const boosts = [];
     if (state.powerUps.clover > 0) boosts.push(`🍀 Glücks-Klee ×${state.powerUps.clover}`);
     if (state.powerUps.holoPolish > 0) boosts.push(`🌈 Holo-Politur ×${state.powerUps.holoPolish}`);
     if (state.powerUps.magnet > 0) boosts.push(`🧲 Magnet St.${state.powerUps.magnet}`);
-    if (comboInfo.activeCombos.length) {
-      boosts.push(`🔮 ${comboInfo.activeCombos.length} Kombo(s) aktiv!`);
-    }
     el('activeBoosts').innerHTML = boosts.map(b => `<span class="boost-chip">${b}</span>`).join('');
 
     el('trayCount').textContent = String(state.deskPacks.length);
     const listEl = el('deskPackList');
     if (!state.deskPacks.length) {
-      listEl.innerHTML = '<p class="muted">Gerade keine Packs auf dem Tisch. Hol dir neue im Tab „👑 Gold-Boxen“!</p>';
+      listEl.innerHTML = '<p class="muted">Gerade keine Packs da. Hol dir neue unter „👑 Gold-Boxen“!</p>';
     } else {
       listEl.innerHTML = state.deskPacks.map(p => {
         const def = packMap[p.packId];
@@ -148,13 +365,11 @@
         `;
       }).join('');
     }
-
     el('rescueBox').hidden = !KartenEngine.canClaimRescuePack(state);
 
     const active = KartenEngine.activePack(state);
     const centerEl = el('deskCenter');
 
-    // Aufreiß-Animations-Zustand
     if (active && rippingPackUid === active.uid) {
       const def = packMap[active.packId];
       const best = KartenEngine.packBestRarity(active);
@@ -186,7 +401,7 @@
           <strong>${def.name}</strong>
           <span>✂️ Tippen zum Aufreißen!</span>
         </button>
-        <button id="putBackBtn" type="button" class="btn btn-small">⬅️ Zurück auf den Tisch legen</button>
+        <button id="putBackBtn" type="button" class="btn btn-small">⬅️ Zurücklegen</button>
       `;
       el('ripPackBtn').addEventListener('click', () => {
         const res = KartenEngine.openPackInHand(state, active.uid);
@@ -194,7 +409,7 @@
           Kartensound.play('rip');
           lastRevealed = null;
           rippingPackUid = active.uid;
-          renderDesk();
+          renderPacksTab();
           const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(() => {
             rippingPackUid = null;
@@ -239,7 +454,7 @@
         ${cardView}
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
           ${done
-            ? `<button id="finishPackBtn" type="button" class="btn btn-green">✅ Alle Karten einsammeln</button>`
+            ? `<button id="finishPackBtn" type="button" class="btn btn-green">✅ Karten einsammeln &amp; zum Tisch</button>`
             : `<button id="pullCardBtn" type="button" class="btn btn-gold">🃏 Karte ziehen (${remaining} übrig)</button>
                <button id="pullAllBtn" type="button" class="btn btn-small">⏩ Alle aufdecken</button>`
           }
@@ -279,167 +494,25 @@
           KartenEngine.finishPack(state, active.uid);
           lastRevealed = null;
           Kartensound.play('coin');
-          setToast('Super! Schau in deinen 📖 Hefter oder probiere geheime Tisch-Kombos!');
+          setToast('Die neuen Karten sind im 📖 Hefter – ziehe sie jetzt auf deinen 3×3-Tisch!');
           persistAndRender();
+          switchTab('workspace');
         });
       }
       return;
     }
 
-    // Standard-Tischansicht: 3 Positions-Plätze + aktive Tisch-Kombos
-    const byUid = new Map(state.inventory.map(c => [c.uid, c]));
-    const slotNames = ['1 · Links 🛡️', '2 · Mitte ❤️', '3 · Rechts ⚡'];
-    const slotsHtml = [];
-    for (let i = 0; i < KARTEN_CONFIG.showcaseSlots; i++) {
-      const uid = (state.showcase || [])[i];
-      const card = uid ? byUid.get(uid) : null;
-      slotsHtml.push(`
-        <div class="slot-wrap">
-          <span class="slot-label">${slotNames[i]}</span>
-          ${card ? renderCardHtml(card) : `
-            <div class="showcase-empty">
-              <span>✨ Frei</span>
-              <small>Im Hefter auf eine Karte tippen → auf Tisch-Platz ${i + 1} legen</small>
-            </div>
-          `}
-        </div>
-      `);
-    }
-
-    const activeTableCombos = comboInfo.activeCombos.filter(c => c.where === 'table');
-    const tableBanner = activeTableCombos.length
-      ? `<div class="combo-banner">🔮 Aktive Tisch-Kombo: ${activeTableCombos.map(c => `${c.icon} ${c.name} (${c.bonusText})`).join(' · ')}</div>`
-      : '';
-
     centerEl.innerHTML = `
-      <div class="showcase-box">
-        <h3>⚡ Ehren-Vitrine &amp; Geheime Tisch-Plätze</h3>
-        <p class="muted">Deine 3 Tisch-Plätze verdienen Coins/Sekunde – bestimmte Kombinationen auf Links/Mitte/Rechts lösen <b>geheime Kombos</b> aus!</p>
-        <div class="showcase-slots">${slotsHtml.join('')}</div>
-        ${tableBanner}
-      </div>
+      <div style="font-size:64px;">📦✨</div>
+      <h3>${state.deskPacks.length ? 'Tippe rechts auf ein Pack zum Öffnen!' : 'Keine ungeöffneten Packs da'}</h3>
+      <p class="muted">${state.deskPacks.length ? 'Pack antippen → in der Hand aufreißen → Karte für Karte ziehen.' : 'Kaufe dir neue Packs oder Gold-Boxen im Shop!'}</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-        <button id="quickShopBtn" type="button" class="btn btn-gold">👑 Gold-Boxen kaufen</button>
-        <button id="quickBinderBtn" type="button" class="btn btn-purple">📖 Hefter &amp; Rätsel</button>
+        <button id="goShopBtn" type="button" class="btn btn-gold">👑 Gold-Boxen kaufen</button>
+        <button id="goWorkspaceBtn" type="button" class="btn btn-purple">🪑 Zurück zu Tisch &amp; Hefter</button>
       </div>
     `;
-    el('quickShopBtn').addEventListener('click', () => switchTab('shop'));
-    el('quickBinderBtn').addEventListener('click', () => switchTab('binder'));
-  }
-
-  function renderRuneAndCombos(byUid) {
-    const comboInfo = KartenEngine.evaluateCombos(state, false);
-    const solvedCount = (state.discoveredCombos || []).length;
-    el('runeSummary').textContent = `🔮 Geheime Runen-Seite & Kombo-Rätsel (${solvedCount} / ${KARTEN_CONFIG.combos.length} entdeckt)`;
-
-    const dirLabels = ['⬆️ Nord-Siegel', '⬅️ West-Siegel', '➡️ Ost-Siegel', '⬇️ Süd-Siegel'];
-    el('bookRuneGrid').innerHTML = (state.bookRuneSlots || [null, null, null, null]).map((uid, idx) => {
-      const card = uid ? byUid.get(uid) : null;
-      return `
-        <div class="rune-slot">
-          <div class="rune-slot-head">${dirLabels[idx]}</div>
-          ${card ? renderCardHtml(card) : '<div class="muted" style="text-align:center;margin:auto;">Tippe auf eine Karte → hierher legen</div>'}
-        </div>
-      `;
-    }).join('');
-
-    const activeIds = new Set(comboInfo.activeCombos.map(c => c.id));
-    const solvedIds = new Set(state.discoveredCombos || []);
-    el('comboRiddleList').innerHTML = KARTEN_CONFIG.combos.map(c => {
-      const solved = solvedIds.has(c.id);
-      const active = activeIds.has(c.id);
-      return `
-        <div class="combo-riddle-item ${solved ? 'is-solved' : ''} ${active ? 'is-active' : ''}">
-          <div><strong>${c.icon} ${solved ? c.name : 'Geheimes Rätsel'}</strong> ${active ? '✨ AKTIV' : solved ? '✅ Entdeckt' : '🔒'}</div>
-          <div class="muted">${c.riddle}</div>
-          <div style="font-size:12px;color:#fde047;margin-top:2px;">Belohnung: +${c.rewardCoins} 🪙, +${c.rewardJewels} 💎 · Effekt: ${c.bonusText}</div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function renderBinder() {
-    const ownedDefs = Object.keys(state.binder).length;
-    el('binderProgress').textContent = `${ownedDefs} / ${KARTEN_CONFIG.cards.length} verschiedene Karten im Hefter · Gesamt: ${state.inventory.length} Karten`;
-
-    const worldFilter = el('binderWorldFilter').value;
-    const filter = el('binderFilter').value;
-    const query = (el('binderSearch').value || '').trim().toLowerCase();
-    const byUid = new Map(state.inventory.map(c => [c.uid, c]));
-
-    renderRuneAndCombos(byUid);
-
-    if (filter === 'duplicates') {
-      const dupes = KartenEngine.getSellableDuplicates(state).filter(c => {
-        const def = defMap[c.defId];
-        if (worldFilter !== 'all' && def.world !== worldFilter) return false;
-        if (query && !def.name.toLowerCase().includes(query) && !String(def.num).includes(query)) return false;
-        return true;
-      });
-      el('pageLabel').textContent = `${dupes.length} Dop.`;
-      el('firstPageBtn').disabled = true;
-      el('prevPageBtn').disabled = true;
-      el('nextPageBtn').disabled = true;
-      el('lastPageBtn').disabled = true;
-      el('binderGrid').innerHTML = dupes.length
-        ? dupes.map(c => renderCardHtml(c)).join('')
-        : '<div class="binder-secret-slot" style="grid-column:1/-1;cursor:default;">Keine freien Doppelten gefunden!</div>';
-      renderExtrasDrawer();
-      return;
-    }
-
-    let entries = KARTEN_CONFIG.cards.map(def => {
-      const uid = state.binder[def.id];
-      return { def, instance: uid ? byUid.get(uid) : null };
-    });
-
-    if (worldFilter !== 'all') entries = entries.filter(e => e.def.world === worldFilter);
-    if (query) {
-      entries = entries.filter(e => {
-        if (e.def.hidden && !e.instance) return String(e.def.num).includes(query);
-        return e.def.name.toLowerCase().includes(query) || String(e.def.num).includes(query);
-      });
-    }
-
-    if (filter === 'owned') entries = entries.filter(e => e.instance);
-    else if (filter === 'preview') entries = entries.filter(e => !e.def.hidden);
-    else if (filter === 'hidden') entries = entries.filter(e => e.def.hidden);
-    else if (filter === 'shiny') entries = entries.filter(e => e.instance && e.instance.finish !== 'normal');
-
-    const totalPages = Math.max(1, Math.ceil(entries.length / PAGE_SIZE));
-    binderPage = Math.max(0, Math.min(totalPages - 1, binderPage));
-    const slice = entries.slice(binderPage * PAGE_SIZE, (binderPage + 1) * PAGE_SIZE);
-
-    el('pageLabel').textContent = `${binderPage + 1}/${totalPages}`;
-    el('firstPageBtn').disabled = binderPage <= 0;
-    el('prevPageBtn').disabled = binderPage <= 0;
-    el('nextPageBtn').disabled = binderPage >= totalPages - 1;
-    el('lastPageBtn').disabled = binderPage >= totalPages - 1;
-
-    el('binderGrid').innerHTML = slice.length ? slice.map(({ def, instance }) => {
-      if (instance) return renderCardHtml(instance);
-      if (!def.hidden) return renderPreviewGhostHtml(def);
-      const r = KARTEN_CONFIG.rarities[def.rarity];
-      return `
-        <button type="button" class="binder-secret-slot" data-secret-hint="${def.id}">
-          <strong>#${String(def.num).padStart(3, '0')} · GEHEIM</strong>
-          <span class="lock-q">🔒</span>
-          <span style="color:${r.color};font-weight:900;">${r.label}</span>
-          <small>${def.world}</small>
-          <small>Antippen für Rätsel-Hinweis</small>
-        </button>
-      `;
-    }).join('') : '<div class="binder-secret-slot" style="grid-column:1/-1;cursor:default;">Keine Karten für diesen Filter.</div>';
-
-    renderExtrasDrawer();
-  }
-
-  function renderExtrasDrawer() {
-    const free = KartenEngine.getSellableDuplicates(state);
-    const box = el('inventoryExtras');
-    box.innerHTML = free.length
-      ? free.slice(0, 48).map(c => renderCardHtml(c)).join('')
-      : '<p class="muted">Alle deine Karten stecken sicher im Hefter, auf dem Tisch oder im Runenkreis.</p>';
+    el('goShopBtn').addEventListener('click', () => switchTab('shop'));
+    el('goWorkspaceBtn').addEventListener('click', () => switchTab('workspace'));
   }
 
   function renderShop() {
@@ -489,21 +562,9 @@
     const rows = KARTEN_CONFIG.packs.map(p => {
       const total = Object.values(p.rarityWeights).reduce((s, n) => s + n, 0);
       const pct = r => ((p.rarityWeights[r] / total) * 100).toFixed(1).replace('.', ',') + ' %';
-      return `<tr>
-        <td>${p.icon} ${p.name}</td>
-        <td>${pct('rare')}</td>
-        <td>${pct('epic')}</td>
-        <td>${pct('mythic')}</td>
-        <td>${pct('secret')}</td>
-        <td>${pct('divine')}</td>
-      </tr>`;
+      return `<tr><td>${p.icon} ${p.name}</td><td>${pct('rare')}</td><td>${pct('epic')}</td><td>${pct('mythic')}</td><td>${pct('secret')}</td><td>${pct('divine')}</td></tr>`;
     }).join('');
-    el('oddsTableWrap').innerHTML = `
-      <table>
-        <thead><tr><th>Pack</th><th>Selten</th><th>Episch</th><th>Mythisch</th><th>Secret</th><th>Divine</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    `;
+    el('oddsTableWrap').innerHTML = `<table><thead><tr><th>Pack</th><th>Selten</th><th>Episch</th><th>Mythisch</th><th>Secret</th><th>Divine</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
 
   function renderMarket() {
@@ -532,7 +593,7 @@
 
     el('sellableGrid').innerHTML = free.length
       ? free.slice(0, 60).map(c => renderCardHtml(c)).join('')
-      : '<p class="muted">Keine freien Karten zum Verkaufen. Ziehe erst neue Packs auf oder nimm Doppelte aus dem Hefter!</p>';
+      : '<p class="muted">Keine freien Karten zum Verkaufen.</p>';
   }
 
   function attachTilt(cardEl) {
@@ -550,6 +611,43 @@
     });
   }
 
+  // Schneller Karten-Picker beim Antippen eines freien Tisch-Platzes
+  let pickerTargetSlot = null;
+  function openSlotPicker(slotIdx) {
+    pickerTargetSlot = slotIdx;
+    el('pickerTitle').textContent = `🃏 Karte auf Tisch-Platz ${slotIdx + 1} legen`;
+    el('pickerSearch').value = '';
+    renderPickerGrid();
+    el('pickerModal').hidden = false;
+  }
+  function renderPickerGrid() {
+    const q = (el('pickerSearch').value || '').trim().toLowerCase();
+    const list = state.inventory.filter(c => {
+      const d = defMap[c.defId];
+      if (!q) return true;
+      return d.name.toLowerCase().includes(q) || String(d.num).includes(q) || d.world.toLowerCase().includes(q);
+    });
+    el('pickerGrid').innerHTML = list.length
+      ? list.slice(0, 60).map(c => renderCardHtml(c)).join('')
+      : '<p class="muted">Keine passenden Karten im Inventar! Öffne erst ein paar Packs.</p>';
+  }
+  el('pickerSearch').addEventListener('input', renderPickerGrid);
+  el('pickerCloseBtn').addEventListener('click', () => { el('pickerModal').hidden = true; pickerTargetSlot = null; });
+  el('pickerBackdrop').addEventListener('click', () => { el('pickerModal').hidden = true; pickerTargetSlot = null; });
+  el('pickerGrid').addEventListener('click', (e) => {
+    const cardEl = e.target.closest('[data-card-uid]');
+    if (!cardEl || pickerTargetSlot === null) return;
+    const res = KartenEngine.placeInShowcaseSlot(state, pickerTargetSlot, cardEl.dataset.cardUid);
+    if (res.ok) {
+      const found = res.comboResult?.newlyDiscovered?.length > 0;
+      Kartensound.play(found ? 'combo' : 'coin');
+      setToast(res.msg);
+    }
+    el('pickerModal').hidden = true;
+    pickerTargetSlot = null;
+    persistAndRender();
+  });
+
   function openCardModal(uid) {
     const card = state.inventory.find(c => c.uid === uid);
     if (!card) return;
@@ -559,7 +657,6 @@
     const elem = KARTEN_CONFIG.elements[def.element];
     const inBinder = state.binder[def.id] === card.uid;
     const showIdx = (state.showcase || []).indexOf(card.uid);
-    const runeIdx = (state.bookRuneSlots || []).indexOf(card.uid);
     const sellVal = KartenEngine.cardSellValue(card, state);
     const inc = KartenEngine.cardIncomePerSec(card);
 
@@ -573,48 +670,32 @@
       <div><strong>Seltenheit:</strong> <span style="color:${rarity.color}">${rarity.label}</span></div>
       <div><strong>Ausführung:</strong> ${finish.icon} ${finish.label}</div>
       <div><strong>Element &amp; Welt:</strong> ${elem.icon} ${elem.label} · ${def.world}</div>
-      <div><strong>Ladenwert:</strong> ${sellVal} 🪙</div>
-      <div><strong>Vitrine-Tempo:</strong> +${inc.toFixed(2)} 🪙/Sekunde</div>
+      <div><strong>Ladenwert:</strong> ${sellVal} 🪙 · <strong>Tempo:</strong> +${inc.toFixed(2)} 🪙/s</div>
     `;
 
     el('modalActions').innerHTML = `
-      <button type="button" id="modalBinderBtn" class="btn btn-small btn-purple">
-        ${inBinder ? '📤 Aus dem Hefter nehmen' : '📖 In den Hefter stecken'}
-      </button>
-      <div style="font-size:13px;font-weight:800;color:#fde047;">⚡ Auf Tisch-Platz legen (Kombos!):</div>
+      <div style="font-size:13px;font-weight:800;color:#fde047;">🪑 Auf 3×3-Tisch-Platz legen (oder tauschen):</div>
       <div class="slot-btn-row three">
-        ${[0, 1, 2].map(i => `
+        ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `
           <button type="button" class="btn btn-small ${showIdx === i ? 'btn-green' : 'btn-gold'}" data-place-table="${i}">
-            ${showIdx === i ? `✅ P.${i + 1}` : `Tisch ${i + 1}`}
+            ${showIdx === i ? `✅ P.${i + 1}` : `Platz ${i + 1}`}
           </button>
         `).join('')}
       </div>
-      <div style="font-size:13px;font-weight:800;color:#d8b4fe;">🔮 Auf Buch-Runenplatz legen:</div>
-      <div class="slot-btn-row">
-        ${['⬆️ Nord', '⬅️ West', '➡️ Ost', '⬇️ Süd'].map((lbl, i) => `
-          <button type="button" class="btn btn-small ${runeIdx === i ? 'btn-green' : ''}" data-place-rune="${i}">
-            ${runeIdx === i ? `✅ ${lbl}` : lbl}
-          </button>
-        `).join('')}
-      </div>
+      ${showIdx !== -1 ? '<button type="button" id="modalReturnBtn" class="btn btn-small btn-purple">↩ Zurück in den Hefter</button>' : ''}
+      <button type="button" id="modalBinderBtn" class="btn btn-small">
+        ${inBinder ? '📤 Aus dem Hefter-Hauptfach lösen' : '📖 Als Hefter-Hauptkarte merken'}
+      </button>
       <button type="button" id="modalSellBtn" class="btn btn-small btn-danger">
         🪙 Im Laden für ${sellVal} Coins verkaufen
       </button>
     `;
 
-    el('modalBinderBtn').onclick = () => {
-      const res = KartenEngine.toggleBinderCard(state, uid);
-      setToast(res.msg);
-      Kartensound.play('pickup');
-      persistAndRender();
-      openCardModal(uid);
-    };
-
     el('modalActions').querySelectorAll('[data-place-table]').forEach(btn => {
       btn.onclick = () => {
         const idx = Number(btn.dataset.placeTable);
         const res = showIdx === idx
-          ? KartenEngine.clearShowcaseSlot(state, idx)
+          ? KartenEngine.returnCardToBinder(state, uid)
           : KartenEngine.placeInShowcaseSlot(state, idx, uid);
         setToast(res.msg);
         const found = res.comboResult && res.comboResult.newlyDiscovered.length > 0;
@@ -624,19 +705,24 @@
       };
     });
 
-    el('modalActions').querySelectorAll('[data-place-rune]').forEach(btn => {
-      btn.onclick = () => {
-        const idx = Number(btn.dataset.placeRune);
-        const res = runeIdx === idx
-          ? KartenEngine.clearBookRuneSlot(state, idx)
-          : KartenEngine.placeInBookRuneSlot(state, idx, uid);
+    const retBtn = el('modalReturnBtn');
+    if (retBtn) {
+      retBtn.onclick = () => {
+        const res = KartenEngine.returnCardToBinder(state, uid);
         setToast(res.msg);
-        const found = res.comboResult && res.comboResult.newlyDiscovered.length > 0;
-        Kartensound.play(found ? 'combo' : 'pickup');
+        Kartensound.play('pickup');
         persistAndRender();
         openCardModal(uid);
       };
-    });
+    }
+
+    el('modalBinderBtn').onclick = () => {
+      const res = KartenEngine.toggleBinderCard(state, uid);
+      setToast(res.msg);
+      Kartensound.play('pickup');
+      persistAndRender();
+      openCardModal(uid);
+    };
 
     el('modalSellBtn').onclick = () => {
       const res = KartenEngine.sellCardShop(state, uid, true);
@@ -657,31 +743,197 @@
 
   function switchTab(tabId) {
     currentTab = tabId;
-    document.querySelectorAll('.tab-panel').forEach(p => {
-      p.classList.toggle('active', p.id === `tab-${tabId}`);
-    });
-    document.querySelectorAll('.nav-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.tab === tabId);
-    });
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
     renderAll();
   }
 
   function renderAll() {
     renderHud();
-    if (currentTab === 'desk') renderDesk();
-    if (currentTab === 'binder') renderBinder();
+    if (currentTab === 'workspace') renderWorkspace();
+    if (currentTab === 'packs') renderPacksTab();
     if (currentTab === 'shop') renderShop();
     if (currentTab === 'market') renderMarket();
   }
 
+  // ========== POINTER DRAG & DROP (Hefter ⇄ Tisch & Tisch ⇄ Tisch) ==========
+  let dragCtx = null;
+  let suppressNextClick = false;
+
+  function beginDrag(cardEl, source, slotIdx, x, y) {
+    const uid = cardEl.dataset.cardUid;
+    const card = state.inventory.find(c => c.uid === uid);
+    if (!card) return;
+    if (binderOnlyMode && source === 'binder') {
+      binderOnlyMode = false;
+      renderWorkspace();
+    }
+    const ghost = document.createElement('div');
+    ghost.className = 'drag-ghost';
+    ghost.innerHTML = renderCardHtml(card);
+    ghost.style.left = `${x}px`;
+    ghost.style.top = `${y}px`;
+    document.body.appendChild(ghost);
+    if (source === 'tisch') document.body.classList.add('dragging-from-tisch');
+    dragCtx = { uid, source, slotIdx, ghost, active: true, startX: x, startY: y };
+  }
+
+  function clearDropHighlights() {
+    document.querySelectorAll('.is-drop-over').forEach(n => n.classList.remove('is-drop-over'));
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    const cardEl = e.target.closest('.tcg-card[data-drag-source]');
+    if (!cardEl || e.target.closest('[data-return-uid]')) return;
+    const source = cardEl.dataset.dragSource;
+    const slotIdx = cardEl.dataset.dragSlot !== undefined ? Number(cardEl.dataset.dragSlot) : null;
+    const isGrip = Boolean(e.target.closest('[data-drag-grip]'));
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const pointerId = e.pointerId;
+
+    if (e.pointerType !== 'touch' || isGrip) {
+      if (isGrip) e.preventDefault();
+      dragCtx = { pending: true, cardEl, source, slotIdx, startX, startY, pointerId, immediate: isGrip };
+      if (isGrip) beginDrag(cardEl, source, slotIdx, startX, startY);
+      return;
+    }
+
+    // Touch auf Karte: 160 ms halten startet Drag, sonst normales Scrollen/Antippen
+    const timer = setTimeout(() => {
+      if (dragCtx && dragCtx.pending && dragCtx.pointerId === pointerId) {
+        beginDrag(cardEl, source, slotIdx, dragCtx.lastX || startX, dragCtx.lastY || startY);
+      }
+    }, 160);
+    dragCtx = { pending: true, cardEl, source, slotIdx, startX, startY, lastX: startX, lastY: startY, pointerId, timer };
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!dragCtx) return;
+    dragCtx.lastX = e.clientX;
+    dragCtx.lastY = e.clientY;
+
+    if (dragCtx.pending && !dragCtx.active) {
+      const dist = Math.hypot(e.clientX - dragCtx.startX, e.clientY - dragCtx.startY);
+      if (dragCtx.timer && dist > 10) {
+        clearTimeout(dragCtx.timer);
+        dragCtx = null;
+        return;
+      }
+      if (!dragCtx.timer && dist > 6) {
+        beginDrag(dragCtx.cardEl, dragCtx.source, dragCtx.slotIdx, e.clientX, e.clientY);
+      }
+      return;
+    }
+
+    if (dragCtx.active) {
+      e.preventDefault();
+      dragCtx.ghost.style.left = `${e.clientX}px`;
+      dragCtx.ghost.style.top = `${e.clientY}px`;
+      clearDropHighlights();
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      const tSlot = target?.closest('[data-tisch-slot]');
+      if (tSlot) {
+        tSlot.classList.add('is-drop-over');
+      } else if (dragCtx.source === 'tisch') {
+        const bZone = target?.closest('[data-binder-dropzone]');
+        if (bZone) bZone.classList.add('is-drop-over');
+      }
+    }
+  });
+
+  function cancelOrFinishDrag(e, cancelled = false) {
+    if (!dragCtx) return;
+    if (dragCtx.timer) clearTimeout(dragCtx.timer);
+    if (!dragCtx.active) {
+      dragCtx = null;
+      return;
+    }
+
+    const { uid, source, slotIdx, ghost } = dragCtx;
+    ghost.remove();
+    document.body.classList.remove('dragging-from-tisch');
+    clearDropHighlights();
+    dragCtx = null;
+    suppressNextClick = true;
+    setTimeout(() => { suppressNextClick = false; }, 60);
+
+    if (cancelled) return;
+    const dropEl = document.elementFromPoint(e.clientX, e.clientY);
+    const tSlot = dropEl?.closest('[data-tisch-slot]');
+    const bZone = dropEl?.closest('[data-binder-dropzone]');
+
+    if (tSlot) {
+      const targetIdx = Number(tSlot.dataset.tischSlot);
+      const res = source === 'tisch' && slotIdx !== null
+        ? KartenEngine.swapShowcaseSlots(state, slotIdx, targetIdx)
+        : KartenEngine.placeInShowcaseSlot(state, targetIdx, uid);
+      if (res.ok) {
+        const found = res.comboResult?.newlyDiscovered?.length > 0;
+        Kartensound.play(found ? 'combo' : 'coin');
+        setToast(res.msg);
+        selectedCardForMove = null;
+        persistAndRender();
+      }
+    } else if (source === 'tisch' && bZone) {
+      const res = KartenEngine.returnCardToBinder(state, uid);
+      if (res.ok) {
+        Kartensound.play('pickup');
+        setToast(res.msg);
+        persistAndRender();
+      }
+    }
+  }
+
+  document.addEventListener('pointerup', e => cancelOrFinishDrag(e, false));
+  document.addEventListener('pointercancel', e => cancelOrFinishDrag(e, true));
+
+  // ========== KLICK-EREIGNISSE ==========
   document.addEventListener('click', (e) => {
+    if (suppressNextClick) return;
     Kartensound.unlock();
 
     const navBtn = e.target.closest('.nav-btn');
-    if (navBtn) {
-      switchTab(navBtn.dataset.tab);
+    if (navBtn) { switchTab(navBtn.dataset.tab); return; }
+
+    const returnBtn = e.target.closest('[data-return-uid]');
+    if (returnBtn) {
+      const res = KartenEngine.returnCardToBinder(state, returnBtn.dataset.returnUid);
+      if (res.ok) {
+        Kartensound.play('pickup');
+        setToast(res.msg);
+        persistAndRender();
+      }
       return;
     }
+
+    const pickSlotBtn = e.target.closest('[data-pick-slot]');
+    if (pickSlotBtn) {
+      const slotIdx = Number(pickSlotBtn.dataset.pickSlot);
+      if (selectedCardForMove) {
+        const res = KartenEngine.placeInShowcaseSlot(state, slotIdx, selectedCardForMove);
+        selectedCardForMove = null;
+        if (res.ok) {
+          const found = res.comboResult?.newlyDiscovered?.length > 0;
+          Kartensound.play(found ? 'combo' : 'coin');
+          setToast(res.msg);
+          persistAndRender();
+        }
+      } else {
+        openSlotPicker(slotIdx);
+      }
+      return;
+    }
+
+    const statusBtn = e.target.closest('[data-filter-status]');
+    if (statusBtn) { filters.status = statusBtn.dataset.filterStatus; binderPage = 0; renderBinder(); return; }
+
+    const rarBtn = e.target.closest('[data-filter-rarity]');
+    if (rarBtn) { filters.rarity = rarBtn.dataset.filterRarity; binderPage = 0; renderBinder(); return; }
+
+    const elemBtn = e.target.closest('[data-filter-element]');
+    if (elemBtn) { filters.element = elemBtn.dataset.filterElement; binderPage = 0; renderBinder(); return; }
 
     const packBtn = e.target.closest('[data-pack-uid]');
     if (packBtn) {
@@ -702,10 +954,7 @@
       const res = KartenEngine.buyPack(state, buyPackBtn.dataset.buyPack, buyPackBtn.dataset.currency);
       setToast(res.msg);
       Kartensound.play(res.ok ? 'buy' : 'error');
-      if (res.ok) {
-        persistAndRender();
-        switchTab('desk');
-      }
+      if (res.ok) { persistAndRender(); switchTab('packs'); }
       return;
     }
 
@@ -745,9 +994,18 @@
     }
 
     const cardEl = e.target.closest('.tcg-card');
-    if (cardEl && cardEl.dataset.cardUid && !cardEl.classList.contains('reveal-big')) {
+    if (cardEl && cardEl.dataset.cardUid && !cardEl.classList.contains('reveal-big') && !cardEl.closest('#pickerGrid')) {
       openCardModal(cardEl.dataset.cardUid);
     }
+  });
+
+  el('packsShortcutBtn').addEventListener('click', () => switchTab('packs'));
+  el('toggleTischBtn').addEventListener('click', () => { binderOnlyMode = !binderOnlyMode; renderWorkspace(); });
+  el('clearTischBtn').addEventListener('click', () => {
+    const res = KartenEngine.clearAllShowcase(state);
+    setToast(res.msg);
+    Kartensound.play('pickup');
+    persistAndRender();
   });
 
   el('piggyBtn').addEventListener('click', () => {
@@ -756,35 +1014,37 @@
     Kartensound.play(res.ok ? 'coin' : 'error');
     persistAndRender();
   });
-
   el('rescueBtn').addEventListener('click', () => {
     const res = KartenEngine.claimRescuePack(state);
     setToast(res.msg);
     Kartensound.play(res.ok ? 'buy' : 'error');
     persistAndRender();
   });
-
-  el('soundBtn').addEventListener('click', () => {
-    Kartensound.toggle();
-    renderHud();
-  });
-
+  el('soundBtn').addEventListener('click', () => { Kartensound.toggle(); renderHud(); });
   el('helpBtn').addEventListener('click', () => { el('helpModal').hidden = false; });
   el('helpCloseBtn').addEventListener('click', () => { el('helpModal').hidden = true; });
   el('helpBackdrop').addEventListener('click', () => { el('helpModal').hidden = true; });
-
   el('resetBtn').addEventListener('click', () => {
     if (!window.confirm('Demo-Spielstand wirklich auf Anfang zurücksetzen?')) return;
     state = KartenEngine.createInitialState();
     lastRevealed = null;
     rippingPackUid = null;
-    setToast('Neuer Start! Auf dem Tisch liegen wieder deine Start-Packs.');
+    selectedCardForMove = null;
+    setToast('Neuer Start! Öffne deine Start-Packs unter „📦 Packs“.');
     persistAndRender();
   });
 
-  el('binderFilter').addEventListener('change', () => { binderPage = 0; renderBinder(); });
-  el('binderWorldFilter').addEventListener('change', () => { binderPage = 0; renderBinder(); });
-  el('binderSearch').addEventListener('input', () => { binderPage = 0; renderBinder(); });
+  el('binderWorldFilter').addEventListener('change', e => { filters.world = e.target.value; binderPage = 0; renderBinder(); });
+  el('binderSort').addEventListener('change', e => { filters.sort = e.target.value; binderPage = 0; renderBinder(); });
+  el('binderPageSize').addEventListener('change', e => { filters.pageSize = Number(e.target.value) || 36; binderPage = 0; renderBinder(); });
+  el('binderSearch').addEventListener('input', e => { filters.query = e.target.value; binderPage = 0; renderBinder(); });
+  el('resetFiltersBtn').addEventListener('click', () => {
+    filters.status = 'all'; filters.rarity = 'all'; filters.element = 'all'; filters.world = 'all'; filters.query = '';
+    el('binderWorldFilter').value = 'all'; el('binderSearch').value = '';
+    binderPage = 0;
+    renderBinder();
+  });
+
   el('firstPageBtn').addEventListener('click', () => { binderPage = 0; renderBinder(); });
   el('prevPageBtn').addEventListener('click', () => { binderPage--; renderBinder(); });
   el('nextPageBtn').addEventListener('click', () => { binderPage++; renderBinder(); });

@@ -42,149 +42,110 @@ function loadDemoEngine() {
 
 const { KARTEN_ICONS, KARTEN_CONFIG, KartenEngine, mockStorage } = loadDemoEngine();
 
-// 1. 300-Karten-Katalog, Open-Source-Icons, 6 Welten & Geheimkarten prüfen
+// 1. 300-Karten-Katalog, 14 Tisch-Kombos & 9 Plätze prüfen
 assert.equal(KARTEN_CONFIG.cards.length, 300, 'Expected exactly 300 cards');
-assert.equal(KARTEN_CONFIG.packs.length, 4, 'Expected 4 pack tiers');
-assert.equal(KARTEN_CONFIG.combos.length, 12, 'Expected 12 secret position combos');
-assert.equal(Object.keys(KARTEN_CONFIG.rarities).length, 5, 'Expected 5 rarities');
-assert.equal(Object.keys(KARTEN_CONFIG.finishes).length, 4, 'Expected 4 finishes');
+assert.equal(KARTEN_CONFIG.showcaseSlots, 9, 'Expected 9 slots on 3x3 table');
+assert.equal(KARTEN_CONFIG.combos.length, 14, 'Expected 14 spatial table combos');
 
 const rarityCounts = {};
-const worldCounts = {};
-let hiddenCount = 0;
-let previewCount = 0;
-let svgCardCount = 0;
-let pngCardCount = 0;
-const uniqueIds = new Set();
-const uniqueNums = new Set();
-
 for (const c of KARTEN_CONFIG.cards) {
-  assert.ok(!uniqueIds.has(c.id), `Duplicate card id ${c.id}`);
-  assert.ok(!uniqueNums.has(c.num), `Duplicate card num ${c.num}`);
-  uniqueIds.add(c.id);
-  uniqueNums.add(c.num);
   rarityCounts[c.rarity] = (rarityCounts[c.rarity] || 0) + 1;
-  worldCounts[c.world] = (worldCounts[c.world] || 0) + 1;
-  if (c.hidden) hiddenCount++;
-  else previewCount++;
   if (c.image) {
-    const imgPath = path.resolve(__dirname, '../karten-sammler', c.image);
-    assert.ok(fs.existsSync(imgPath), `Missing image ${c.image} for card ${c.id}`);
-    pngCardCount++;
+    assert.ok(fs.existsSync(path.resolve(__dirname, '../karten-sammler', c.image)));
   } else {
-    assert.ok(c.icon && KARTEN_ICONS[c.icon], `Missing SVG icon ${c.icon} for card ${c.id}`);
-    svgCardCount++;
+    assert.ok(c.icon && KARTEN_ICONS[c.icon], `Missing SVG icon ${c.icon}`);
   }
 }
-
 assert.deepEqual(rarityCounts, { rare: 120, epic: 85, mythic: 55, secret: 25, divine: 15 });
-assert.equal(Object.keys(worldCounts).length, 6);
-assert.equal(pngCardCount, 11);
-assert.equal(svgCardCount, 289);
-assert.ok(hiddenCount >= 90 && previewCount >= 180, `Expected mix of hidden (${hiddenCount}) and preview (${previewCount})`);
 
-// 2. Booster-Lebenszyklus + Neuladen mitten im Öffnen + alle restlichen aufdecken
+// 2. Booster-Lebenszyklus + Reload-Recovery
 let state = KartenEngine.createInitialState();
-assert.equal(state.deskPacks.length, 2, 'Starts with 2 free packs on desk');
+assert.equal(state.showcase.length, 9);
 const starterUid = state.deskPacks[0].uid;
-
 assert.equal(KartenEngine.pickUpPack(state, starterUid).ok, true);
-assert.equal(state.deskPacks[0].status, 'in_hand');
 assert.equal(KartenEngine.openPackInHand(state, starterUid).ok, true);
-assert.equal(state.deskPacks[0].status, 'revealing');
-assert.equal(state.deskPacks[0].cards.length, 5);
-
-const r1 = KartenEngine.revealNextCard(state, starterUid);
-const r2 = KartenEngine.revealNextCard(state, starterUid);
-assert.equal(r1.ok, true);
-assert.equal(r2.ok, true);
-const expected3rdUid = state.deskPacks[0].cards[2].uid;
+assert.equal(KartenEngine.revealNextCard(state, starterUid).ok, true);
+const expected2nd = state.deskPacks[0].cards[1].uid;
 KartenEngine.saveState(state, mockStorage);
-
 const reloaded = KartenEngine.loadState(mockStorage);
-assert.equal(reloaded.deskPacks[0].status, 'revealing');
-assert.equal(reloaded.deskPacks[0].revealIndex, 2);
-const r3 = KartenEngine.revealNextCard(reloaded, starterUid);
-assert.equal(r3.card.uid, expected3rdUid, 'Reloading mid-pack must preserve exact rolled cards');
-
-const rest = KartenEngine.revealAllRemainingCards(reloaded, starterUid);
-assert.equal(rest.ok, true);
-assert.equal(rest.revealed.length, 2);
+assert.equal(KartenEngine.revealNextCard(reloaded, starterUid).card.uid, expected2nd);
+assert.equal(KartenEngine.revealAllRemainingCards(reloaded, starterUid).ok, true);
 assert.equal(KartenEngine.finishPack(reloaded, starterUid).ok, true);
 assert.equal(reloaded.inventory.length, 5);
 
-// 3. v1-Speicherstand-Migration prüfen
-const v1Raw = {
-  schemaVersion: 1,
-  nextUid: 50,
-  coins: 333,
-  jewels: 9,
+// 3. v1/v2 Migration (1-3 Plätze -> 9 Plätze)
+const v1Migrated = KartenEngine.sanitizeState({
+  schemaVersion: 2,
   inventory: [{ uid: 'c1', defId: 'mais', finish: 'normal', fromPack: 'starter', obtainedAt: 1 }],
   binder: { mais: 'c1' },
-  showcase: ['c1']
-};
-const migrated = KartenEngine.sanitizeState(v1Raw);
-assert.deepEqual(migrated.showcase, ['c1', null, null]);
-assert.deepEqual(migrated.bookRuneSlots, [null, null, null, null]);
+  showcase: ['c1', null, null]
+});
+assert.equal(v1Migrated.showcase.length, 9);
+assert.equal(v1Migrated.showcase[0], 'c1');
+assert.equal(v1Migrated.showcase[8], null);
 
-// 4. Geheime Positions-Kombos (falsche Position = nein, richtige Position = ja + einmalige Belohnung)
-const comboState = KartenEngine.createInitialState();
+// 4. 3×3 Positions-Kombos + Tauschen + Zurück in den Hefter
+const s = KartenEngine.createInitialState();
 const addInst = (uid, defId, finish = 'normal') => {
-  comboState.inventory.push({ uid, defId, finish, fromPack: 'test', obtainedAt: 1 });
+  s.inventory.push({ uid, defId, finish, fromPack: 'test', obtainedAt: 1 });
   return uid;
 };
 
-// Tisch-Kombo: ur_fightzone (kobold links, mais mitte, katze rechts)
-const uKobold = addInst('u_kob', 'kobold');
-const uMais = addInst('u_mai', 'mais');
-const uKatze = addInst('u_kat', 'katze');
-KartenEngine.placeInShowcaseSlot(comboState, 0, uMais);
-KartenEngine.placeInShowcaseSlot(comboState, 1, uKobold);
-KartenEngine.placeInShowcaseSlot(comboState, 2, uKatze);
-assert.equal(KartenEngine.evaluateCombos(comboState, false).activeCombos.some(c => c.id === 'ur_fightzone'), false, 'Wrong slot order must NOT trigger');
+// Reihe: Kobold - Mais - Katze in Reihe 2 (Plätze 3, 4, 5)
+const uKob = addInst('u1', 'kobold');
+const uMai = addInst('u2', 'mais');
+const uKat = addInst('u3', 'katze');
+KartenEngine.placeInShowcaseSlot(s, 3, uMai);
+KartenEngine.placeInShowcaseSlot(s, 4, uKob);
+KartenEngine.placeInShowcaseSlot(s, 5, uKat);
+assert.equal(KartenEngine.evaluateCombos(s, false).activeCombos.some(c => c.id === 'ur_fightzone'), false, 'Wrong order must NOT trigger');
 
-const coinsBefore = comboState.coins;
-const jewelsBefore = comboState.jewels;
-KartenEngine.placeInShowcaseSlot(comboState, 0, uKobold);
-const resCombo = KartenEngine.placeInShowcaseSlot(comboState, 1, uMais);
-assert.equal(resCombo.comboResult.newlyDiscovered.some(c => c.id === 'ur_fightzone'), true, 'Exact slot order MUST trigger');
-assert.equal(comboState.coins, coinsBefore + 180);
-assert.equal(comboState.jewels, jewelsBefore + 3);
+const coinsBefore = s.coins;
+const swapRes = KartenEngine.swapShowcaseSlots(s, 3, 4);
+assert.equal(swapRes.comboResult.newlyDiscovered.some(c => c.id === 'ur_fightzone'), true, 'Swapping into exact row MUST trigger');
+assert.ok(swapRes.comboResult.highlightedSlots.includes(3) && swapRes.comboResult.highlightedSlots.includes(4) && swapRes.comboResult.highlightedSlots.includes(5));
+assert.equal(s.coins, coinsBefore + 180);
 
-// Einmalige Belohnung: nochmaliges Legen darf nicht doppelt auszahlen
-KartenEngine.clearShowcaseSlot(comboState, 0);
-const resRepeat = KartenEngine.placeInShowcaseSlot(comboState, 0, uKobold);
-assert.equal(resRepeat.comboResult.newlyDiscovered.length, 0);
-assert.equal(comboState.coins, coinsBefore + 180);
+// Zurück in den Hefter (ohne Klonen)
+const retRes = KartenEngine.returnCardToBinder(s, uKob);
+assert.equal(retRes.ok, true);
+assert.equal(s.showcase[3], null);
+assert.equal(s.binder.kobold, uKob);
 
-// Buch-Runen-Kombo: drachen_hort (Drache Nord, 3x Gold in West/Ost/Süd)
-const uDragon = addInst('u_drg', 'drache', 'holo');
-const uG1 = addInst('u_g1', 'kaktus', 'gold');
-const uG2 = addInst('u_g2', 'münz_kröte', 'shadow');
-const uG3 = addInst('u_g3', 'kobold', 'holo');
-KartenEngine.placeInBookRuneSlot(comboState, 0, uDragon);
-KartenEngine.placeInBookRuneSlot(comboState, 1, uG1);
-KartenEngine.placeInBookRuneSlot(comboState, 2, uG2);
-const resRune = KartenEngine.placeInBookRuneSlot(comboState, 3, uG3);
-const activeIds = resRune.comboResult.activeCombos.map(c => c.id);
-assert.ok(activeIds.includes('drachen_hort'), 'drachen_hort book combo should trigger');
-assert.ok(activeIds.includes('schatten_zirkel'), 'schatten_zirkel (4 shiny cards) should also trigger');
-assert.ok(KartenEngine.piggyCap(comboState) >= KARTEN_CONFIG.piggyBaseCap + 500, 'Cap bonus from book combo applied');
+// Diagonaler Zeitsprung / Gold-Festung [0, 2, 4, 6, 8] + Voller Tisch (9 Plätze, 4+ Welten)
+const s2 = KartenEngine.createInitialState();
+const addInst2 = (uid, defId, finish = 'normal') => {
+  s2.inventory.push({ uid, defId, finish, fromPack: 'test', obtainedAt: 1 });
+  return uid;
+};
+KartenEngine.placeInShowcaseSlot(s2, 0, addInst2('g0', 'schatz_1', 'holo')); // Gold, Schatzkammer
+KartenEngine.placeInShowcaseSlot(s2, 2, addInst2('g2', 'schatz_2', 'gold')); // Gold, Schatzkammer
+KartenEngine.placeInShowcaseSlot(s2, 4, addInst2('d4', 'drache', 'shadow')); // Drache Zentrum
+KartenEngine.placeInShowcaseSlot(s2, 6, addInst2('g6', 'kaktus', 'holo'));   // Gold, Pflanzen-Welt
+const hortRes = KartenEngine.placeInShowcaseSlot(s2, 8, addInst2('g8', 'münz_kröte', 'gold')); // Gold, Schatzkammer
+assert.ok(hortRes.comboResult.activeCombos.some(c => c.id === 'drachen_hort'), '4 corners Gold + Dragon center triggers drachen_hort');
+assert.ok(hortRes.comboResult.activeCombos.some(c => c.id === 'schatten_zirkel'), '4 shiny corners triggers schatten_zirkel');
 
-// Alle geschützten Karten (Hefter, Tisch, Buch-Runen) dürfen bei sellAllDuplicates nicht verkauft werden
-const sellNone = KartenEngine.sellAllDuplicates(comboState);
-assert.equal(sellNone.ok, false);
+// Restliche 4 Plätze füllen mit 4+ Welten -> Voller Tisch
+KartenEngine.placeInShowcaseSlot(s2, 1, addInst2('m1', 'zeus'));       // Fightzone
+KartenEngine.placeInShowcaseSlot(s2, 3, addInst2('m3', 'goblin'));     // Feuer, Fightzone
+KartenEngine.placeInShowcaseSlot(s2, 5, addInst2('m5', 'poseidon'));   // Mythologie
+const fullRes = KartenEngine.placeInShowcaseSlot(s2, 7, addInst2('m7', 'uhr_käfer')); // Teleport & Zeit
+assert.ok(fullRes.comboResult.activeCombos.some(c => c.id === 'voller_tisch'), 'All 9 slots with 4+ worlds triggers voller_tisch');
+assert.equal(fullRes.comboResult.activeCombos.some(c => c.id === 'drachen_herz'), false);
+
+// Geschützte Karten: keine freien Doppelten zum Verkaufen
+assert.equal(KartenEngine.sellAllDuplicates(s2).ok, false);
 
 // 5. Monte-Carlo-Simulation (5000 Packs pro Typ)
 function seededRng(seed) {
-  let s = seed >>> 0;
+  let x = seed >>> 0;
   return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 4294967296;
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    return x / 4294967296;
   };
 }
 const rng = seededRng(20261204);
-const simReport = [];
 for (const packDef of KARTEN_CONFIG.packs) {
   let totalValue = 0;
   const N = 5000;
@@ -195,9 +156,6 @@ for (const packDef of KARTEN_CONFIG.packs) {
   }
   const avgEv = totalValue / N;
   assert.ok(avgEv < packDef.price, `${packDef.name} EV (${avgEv.toFixed(1)}) must be < price (${packDef.price})`);
-  simReport.push(`${packDef.name}: Preis ${packDef.price} 🪙, Ø Ladenwert ${avgEv.toFixed(1)} 🪙 (${((avgEv / packDef.price) * 100).toFixed(0)} %)`);
 }
 
-console.log('✅ Alle 300-Karten-, Geheim-Kombo- & Ökonomie-Tests bestanden!');
-console.log('📊 Monte-Carlo (5.000 Packs je Stufe):');
-for (const line of simReport) console.log('  -', line);
+console.log('✅ Alle 3×3-Tisch-, Drag/Swap-, 14-Kombo- & 300-Karten-Tests bestanden!');

@@ -6,7 +6,7 @@
  * GAME_VERSION hochzählen (z. B. 2.22 → 2.23).
  */
 
-const GAME_VERSION = '4.7';
+const GAME_VERSION = '4.8';
 const REPO_URL = 'https://github.com/felixinberlin/Jugendklub-Lieberose';
 
 const WISHES = [
@@ -105,7 +105,8 @@ const WISHES = [
   { v: '4.4', text: 'Pause ⏸️ ist zurück: Weiter, Neu starten oder ab ins Hauptmenü 🏠 · wer raus ist, hat Ruhe 🤫 · Statistik nach jeder Runde: Platz, Zeit, Schaden, Treffer & K.o.s 📊' },
   { v: '4.5', text: 'Riesig für alle Arenen 🗺️: auch die Samurai-Arena wird zum breiten Panorama ⛩️' },
   { v: '4.6', text: 'Spiel-Auswahl beim Start 🕹️ & neue Kartensammler-Demo 🃏👑 mit Gold-Boxen, Hefter, Ehren-Vitrine & Tausch-Markt!' },
-  { v: '4.7', text: '300 Sammelkarten aus 6 Welten 🐉🌿🌀⚡, Open-Source-Motive, Aufreiß-Animationen ✂️✨, Geheimkarten 🔒, 12 geheime Positions-Kombos 🔮 & Anleitung 📖' }
+  { v: '4.7', text: '300 Sammelkarten aus 6 Welten 🐉🌿🌀⚡, Open-Source-Motive, Aufreiß-Animationen ✂️✨, Geheimkarten 🔒, 12 geheime Positions-Kombos 🔮 & Anleitung 📖' },
+  { v: '4.8', text: 'Großer 3×3-Kombo-Tisch (9 Plätze!) 🪑 mit 14 Positions-Kombos, leichtem Ziehen zwischen Hefter & Tisch ✋ & kompaktem Hefter mit Schnell-Filtern 🔍' }
 ];
 
 // Abspann-Inhalt einmal beim Laden bauen
