@@ -17,6 +17,7 @@ Du musst nicht alles auf einmal verstehen. Das Spiel besteht aus **kleinen Datei
 | ✨ [`particles.js`](particles.js) | Die **Funken** bei einer Explosion | ⭐⭐ |
 | 💀 [`knockout.js`](knockout.js) | **Lebensleiste** ❤️ – wer 20-mal getroffen wird, ist **raus**. Die letzte Figur **gewinnt** 🏆 | ⭐⭐ |
 | 🎮 [`main-menu.js`](main-menu.js) | **Hauptmenü im Querformat**, ohne Scrollen. Profil ändert nur den Zufalls-Spitznamen; Einstellungen zeigen die übrigen Infos. Shop, Charaktere, Rangliste und Spielen bleiben direkt erreichbar. | ⭐⭐ |
+| 🕹️ [`game-select.js`](game-select.js) | **Spiel-Auswahl beim Start**: wählt zwischen *The Fightzone* und der neuen *Kartensammler-Demo* (`../karten-sammler/`). | ⭐ |
 | 🛍️ [`shop.js`](shop.js) | **Kisten-Shop**: Vier Kisten, lokales Spielgeld und Juwelen gegen Coins tauschen. Kaufen öffnet sofort; alte geschlossene Kisten lassen sich kostenlos öffnen. | ⭐⭐ |
 | 🎁 [`daily-chest.js`](daily-chest.js) | **Gratis-Kiste**: sofort abholen, danach genau 24 Stunden warten. Der Zeitpunkt bleibt auf deinem Gerät gespeichert. | ⭐⭐ |
 | ✨ [`loot-reveal.js`](loot-reveal.js) | **Kiste öffnen**: Deckel-Animation, danach jede Belohnung einzeln enthüllen. | ⭐⭐ |

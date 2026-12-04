@@ -47,6 +47,7 @@ function startGame(keepCharge = false) {
   updateControlHud(); // 🕹️ Joystick + Schuss- & Fähigkeits-Knopf einblenden (controls.js)
 
   startScreen.classList.remove('active');
+  if (typeof gameChooserScreen !== 'undefined' && gameChooserScreen) gameChooserScreen.classList.remove('active');
   modeScreen.classList.remove('active');
   teamScreen.classList.remove('active');
   if (typeof settingsScreen !== 'undefined' && settingsScreen) settingsScreen.classList.remove('active');

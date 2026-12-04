@@ -23,6 +23,28 @@
       </div>
       <button id="pauseBtn" class="sound-btn pause-btn" type="button" aria-label="Pause">⏸️</button>
 
+      <!-- 🕹️ Spiel-Auswahl beim Start: The Fightzone oder Kartensammler-Demo -->
+      <div id="gameChooserScreen" class="overlay-screen game-chooser-screen" aria-labelledby="gameChooserTitle">
+        <div class="badge">🏰 JUGENDKLUB LIEBEROSE</div>
+        <h2 id="gameChooserTitle">WÄHLE DEIN SPIEL! 🕹️</h2>
+        <p class="chooser-sub">Zwei Spiele aus dem Klub — ohne Konto, direkt im Browser:</p>
+        <div class="chooser-grid">
+          <article class="chooser-card chooser-fight">
+            <div class="chooser-icons" aria-hidden="true">🧌 🌽 🐉 ⚡ 💀</div>
+            <h3>🥊 THE FIGHTZONE</h3>
+            <p>Action-Kampf in der Arena mit Spezialkräften, Kisten, Gadgets &amp; Online-Rangliste!</p>
+            <button id="chooseFightzoneBtn" class="btn chooser-btn-fight" type="button">🥊 FIGHTZONE SPIELEN</button>
+          </article>
+          <article class="chooser-card chooser-cards">
+            <div class="chooser-badge">NEU · DEMO</div>
+            <div class="chooser-icons" aria-hidden="true">📦 👑 📖 🤝</div>
+            <h3>🃏 KARTENSAMMLER</h3>
+            <p>Packs aufreißen, Gold-Boxen &amp; Power-Ups kaufen, Hefter füllen, Vitrine &amp; Bot-Markt!</p>
+            <a id="chooseCardsBtn" class="btn chooser-btn-cards" href="karten-sammler/index.html">🃏 KARTEN SAMMELN</a>
+          </article>
+        </div>
+      </div>
+
       <!-- 👤 Willkommens-Fenster beim Reinkommen: Zufalls-Spitznamen wählen für 100% Datenschutz -->
       <div id="welcomeNameScreen" class="overlay-screen">
         <div class="badge">🔒 100% DATENSCHUTZ</div>
@@ -75,6 +97,7 @@
         <header class="main-topbar">
           <button id="mainProfileBtn" class="arcade-button main-profile" type="button"><span>👤</span><span>Profil<small id="currentUserBadge">Gast</small></span></button>
           <button id="leaderboardStartBtn" class="arcade-button main-trophies" type="button" aria-label="Pokale und Rangliste">🏆 0</button>
+          <button id="switchGameTopBtn" class="arcade-button main-switch-game" type="button" aria-label="Spiel wechseln">🃏 Spiele</button>
           <div class="main-top-spacer"></div>
           <button id="mainCoinsBtn" class="main-money" type="button" aria-label="Coins im Shop"><span>🪙</span><b id="mainCoins">0</b></button>
           <button id="mainJewelsBtn" class="main-money" type="button" aria-label="Juwelen im Shop"><b id="mainJewels">0</b><span>💎</span></button>
@@ -237,6 +260,11 @@
           <p>🕹️ Links bewegen (WASD) · Rechts schießen (Linksklick) · Fähigkeit auf F</p>
           <details class="specials-info"><summary>⚡ Spezialkräfte & Kombos</summary><div id="specialsList"></div></details>
           <p class="parents-link"><a href="https://github.com/felixinberlin/Jugendklub-Lieberose" target="_blank" rel="noopener">👨‍👩‍👧 Für Eltern: den Code ansehen ↗</a></p>
+        </div>
+        <div class="mode-card normal-card">
+          <h3>🕹️ SPIEL WECHSELN</h3>
+          <p>Zurück zur Spiel-Auswahl oder direkt den neuen Kartensammler ausprobieren:</p>
+          <button id="switchGameSettingsBtn" class="btn btn-trophy" type="button">🕹️ ZUR SPIEL-AUSWAHL / KARTENSAMMLER 🃏</button>
         </div>
         <button id="settingsBackBtn" class="btn btn-small" type="button">⬅️ Zurück zum Hauptmenü</button>
       </div>
@@ -583,6 +611,7 @@
   <script src="js/daily-chest.js"></script>
   <script src="js/einstellungen-menue.js"></script>
   <script src="js/main-menu.js"></script>
+  <script src="js/game-select.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>
