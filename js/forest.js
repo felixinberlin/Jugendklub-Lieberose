@@ -207,14 +207,12 @@ function getSkyGradient(colors, day) {
 }
 
 // Malt den ganzen Hintergrund – von hinten (Himmel) nach vorne (Glühwürmchen).
-// 🌕⛩️ Arena-Bild als Map-Hintergrund (config.js: arenaImage). Lädt es nicht, wird der Wald gemalt.
-const arenaImg = new Image();
-if (GAME_CONFIG.arenaImage) arenaImg.src = GAME_CONFIG.arenaImage;
+// 🌕⛩️ Bild-Arena als Map-Hintergrund (arenaImg aus arenas.js). Lädt es nicht, wird der Wald gemalt.
 let arenaCache = null; // Fertig skaliertes Bild in Bildschirmgröße (Tempo: nur bei Größenänderung neu)
 
 function drawArena() {
-  if (!GAME_CONFIG.arenaImage || !arenaImg.complete || !arenaImg.naturalWidth) return false;
-  const key = `${width}x${height}x${renderDpr}`;
+  if (!arenaHasImage() || !arenaImg.complete || !arenaImg.naturalWidth) return false;
+  const key = `${arenaImg.src}|${width}x${height}x${renderDpr}`;
   if (!arenaCache || arenaCache.key !== key) {
     const c = document.createElement('canvas');
     c.width = Math.ceil(width * renderDpr);
@@ -231,7 +229,7 @@ function drawArena() {
 }
 
 function drawForest(now) {
-  if (drawArena()) return; // ⛩️ Samurai-Arena statt Wald
+  if (drawArena()) return; // ⛩️ Bild-Arena statt Wald
   const colors = forestColors();
   const day = GAME_CONFIG.dayMode;
 

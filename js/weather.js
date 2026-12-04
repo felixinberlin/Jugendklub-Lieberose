@@ -56,6 +56,7 @@ function landRaindrop(drop) {
 
 // Wird in jedem Bild aufgerufen: Regen fallen lassen, Bäume wachsen lassen, alles malen.
 function drawWeather(now) {
+  if (arenaHasImage()) return; // 🗺️ Bild-Arena: kein Wald-Wetter
   if (GAME_CONFIG.dayMode) spawnRain(now);
   else raindrops = [];
 
@@ -102,11 +103,13 @@ function drawWeather(now) {
 
 // 👆 Antippen am Himmel: Sonne/Mond wechselt Tag und Nacht, Wolke lässt es regnen.
 function handleSkyTap(x, y) {
+  if (arenaHasImage()) return; // 🗺️ Bild-Arena: kein Himmel zum Antippen
   const now = performance.now();
   const light = skyLightPos();
   if (Math.hypot(x - light.x, y - light.y) < 45) {
     GAME_CONFIG.dayMode = !GAME_CONFIG.dayMode;
     initForest(); // Bäume und Himmel in den neuen Farben
+    arenaFollowDayMode(); // 🗺️ Arena-Knopf zeigt Tag oder Nacht
     spawnParticles(light.x, light.y, GAME_CONFIG.dayMode ? '#ffde59' : '#c7d2fe', 20);
     playSound(GAME_CONFIG.dayMode ? 'day' : 'night');
     return;

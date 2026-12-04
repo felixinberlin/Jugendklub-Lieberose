@@ -51,6 +51,7 @@ If a user request would violate any of these, stop and clarify first:
 │   ├── state.js      #   🧠 Matter-Alias, Canvas/DOM, width/height, isPlaying, score, engine
 │   ├── sprites.js    #   🖼️ Bilder-Speicher: drawEmoji / drawLabel (Tempo!)
 │   ├── audio.js      #   🔊 Web Audio Synthesizer
+│   ├── arenas.js     #   🗺️ Arena-Auswahl (Knopf im Hauptmenü, Liste `arenas` in config.js)
 │   ├── forest.js     #   🌲 Hintergrund (Zauberwald)
 │   ├── particles.js  #   ✨ Partikel
 │   ├── weather.js    #   🌧️ Regen & wachsende Bäume
@@ -106,6 +107,7 @@ Lies die echte Datei (`cat js/config.js`), sie ist kurz. Wichtigste Schalter:
 - `maxPixelRatio` (2 – Tempo!), `maxParticles` (300)
 - `dragThreshold` – ab wie vielen Pixeln Antippen zu Ziehen wird
 - `dayMode` (true = ☀️ Tag mit Sonne/Wolken/🦋, false = 🌙 Nacht mit Sternen/Glühwürmchen), `sunEmoji`, `moonEmoji` – Hintergrund. Farben beider Varianten in `FOREST_COLORS` (`js/forest.js`)
+- `arenas` – Arena-Liste `{ id, name, icon, image? , dayMode? }` (mit `image` = Bild-Arena, ohne = gemalter Wald), `arena` = Start-Arena (`wald-tag`). Wahl gespeichert in `localStorage` `lieberose_arena`
 
 ### B. Procedural Audio Engine (`Web Audio API`)
 - Synthesize all beeps, chimes, bounces, and explosions on the fly.
@@ -266,7 +268,8 @@ Ladereihenfolge in `index.html` = Reihenfolge der Tabelle.
 | `js/state.js` | Matter-Alias, DOM-Referenzen (`canvas`, `ctx`, `container`, `scoreEl`, …), `width`, `height`, `isPlaying`, `score`, `highScore`, `engine` |
 | `js/sprites.js` | `renderDpr`, `spriteCache`, `getSprite(key, w, h, paint)`, `drawEmoji(emoji, x, y, size, bottom?)`, `drawLabel(text, x, y, { size, weight, fill, stroke, lineWidth })` – malt Emojis/Texte EINMAL in ein Mini-Canvas und kopiert es danach nur noch. **Im Spiel nie `ctx.fillText` mit Emojis direkt** (teuer!) |
 | `js/audio.js` | `initAudio()`, `playTone(freq,type,dur,gain)`, `playSound(type)` – Typen: `point`, `gem`, `hit`, `bounce`, `throw`, `rain`, `night`, `day`, `sixseven`, `bigball`, `minis`, `jump`, `whirl`, `ready`, `popcorn`, `spear`, `hide`, `boom`; Ton-Schalter |
-| `js/forest.js` | `drawArena()` (Map-Bild `GAME_CONFIG.arenaImage`, einmal pro Größe vorskaliert in `arenaCache`; ohne Bild → Wald), `FOREST_COLORS` (night/day), `skyLightPos()`, `forestData`, `initForest()`, `drawForest(now)` → `drawDaySky`/`drawNightSky`, `drawTreeLayers`, `drawButterflies`/`drawFireflies` |
+| `js/arenas.js` | 🗺️ `arenaImg`, `currentArena()`, `arenaHasImage()` (Bild-Arena = kein Wetter, kein Himmel-Antippen), `chooseArena(id)`, `applyArena()` (setzt `dayMode`, Knopf `#mainArenaBtn`, `#startScreen[data-arena]` für den Menü-Hintergrund), `nextArena()`, `arenaFollowDayMode()` (Sonne/Mond im Wald angetippt → passende Wald-Arena). Lädt vor `forest.js`. |
+| `js/forest.js` | `drawArena()` (Bild der aktuellen Arena `arenaImg`, einmal pro Größe vorskaliert in `arenaCache`; ohne Bild → Wald), `FOREST_COLORS` (night/day), `skyLightPos()`, `forestData`, `initForest()`, `drawForest(now)` → `drawDaySky`/`drawNightSky`, `drawTreeLayers`, `drawButterflies`/`drawFireflies` |
 | `js/particles.js` | `particles`, `spawnParticles(x, y, color, count)`, `spawnEmojiParticle(x, y, emoji, size)` (fällt mit Schwerkraft, z. B. 🪙), `drawParticles()` |
 | `js/weather.js` | `raindrops`, `growingTrees`, `groundY()`, `isRaining(cloud, now)`, `spawnRain(now)`, `landRaindrop()`, `drawWeather(now)`, **Himmel-Antippen** `handleSkyTap(x, y)` (Canvas-`pointerdown`: Wolke → `rainUntil`, Sonne/Mond via `skyLightPos()` → `dayMode` umschalten + `initForest()`) |
 | `js/footballer.js` | `updateFootballers()` (Figuren mit `<name>Runs` dribbeln hin und her, außer `actor.dragging`), `drawFootballer(shirt, size, now, dir, kick)` – malt Kopf, Trikot (Farbe, Nummer, Schwarz-Rot-Gold-Streifen), Hose, rennende Beine, schwingende Arme, hochgehaltenen Ball, Schuss-Bein (`kick` = `wiggle`), `isSixSeven(actor)` – nach Treffer (`sixSevenUntil`, gesetzt in `physics.js`, nur wenn Shirt `sixSeven: true`) 6-7-Handgeste + „6 7!“ über dem Kopf, steht dabei still. `drawActors` nimmt es statt des Emojis, wenn `GAME_CONFIG.<name>Shirt` existiert |

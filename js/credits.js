@@ -6,7 +6,7 @@
  * GAME_VERSION hochzählen (z. B. 2.22 → 2.23).
  */
 
-const GAME_VERSION = '4.1';
+const GAME_VERSION = '4.2';
 const REPO_URL = 'https://github.com/felixinberlin/Jugendklub-Lieberose';
 
 const WISHES = [
@@ -99,7 +99,8 @@ const WISHES = [
   { v: '3.8', text: 'Leben nach Seltenheit ❤️ · +0,1 Schaden pro Level ⬆️ · Kisten öffnen sich mit einzelnen Überraschungen 📦 · täglich gratis nach 24 Stunden 🎁 · direkt spielen & kleinere Knöpfe 🎮' },
   { workshop: '🎪 Workshop 4 · 1. Dezember' },
   { v: '4.0', text: 'Tobias\' Wunsch: Gadgets 🎁 erscheinen zufällig – Herz ❤️, Schild 🛡️, Turbo 🚀, Doppel-Schaden 💥 & Energie ⚡ · leicht = mehr Gadgets' },
-  { v: '4.1', text: 'Neue Divine-Figur: HADES 💀 mit Zweizack 🔱, grünem Seelenfeuer 💚 & Geister-Jagd 👻' }
+  { v: '4.1', text: 'Neue Divine-Figur: HADES 💀 mit Zweizack 🔱, grünem Seelenfeuer 💚 & Geister-Jagd 👻' },
+  { v: '4.2', text: 'Arena wählen 🗺️: Zauberwald ☀️ ist zurück, auch bei Nacht 🌙, oder die Samurai-Arena ⛩️' }
 ];
 
 // Abspann-Inhalt einmal beim Laden bauen

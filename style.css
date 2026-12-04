@@ -1932,3 +1932,19 @@ h1.game-title .title-emoji { -webkit-text-fill-color: initial; }
 #lootScreen > h2, #lootScreen > p { flex-shrink: 0; }
 .loot-stage { overflow: hidden; }
 #lootScreen { position: fixed; inset: 0; overflow-anchor: none; }
+
+/* 🗺️ Arena-Knopf im Hauptmenü (arenas.js) – oben in der rechten Spalte */
+.main-arena { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: auto; min-height: 56px; padding: 6px 12px; background: linear-gradient(#4ade80, #16a34a 60%, #166534); font-size: clamp(16px, 2vw, 24px); }
+.main-arena > span:first-child { font-size: 1.4em; white-space: nowrap; }
+.main-arena-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
+.main-arena-text small { font-size: 0.65em; font-weight: 800; color: #dcfce7; }
+.main-arena-text b { overflow-wrap: anywhere; }
+#startScreen[data-arena="wald-tag"] .main-arena { background: linear-gradient(#4ade80, #16a34a 60%, #166534); }
+#startScreen[data-arena="wald-nacht"] .main-arena { background: linear-gradient(#818cf8, #4338ca 60%, #1e1b4b); }
+#startScreen[data-arena="bild"] .main-arena { background: linear-gradient(#f87171, #b91c1c 60%, #450a0a); }
+/* Hintergrund des Menüs passt zur gewählten Arena */
+#startScreen[data-arena="wald-tag"] { background: radial-gradient(circle at 82% 14%, #fff7ae 0 4%, #ffe06655 7%, transparent 16%), linear-gradient(#5ec8f5 0%, #a7e3f7 42%, #4f9d4a 70%, #1f5b2a 100%); }
+#startScreen[data-arena="wald-nacht"] { background: radial-gradient(circle at 82% 14%, #f8fafc 0 3%, #c7d2fe44 6%, transparent 14%), linear-gradient(#0b1026 0%, #1e1b4b 45%, #14322a 72%, #06140d 100%); }
+@media (max-height: 520px) {
+  .main-arena { min-height: 46px; padding: 4px 10px; }
+}

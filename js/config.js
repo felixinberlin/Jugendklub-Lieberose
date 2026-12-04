@@ -240,7 +240,14 @@ const GAME_CONFIG = {
 
   // 🌲 Wald & Bäume Hintergrund (Lieberoser Zauberwald)
   forestTheme: true,
-  arenaImage: 'arena.jpg', // 🌕⛩️ Map: Samurai-Arena unter dem roten Blutmond ('' = wieder der gemalte Wald)
+  // 🗺️ Arenas (Knopf im Hauptmenü schaltet weiter, arenas.js). Neue Arena = neuer Eintrag:
+  // mit image = Bild als Hintergrund, ohne image = gemalter Zauberwald (dayMode: Tag oder Nacht)
+  arenas: [
+    { id: 'wald-tag', name: 'Zauberwald', icon: '🌲☀️', dayMode: true },
+    { id: 'wald-nacht', name: 'Zauberwald bei Nacht', icon: '🌲🌙', dayMode: false },
+    { id: 'samurai', name: 'Samurai-Arena', icon: '🌕⛩️', image: 'arena.jpg' }
+  ],
+  arena: 'wald-tag', // Start-Arena, bis man selbst eine wählt
   dayMode: true,        // true = ☀️ Tag, false = 🌙 Nacht
   moonEmoji: '🌙',
   sunEmoji: '☀️',
