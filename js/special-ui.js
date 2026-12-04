@@ -51,24 +51,15 @@ function drawSpecialBadge(name, now) {
   ctx.restore();
 }
 
-let steerCanvasRect = null;
-function getSteerCanvasRect() {
-  if (!steerCanvasRect) steerCanvasRect = canvas.getBoundingClientRect();
-  return steerCanvasRect;
-}
-window.addEventListener('resize', () => { steerCanvasRect = null; });
-window.addEventListener('scroll', () => { steerCanvasRect = null; }, { passive: true });
-
 // 👆 Finger verfolgen, damit du den Riesenball lenken kannst
 canvas.addEventListener('pointerdown', (event) => {
-  steerCanvasRect = canvas.getBoundingClientRect();
-  steer = { active: true, id: event.pointerId, x: (event.clientX - steerCanvasRect.left) / viewZoom(), y: (event.clientY - steerCanvasRect.top) / viewZoom() };
+  steer = { active: true, id: event.pointerId, ...screenToWorld(event.clientX, event.clientY) };
 });
 window.addEventListener('pointermove', (event) => {
   if (!steer.active || event.pointerId !== steer.id) return;
-  const rect = getSteerCanvasRect();
-  steer.x = (event.clientX - rect.left) / viewZoom(); // Bildschirm → Welt
-  steer.y = (event.clientY - rect.top) / viewZoom();
+  const p = screenToWorld(event.clientX, event.clientY); // Bildschirm → Welt (kamera.js)
+  steer.x = p.x;
+  steer.y = p.y;
 });
 for (const type of ['pointerup', 'pointercancel']) {
   window.addEventListener(type, (event) => {

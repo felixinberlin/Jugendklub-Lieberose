@@ -128,9 +128,10 @@ function moveActor(name, x, y) {
   Body.setPosition(actor.body, position);
   const button = actorBtn(name);
   if (!button) return;
-  // Knopf liegt auf dem Bildschirm → Welt-Position mal Zoom
-  button.style.left = `${position.x * viewZoom()}px`;
-  button.style.top = `${position.y * viewZoom()}px`;
+  // Knopf liegt auf dem Bildschirm → Welt-Position minus Kamera, mal Zoom (kamera.js)
+  const p = worldToScreen(position.x, position.y);
+  button.style.left = `${p.x}px`;
+  button.style.top = `${p.y}px`;
 }
 
 // Alle Figuren zurück an ihren Startplatz und Lebenspunkte setzen!

@@ -12,7 +12,8 @@ let cpuNextThrow = {};  // Wann wirft welche Computer-Figur das nächste Mal?
 
 // Wurf-Tempo der Computer im aktuellen Level (levels.js)
 function cpuThrowMs() {
-  return level() ? level().throwMs : GAME_CONFIG.cpuThrowMs;
+  const ms = level() ? level().throwMs : GAME_CONFIG.cpuThrowMs;
+  return teamMode ? ms : ms * settingChoice('staerke').wurfFaktor; // 😌😐😈 Bot-Stärke (einstellungen.js)
 }
 
 // Spielt der Computer (Bot) diese Figur?
@@ -99,7 +100,7 @@ function setupPlayers() {
   }
   // 🎯 Im Solo-Modus (Rangliste & Normal) gibt es nur noch 5 Gegner!
   if (!teamMode && playerTeam !== null && playerActor) {
-    const maxFoes = GAME_CONFIG.soloEnemies || 5;
+    const maxFoes = setting('gegner') || GAME_CONFIG.soloEnemies || 5; // 🤖 Einstellungen
     // 🎲 Zufällig: Welche Figuren gegen dich kämpfen, wird jede Runde neu ausgelost!
     const allFoes = shuffled(Object.keys(actors).filter(n => !actors[n].kind && n !== playerActor));
     allFoes.forEach((n, idx) => {
@@ -145,7 +146,12 @@ function pickCpuTarget(name) {
   }
   // ⚖️ Solo: Fair! Jeder Bot sucht sich zufällig einen anderen aus – du bist NICHT öfter dran.
   // Wer noch viel Leben hat, wird öfter angegriffen (Gewicht = Leben), so kämpfen die Bots auch richtig gegeneinander.
-  const others = Object.keys(actors).filter(n => n !== name && isAlive(n) && !isHidden(n));
+  let others = Object.keys(actors).filter(n => n !== name && isAlive(n) && !isHidden(n));
+  // 🧪 Riesen-Arena: nur auf Gegner in Wurfweite werfen (sonst null = erst hinlaufen)
+  if (isBigWorld()) {
+    others = others.filter(n => botDistance(name, n) <= botRange());
+    if (!others.length) return null;
+  }
   if (!others.length) return targetOf(name);
   const weight = (n) => Math.max(1, typeof actors[n].hp === 'number' ? actors[n].hp : 1);
   let roll = Math.random() * others.reduce((sum, n) => sum + weight(n), 0);
@@ -154,6 +160,30 @@ function pickCpuTarget(name) {
     if (roll <= 0) return n;
   }
   return others[others.length - 1];
+}
+
+// 🧪 Riesen-Arena: Wurfweite der Bots und Abstand zwischen zwei Figuren
+function botRange() { return viewWidth * GAME_CONFIG.bigArena.botRange; }
+function botDistance(a, b) {
+  const p = actors[a].body.position, q = actors[b].body.position;
+  return Math.hypot(p.x - q.x, p.y - q.y);
+}
+
+// 🧪 Niemand in Wurfweite? Dann wandert der Heimat-Punkt langsam zum nächsten Gegner.
+function seekNearestFoe(name, speed) {
+  let best = null, bestD = Infinity;
+  for (const n in actors) {
+    if (n === name || !isAlive(n)) continue;
+    const d = botDistance(name, n);
+    if (d < bestD) { bestD = d; best = n; }
+  }
+  if (!best || bestD < botRange() * 0.7) return;
+  const actor = actors[name], p = actor.body.position, q = actors[best].body.position;
+  const step = speed * GAME_CONFIG.bigArena.botSeek;
+  const homeX = (actor.homeRx ?? p.x / width) * width + (q.x - p.x) / bestD * step;
+  const homeY = (actor.homeRy ?? p.y / height) * height + (q.y - p.y) / bestD * step;
+  actor.homeRx = Math.max(0.02, Math.min(0.98, homeX / width));
+  actor.homeRy = Math.max(0.05, Math.min(0.95, homeY / height));
 }
 
 // 🛡️ Fliegt gerade eine feindliche Bombe direkt auf diese Figur zu?
@@ -176,8 +206,6 @@ function moveCpuActor(name, now) {
   if (actor.dragging || isStunned(name) || actor.jump || isHidden(name)) return;
 
   const pos = actor.body.position;
-  const homeX = (actor.homeRx ?? pos.x / width) * width;
-  const homeY = (actor.homeRy ?? pos.y / height) * height;
   const lv = Math.min(1, currentLevel / 4);
   const maxR = teamMode ? (48 + lv * 52) * teamScale() : (75 + lv * 95);
   const speed = (1.65 + lv * 1.35) * (teamMode ? 0.88 : 1) * (getCharStat(name, 'speed') || 1.0) * gadgetSpeed(name);
@@ -230,6 +258,8 @@ function moveCpuActor(name, now) {
     return;
   }
 
+  if (isBigWorld() && !teamMode) seekNearestFoe(name, speed); // 🧪 Riesen-Arena: zueinander finden
+
   // Wie ein echter Spieler über das Feld laufen und ständig in Bewegung bleiben
   if (now >= (actor.nextMove || 0)) {
     const angle = Math.random() * Math.PI * 2;
@@ -239,6 +269,8 @@ function moveCpuActor(name, now) {
     actor.nextMove = now + (680 - lv * 220) + Math.random() * 480;
   }
 
+  const homeX = (actor.homeRx ?? pos.x / width) * width;
+  const homeY = (actor.homeRy ?? pos.y / height) * height;
   const gx = Math.max(50, Math.min(width - 50, homeX + (actor.goalDx || 0)));
   const gy = Math.max(60, Math.min(height - 60, homeY + (actor.goalDy || 0)));
   const dx = gx - pos.x;
@@ -273,6 +305,7 @@ function updateCpu(now) {
     if (cpuNextThrow[name] === undefined) cpuNextThrow[name] = now + 900 + Math.random() * cpuThrowMs();
     if (now >= cpuNextThrow[name]) {
       const target = pickCpuTarget(name);
+      if (!target && isBigWorld() && !teamMode) { cpuNextThrow[name] = now + 350; continue; } // 🧪 Niemand in Wurfweite
       // 🤝⚡ Gegner-Bots zünden Fähigkeiten & Combos automatisch; für DEIN Team entscheidest DU über die Fähigkeits- & Kombo-Knöpfe!
       if (!isMyTeamBot) {
         const hasComboReady = specialReady(name) && typeof findComboPartnerInfo === 'function' && Boolean(findComboPartnerInfo(name));

@@ -6,7 +6,7 @@
  */
 
 let audioCtx = null;
-let soundEnabled = true;
+let soundEnabled = settings.ton; // 🔊 Gespeichert in den Einstellungen (einstellungen.js)
 
 function initAudio() {
   if (!audioCtx) {
@@ -196,6 +196,15 @@ function playAttackSound(actorName) {
 
 soundToggle.addEventListener('click', (e) => {
   e.stopPropagation();
-  soundEnabled = !soundEnabled;
-  soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+  setSound(!soundEnabled);
 });
+
+// Ton an/aus – auch aus dem Einstellungs-Menü
+function setSound(on) {
+  soundEnabled = on;
+  settings.ton = on;
+  saveSettings();
+  soundToggle.textContent = on ? '🔊' : '🔇';
+  if (typeof refreshSettingsMenu === 'function') refreshSettingsMenu();
+}
+soundToggle.textContent = soundEnabled ? '🔊' : '🔇';

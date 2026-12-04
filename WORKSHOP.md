@@ -16,6 +16,8 @@
 | Fliegende Spezialwaffe | `js/special-weapons.js`, normales Vorbild: `launchArc` in `js/bombs.js` | `targetOf`, `everyoneExcept` und `MINI_BIT` nutzen; Schaden über `applyHit`. `special: true` verhindert Aufladen durch die Spezialattacke selbst. |
 | Schutz, Verwandlung, Bewegung | `js/special-moves.js` | Effekt aktualisieren; Zustand bei Neustart und K.o. aufräumen. |
 | Neuer Knopf oder Erklärung | `js/special-ui.js` | Deutsch, mindestens 44×44 Pixel. Erklärungen lesen echte Werte aus config.js. |
+| Neue Arena / Arena größer | `arenas` und `bigArena` in `js/config.js` | Bild-Arena: `image`, Wald: `dayMode`. Größe nur über die Einstellung „Riesig“; die Rangliste bleibt immer normal groß. |
+| Neue Einstellung im Menü | `SETTING_CHOICES` in `js/einstellungen.js` + Zeile in `SETTING_ROWS` (`js/einstellungen-menue.js`) | Im Spiel immer `setting(key)` lesen: In der Rangliste gilt dann automatisch der Standard. |
 | Einsammelbares Extra (Gadget) | `GADGETS` in `js/gadgets.js` | `icon`, `color`, `text()`, `use(name, now)`; Häufigkeit und Stärke in `config.js` → `gadgets`. |
 | Mehr Runden oder Gegner | `levels` / `teamLevels` in config.js | Bestehende Schwierigkeit als Ausgangspunkt nehmen. |
 | Figur steigt auf / neue Fähigkeit freischalten | Neues Konzept, z. B. `js/upgrades.js` | Runden-Level und Figuren-Stufe unterscheiden. Festlegen, was nach Sieg, Niederlage und Neustart bleibt; zunächst nur im Arbeitsspeicher. |

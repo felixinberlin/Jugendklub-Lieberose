@@ -127,6 +127,6 @@ function handleSkyTap(x, y) {
 
 canvas.addEventListener('pointerdown', (event) => {
   initAudio();
-  const rect = canvas.getBoundingClientRect();
-  handleSkyTap((event.clientX - rect.left) / viewZoom(), (event.clientY - rect.top) / viewZoom());
+  const p = screenToWorld(event.clientX, event.clientY); // kamera.js
+  handleSkyTap(p.x, p.y);
 });

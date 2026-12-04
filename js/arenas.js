@@ -7,18 +7,11 @@
  * Der Knopf im Hauptmenü schaltet weiter. Die Wahl bleibt auf diesem Gerät gespeichert.
  */
 
-const ARENA_KEY = 'lieberose_arena';
 const arenaImg = new Image(); // Bild der aktuellen Arena (forest.js malt es)
-let arenaId = loadArenaId();
 
-function loadArenaId() {
-  let saved = null;
-  try { saved = localStorage.getItem(ARENA_KEY); } catch (e) {}
-  return GAME_CONFIG.arenas.some(a => a.id === saved) ? saved : GAME_CONFIG.arena;
-}
-
+// Die gewählte Arena steht in den Einstellungen (einstellungen.js)
 function currentArena() {
-  return GAME_CONFIG.arenas.find(a => a.id === arenaId) || GAME_CONFIG.arenas[0];
+  return GAME_CONFIG.arenas.find(a => a.id === settings.arena) || GAME_CONFIG.arenas[0];
 }
 
 // true = Bild-Arena: kein Himmel zum Antippen, kein Regen
@@ -28,8 +21,8 @@ function arenaHasImage() {
 
 function chooseArena(id) {
   if (!GAME_CONFIG.arenas.some(a => a.id === id)) return;
-  arenaId = id;
-  try { localStorage.setItem(ARENA_KEY, id); } catch (e) {}
+  settings.arena = id;
+  saveSettings();
   applyArena();
 }
 
@@ -42,11 +35,12 @@ function applyArena() {
   const btn = document.getElementById('mainArenaBtn');
   if (btn) {
     document.getElementById('mainArenaIcon').textContent = arena.icon;
-    document.getElementById('mainArenaName').textContent = arena.name;
+    document.getElementById('mainArenaName').textContent = arena.name + (settings.gross ? ' 🧪' : '');
     btn.setAttribute('aria-label', `Arena: ${arena.name}. Antippen für die nächste Arena`);
   }
   const start = document.getElementById('startScreen');
   if (start) start.dataset.arena = arena.image ? 'bild' : (GAME_CONFIG.dayMode ? 'wald-tag' : 'wald-nacht');
+  if (typeof refreshSettingsMenu === 'function') refreshSettingsMenu(); // ⚙️ Auswahl im Menü markieren
 }
 
 // 👆 Knopf im Hauptmenü: nächste Arena

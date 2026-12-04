@@ -30,8 +30,12 @@ const GADGETS = {
 // Wie schwer ist die Runde? 0 = leicht, 1 = schwer
 function gadgetDifficulty() {
   if (teamMode) return currentLevel / Math.max(1, levelList().length - 1);
-  return trophyMode ? 1 : 0;
+  if (trophyMode) return 1;
+  return setting('gadgets') === 'wenige' ? 1 : 0; // 🎁 Einstellungen: Viele = leicht, Wenige = schwer
 }
+
+// 🧪 Riesen-Arena: doppelt so viel Feld = doppelt so viele Gadgets, die auch länger liegen
+function gadgetArea() { return isBigWorld() ? 2 : 1; }
 
 // Mischt den leichten und den schweren Wert passend zur Schwierigkeit
 function gadgetMix(easy, hard) {
@@ -40,7 +44,7 @@ function gadgetMix(easy, hard) {
 
 function planNextGadget(now) {
   const { easyPauseMs, hardPauseMs } = GAME_CONFIG.gadgets;
-  nextGadgetAt = now + gadgetMix(easyPauseMs, hardPauseMs) * (0.6 + Math.random() * 0.8);
+  nextGadgetAt = now + gadgetMix(easyPauseMs, hardPauseMs) * (0.6 + Math.random() * 0.8) / gadgetArea();
 }
 
 // Bei jedem Spielstart: alles wegräumen (aus startGame)
@@ -115,12 +119,13 @@ function nearbyGadget(name) {
 function updateGadgets(now) {
   const cfg = GAME_CONFIG.gadgets;
   if (now >= nextGadgetAt) {
-    if (gadgets.length < Math.round(gadgetMix(cfg.easyMax, cfg.hardMax))) spawnGadget(now);
+    const off = !teamMode && setting('gadgets') === 'aus'; // 🚫 Einstellungen: keine Gadgets
+    if (!off && gadgets.length < Math.round(gadgetMix(cfg.easyMax, cfg.hardMax) * gadgetArea())) spawnGadget(now);
     planNextGadget(now);
   }
   const reach = cfg.size / 2 + 34 * mapScale();
   gadgets = gadgets.filter((gadget) => {
-    if (now - gadget.born > cfg.stayMs) return false;
+    if (now - gadget.born > cfg.stayMs * (isBigWorld() ? 1.6 : 1)) return false;
     const { x, y } = gadgetPos(gadget);
     // Wer am nächsten dran ist, bekommt es – nicht, wer zuerst in der Liste steht
     let winner = null;

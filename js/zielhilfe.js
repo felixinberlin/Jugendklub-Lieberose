@@ -79,16 +79,15 @@ function zeichneFlugvorschau(figur, ziel, ladung, farbe) {
 zielmodusKnopf.addEventListener('click', wechsleZielmodus);
 window.addEventListener('pointermove', ereignis => {
   if (!isPlaying || isPaused || zielModus !== 'frei') return;
-  const leinwandRand = canvas.getBoundingClientRect();
   if (aim && aim.pointerId === ereignis.pointerId) {
     if (aim.eingabe.quelle === 'knopf') {
       setzeFreiesZiel(aim.freierStart.x + (ereignis.clientX - aim.eingabe.clientX) * GAME_CONFIG.aim.ziehFaktor / viewZoom(),
         aim.freierStart.y + (ereignis.clientY - aim.eingabe.clientY) * GAME_CONFIG.aim.ziehFaktor / viewZoom());
     } else {
-      setzeFreiesZiel((ereignis.clientX - leinwandRand.left) / viewZoom(), (ereignis.clientY - leinwandRand.top) / viewZoom());
+      { const p = screenToWorld(ereignis.clientX, ereignis.clientY); setzeFreiesZiel(p.x, p.y); }
     }
   } else if (!aim && ereignis.pointerType === 'mouse' && ereignis.target === canvas) {
-    setzeFreiesZiel((ereignis.clientX - leinwandRand.left) / viewZoom(), (ereignis.clientY - leinwandRand.top) / viewZoom());
+    { const p = screenToWorld(ereignis.clientX, ereignis.clientY); setzeFreiesZiel(p.x, p.y); }
   }
 });
 window.addEventListener('keydown', ereignis => {

@@ -202,6 +202,11 @@
       <!-- ⚙️ Einstellungen (☰): Punkte, Anleitung, Abspann und Vollbild -->
       <div id="settingsScreen" class="overlay-screen">
         <h2>⚙️ EINSTELLUNGEN</h2>
+        <div class="mode-card normal-card game-settings">
+          <h3>🎮 SO WIRD GESPIELT</h3>
+          <div id="settingsGame"></div>
+          <p class="set-note">⚖️ In der <b>Rangliste</b> gelten immer die Standard-Werte (normale Größe, 5 Gegner, normale Bots, wenige Gadgets). Nur die Arena darfst du dort selbst wählen.</p>
+        </div>
         <div class="mode-card normal-card">
           <h3>💾 GESPEICHERTE POKALE & PUNKTE</h3>
           <p id="settingsStatsText">🏆 0 Pokale · 🎯 0 Gesamtpunkte · 🏅 Rekord: 0</p>
@@ -516,6 +521,7 @@
   <script src="matter.min.js"></script>
   <!-- Die Reihenfolge ist wichtig: game.js startet das Spiel und kommt zuletzt. -->
   <script src="js/config.js"></script>
+  <script src="js/einstellungen.js"></script>
   <script src="js/state.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/skins.js"></script>
@@ -527,6 +533,7 @@
   <script src="js/footballer.js"></script>
   <script src="js/knockout.js"></script>
   <script src="js/actors.js"></script>
+  <script src="js/kamera.js"></script>
   <script src="js/collection.js"></script>
   <script src="js/upgrades.js"></script>
   <script src="js/geschosse.js"></script>
@@ -556,6 +563,7 @@
   <script src="js/chest-loot.js"></script>
   <script src="js/loot-reveal.js"></script>
   <script src="js/daily-chest.js"></script>
+  <script src="js/einstellungen-menue.js"></script>
   <script src="js/main-menu.js"></script>
   <script src="js/game.js"></script>
 </body>

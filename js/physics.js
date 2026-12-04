@@ -114,8 +114,12 @@ function resizeCanvas() {
   const oldWidth = width;
   const oldHeight = height;
   // Die Welt ist um den Zoom größer als der Bildschirm → mehr Platz zum Kämpfen
-  width = rect.width / zoom;
-  height = rect.height / zoom;
+  viewWidth = rect.width / zoom;
+  viewHeight = rect.height / zoom;
+  // 🧪 Riesen-Arena: Die Welt ist noch einmal mehrere Bildschirme groß (kamera.js)
+  weltMass = worldScale();
+  width = viewWidth * weltMass.w;
+  height = viewHeight * weltMass.h;
 
   canvas.width = rect.width * dpr;
   canvas.height = rect.height * dpr;
@@ -131,6 +135,7 @@ function resizeCanvas() {
   }
 
   initForest();
+  updateCamera(performance.now(), true); // 🎥 Kamera im neuen Rahmen halten
 }
 
 window.addEventListener('resize', resizeCanvas);

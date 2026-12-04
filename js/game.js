@@ -33,11 +33,13 @@ function startGame(keepCharge = false) {
   clearAllBodies();
   loescheTrefferfolgen();
   particles = [];
+  applyWorldSize(); // 🧪 Riesig oder normal? (kamera.js)
   resetActors();
   setupTeams();   // ⚔️ Team-Modus aufstellen (teams.js)
   startLevel();   // 🏅 Level-Schild & Anzeige (levels.js)
   setupPlayers(); // Wer spielt wen? (cpu.js)
   resetGadgets(); // 🎁 Alte Gadgets weg (gadgets.js)
+  resetCamera(); // 🎥 Kamera zur eigenen Figur (kamera.js)
   resetAim(); // Erst nach dem Wiederbeleben zielen, sonst könnte die alte Auswahl die neue Figur ersetzen.
   setupSpecialBar(); // ⚡ Knöpfe aktualisieren (specials.js)
   tryLockLandscape(); // 🔄 Querformat + Vollbild auf dem Handy (controls.js)
@@ -84,6 +86,11 @@ function gameLoop(now) {
   const dt = Math.min((now - lastTime), 100);
   lastTime = now;
 
+  // 🎥 Kamera nachführen, dann die Welt verschoben malen (kamera.js)
+  updateCamera(now);
+  ctx.save();
+  ctx.translate(-camera.x, -camera.y);
+
   // 1. Hintergrund, Regen & Bäume und Figuren malen
   drawForest(now);
   drawWeather(now);
@@ -111,6 +118,8 @@ function gameLoop(now) {
 
   // 4. Partikel malen
   drawParticles();
+  ctx.restore(); // Ab hier: fest auf dem Bildschirm
+  drawKameraHilfen(now); // 🗺️ Mini-Karte & 🔴 Rand-Pfeile (nur in der Riesen-Arena)
   drawLevelBanner(now); // 📣 „LEVEL 2“ (nur im Team-Modus, levels.js)
 
   requestAnimationFrame(gameLoop);

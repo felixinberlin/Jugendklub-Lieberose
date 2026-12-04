@@ -356,9 +356,7 @@ window.addEventListener('blur', () => {
 // - Sonst mit linker Maustaste: Schießen!
 canvas.addEventListener('pointerdown', (event) => {
   if (!isPlaying || isPaused) return;
-  const rect = canvas.getBoundingClientRect();
-  const x = (event.clientX - rect.left) / viewZoom(); // Bildschirm → Welt
-  const y = (event.clientY - rect.top) / viewZoom();
+  const { x, y } = screenToWorld(event.clientX, event.clientY); // Bildschirm → Welt (kamera.js)
 
   if (teamMode) {
     for (const mate of chosenTeam) {

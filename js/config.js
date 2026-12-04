@@ -248,6 +248,16 @@ const GAME_CONFIG = {
     { id: 'samurai', name: 'Samurai-Arena', icon: '🌕⛩️', image: 'arena.jpg' }
   ],
   arena: 'wald-tag', // Start-Arena, bis man selbst eine wählt
+  // 🧪🎥 Riesen-Arena (Einstellungen → Größe „Riesig“, kamera.js): Welt = Bildschirm × w / × h
+  bigArena: {
+    w: 2.4, h: 1.2,     // 2,4 Bildschirme breit, 1,2 hoch (der Wald ist ein Panorama)
+    follow: 0.12,       // Wie schnell die Kamera hinterhergleitet (1 = sofort)
+    lookBackMs: 1500,   // Nach dem Umschauen: so lange warten, dann zurück zur Figur
+    swipePx: 14,        // Ab so vielen Pixeln wird aus Tippen ein Wischen
+    mapWidth: 150,      // Breite der Mini-Karte in Bildschirm-Pixeln
+    botRange: 0.8,      // Bots werfen nur so weit (× Bildschirmbreite) …
+    botSeek: 0.6        // … und laufen sonst langsam (× Tempo) zum nächsten Gegner
+  },
   dayMode: true,        // true = ☀️ Tag, false = 🌙 Nacht
   moonEmoji: '🌙',
   sunEmoji: '☀️',

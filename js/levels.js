@@ -77,7 +77,7 @@ function drawLevelBanner(now) {
   const lv = level();
   ctx.save();
   ctx.globalAlpha = t < 0.8 ? 1 : (1 - t) / 0.2;
-  ctx.translate(width / 2, height * 0.45);
+  ctx.translate(viewWidth / 2, viewHeight * 0.45); // Bildschirm-Mitte (kamera.js)
   ctx.scale(1 + (1 - Math.min(1, t * 4)) * 0.6, 1 + (1 - Math.min(1, t * 4)) * 0.6);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

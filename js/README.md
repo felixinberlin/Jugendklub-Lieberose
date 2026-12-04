@@ -47,7 +47,10 @@ Du musst nicht alles auf einmal verstehen. Das Spiel besteht aus **kleinen Datei
 | 🎯 [`zielhilfe.js`](zielhilfe.js) | **Freies Zielen**, Flugpunkte und Explosionskreis. | ⭐⭐ |
 | 🎯 [`zielen.js`](zielen.js) | **Gepunktete Flugbahn** mit Zielbindung oder freiem Zielen. Gedrückt halten lädt den Wurf auf. | ⭐⭐⭐ |
 | 🧌🌽🐱🐭👺⚽🐉 [`actors.js`](actors.js) | Die Figuren **Kobold**, **Mais**, **Katze**, **Maus**, **Goblin**, **Musiala** und **Drache** | ⭐⭐⭐ |
+| ⚙️ [`einstellungen.js`](einstellungen.js) | **Eure Einstellungen**: Größe, Gegner, Bot-Stärke, Gadgets, Ton – gespeichert auf dem Gerät | ⭐ |
 | 🗺️ [`arenas.js`](arenas.js) | **Arena wählen**: Zauberwald (Tag/Nacht) oder Samurai-Arena, Knopf im Hauptmenü | ⭐⭐ |
+| 🎥 [`kamera.js`](kamera.js) | **Kamera** für die 🧪 Riesen-Arena: folgt dir, Wischen = umschauen, Mini-Karte, rote Pfeile zu Gegnern | ⭐⭐⭐ |
+| ⚙️ [`einstellungen-menue.js`](einstellungen-menue.js) | Baut die **Knöpfe im Einstellungs-Menü** | ⭐⭐ |
 | 🌲 [`forest.js`](forest.js) | Der **Zauberwald** im Hintergrund | ⭐⭐⭐ |
 | 🧪 [`physics.js`](physics.js) | Die **Physik-Welt**: Wände und Zusammenstöße | ⭐⭐⭐ |
 | 🧠 [`state.js`](state.js) | Das **Gedächtnis**: Punkte, Spielfeldgröße, … | ⭐ (kurz, aber wichtig) |
@@ -196,6 +199,8 @@ Ein Ton wird so gemacht: `playTone(600, 'square', 0.08, 0.15)`
 - `'#ff9f1c'` ist eine Farbe (Orange). Probier `'#ff00ff'` (Pink) oder `'#00ffff'` (Türkis).
 
 ### 🗺️ Neue Arena
+
+- In `config.js` bei `bigArena` steht `w: 2.4`. Mach **4** daraus: Die 🧪 Riesen-Arena wird 4 Bildschirme breit!
 
 - In `config.js` steht die Liste `arenas`. Kopiert eine Zeile, gebt ihr eine neue `id`, einen `name` und ein `icon`. Mit `image: 'bild.jpg'` wird ein Bild zur Arena, ohne Bild wird der Zauberwald gemalt.
 

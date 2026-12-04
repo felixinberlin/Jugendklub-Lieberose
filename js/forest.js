@@ -185,6 +185,18 @@ function initForest() {
     x: width * 0.72, baseY: height + 15, w: 76, h: Math.min(170, height * 0.25), type: 'pine',
     foliageColor: colors.front[3], trunkColor: colors.frontTrunk
   });
+  // 🧪 Riesen-Arena: Auf jedem Bildschirm-Stück stehen ein paar große Bäume
+  if (typeof isBigWorld === 'function' && isBigWorld()) {
+    const step = viewWidth / 2.2;
+    for (let x = step; x < width - step / 2; x += step) {
+      const i = Math.round(x / step);
+      forestData.frontTrees.push({
+        x: x + (Math.random() - 0.5) * step * 0.4, baseY: height + 12, w: 70 + Math.random() * 24,
+        h: Math.min(200, viewHeight * (0.22 + Math.random() * 0.1)), type: i % 2 ? 'pine' : 'deciduous',
+        foliageColor: colors.front[i % 4], trunkColor: colors.frontTrunk
+      });
+    }
+  }
 }
 
 let cachedSkyGrad = null;
