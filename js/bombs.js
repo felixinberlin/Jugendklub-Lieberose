@@ -27,7 +27,7 @@ function shootBomb(actor, forcedTarget, shotOpts) {
   if (!isAlive(actor)) return;
   if (isStunned(actor) || actors[actor].jump) return; // 🌪️ Im Wirbel / im Sprung wird nicht geworfen (specials.js)
   // Individuelle Angriffs-Pause je nach Charakter (z. B. Goat = alle 1.2s, Mais = alle 0.6s)
-  const now = performance.now();
+  const now = spielZeit();
   const cdSec = getCharStat(actor, 'attackCooldown') || 1.2;
   const cooldownMs = cdSec * 1000;
   if (now - (actors[actor].lastThrow ?? -Infinity) < cooldownMs) return;
@@ -105,7 +105,7 @@ function launchArc(actor, targetName, opts) {
       zuendBild: opts.explosionsRadius > 0
         ? Math.min(opts.waffenProfil && flugplan.frei ? flugplan.vorschauBilder : flugplan.flugBilder,
           (opts.lifeMs || 4000) * 60 / 1000) : null,
-      born: performance.now()
+      born: spielZeit()
     }
   });
   Body.setVelocity(body, {
@@ -124,7 +124,7 @@ function explodeBomb(bomb) {
   if (bomb.customData?.explosionsRadius > 0) explosionsTreffer(bomb);
   const { x, y } = bomb.position;
   if (bomb.customData && bomb.customData.scratch) {
-    scratchMarks.push({ x, y, angle: Math.atan2(bomb.velocity.y, bomb.velocity.x), born: performance.now() });
+    scratchMarks.push({ x, y, angle: Math.atan2(bomb.velocity.y, bomb.velocity.x), born: spielZeit() });
     playSound('scratch');
     spawnParticles(x, y, '#ef4444', 24);
     spawnParticles(x, y, '#fef08a', 14);

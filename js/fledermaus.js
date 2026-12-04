@@ -14,7 +14,7 @@ function batSuck(name) {
   const victim = targetOf(name);
   if (!victim) return false;
   const from = { ...actors[name].body.position };
-  actors[name].jump = { type: 'suck', victim, from, start: performance.now(), sips: 0 };
+  actors[name].jump = { type: 'suck', victim, from, start: spielZeit(), sips: 0 };
   playSound('squeak');
 }
 

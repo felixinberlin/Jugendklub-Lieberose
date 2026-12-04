@@ -12,14 +12,15 @@ const {pathToFileURL}=require('node:url');
   await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
   await page.evaluate(()=>{requestGameFullscreen=()=>{};welcomeNameScreen.classList.remove('active');startScreen.classList.add('active');updateCpu=()=>{};});
   if(width<height)await page.setViewportSize({width:760,height:390});
-  assert.equal(await page.locator('#teamModeBtn,#pauseBtn,#pauseScreen,#hitsChoice,#modeHitsChoice,.hits-btn').count(),0);
+  assert.equal(await page.locator('#teamModeBtn,#hitsChoice,#modeHitsChoice,.hits-btn').count(),0);
   const mainDims=await page.locator('#startScreen').evaluate(el=>[el.clientWidth,el.scrollWidth,el.clientHeight,el.scrollHeight]);
   assert.equal(mainDims[0],mainDims[1]);assert.equal(mainDims[2],mainDims[3]);
   await page.screenshot({path:path.join(os.tmpdir(),`jugend-rewards-menu-${width}.png`)});
   await page.evaluate(()=>{starterActor='corn';refreshMainMenu();});
   await page.locator('#mainPlayBtn').click();
   assert.equal(await page.evaluate(()=>isPlaying&&!trophyMode),true);
-  await page.keyboard.press('p');await page.keyboard.press('Escape');
+  await page.keyboard.press('p');assert.equal(await page.evaluate(()=>isPaused),true); // ⏸️ Pause ist seit v4.4 wieder da
+  await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(()=>isPaused),false);
   const crossing=await page.evaluate(()=>{
    clearAllBodies();for(const n in actors)moveActor(n,100,80);
@@ -59,7 +60,7 @@ const {pathToFileURL}=require('node:url');
   await page.reload();
   assert.deepEqual(await page.evaluate(()=>[shopWallet.coins,trophiesData.total]),[400,1]);
   assert.deepEqual(errors,[]);
-  console.log(`${width}×${height}: Belohnungen beider Modi, Niederlagen, keine Doppelbelohnung, Speicherung, feste Leben, keine Pause/Team-Auswahl & kreuzende Waffen OK`);
+  console.log(`${width}×${height}: Belohnungen beider Modi, Niederlagen, keine Doppelbelohnung, Speicherung, feste Leben, Pause per Taste, keine Team-Auswahl & kreuzende Waffen OK`);
   await context.close();
  }
  }finally{await browser.close();}

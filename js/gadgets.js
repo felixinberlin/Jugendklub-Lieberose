@@ -52,7 +52,7 @@ function resetGadgets() {
   gadgets = [];
   gadgetTexts = [];
   for (const name in actors) actors[name].gadgetUntil = {};
-  planNextGadget(performance.now());
+  planNextGadget(spielZeit());
 }
 
 function startGadgetEffect(name, kind, until) {
@@ -61,7 +61,7 @@ function startGadgetEffect(name, kind, until) {
 
 // Wirkt ein Gadget gerade noch bei dieser Figur?
 function hasGadget(name, kind) {
-  return (actors[name]?.gadgetUntil?.[kind] || 0) > performance.now();
+  return (actors[name]?.gadgetUntil?.[kind] || 0) > spielZeit();
 }
 
 function gadgetSpeed(name) { return hasGadget(name, 'turbo') ? GAME_CONFIG.gadgets.turbo : 1; }

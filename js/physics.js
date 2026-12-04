@@ -88,7 +88,7 @@ function applyHit(victim, shooterName, damage, special) {
     // 🤲 Fußballer mit sixSeven jubeln nach einem Treffer (footballer.js)
     const shirt = actorCfg(shooterName, 'Shirt');
     if (shirt && shirt.sixSeven) {
-      shooter.sixSevenUntil = performance.now() + 1600;
+      shooter.sixSevenUntil = spielZeit() + 1600;
       playSound('sixseven');
     }
   }
@@ -98,7 +98,8 @@ function applyHit(victim, shooterName, damage, special) {
     scoreEl.textContent = score;
     if (typeof addSavedScore === 'function') addSavedScore(damage);
   }
-  checkKnockout(victim); // 💀 Genug Treffer? Dann ist die Figur raus (knockout.js)
+  noteHit(victim, shooterName); // 📊 runden-statistik.js
+  checkKnockout(victim, shooterName); // 💀 Genug Treffer? Dann ist die Figur raus (knockout.js)
 }
 
 function resizeCanvas() {
@@ -135,7 +136,7 @@ function resizeCanvas() {
   }
 
   initForest();
-  updateCamera(performance.now(), true); // 🎥 Kamera im neuen Rahmen halten
+  updateCamera(spielZeit(), true); // 🎥 Kamera im neuen Rahmen halten
 }
 
 window.addEventListener('resize', resizeCanvas);

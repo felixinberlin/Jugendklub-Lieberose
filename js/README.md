@@ -49,6 +49,8 @@ Du musst nicht alles auf einmal verstehen. Das Spiel besteht aus **kleinen Datei
 | 🧌🌽🐱🐭👺⚽🐉 [`actors.js`](actors.js) | Die Figuren **Kobold**, **Mais**, **Katze**, **Maus**, **Goblin**, **Musiala** und **Drache** | ⭐⭐⭐ |
 | ⚙️ [`einstellungen.js`](einstellungen.js) | **Eure Einstellungen**: Größe, Gegner, Bot-Stärke, Gadgets, Ton – gespeichert auf dem Gerät | ⭐ |
 | 🗺️ [`arenas.js`](arenas.js) | **Arena wählen**: Zauberwald (Tag/Nacht) oder Samurai-Arena, Knopf im Hauptmenü | ⭐⭐ |
+| ⏸️ [`pause.js`](pause.js) | **Pause-Menü**: Weiter, Neu starten, Hauptmenü – die Spieluhr bleibt stehen | ⭐⭐ |
+| 📊 [`runden-statistik.js`](runden-statistik.js) | **Deine Zahlen** nach der Runde: Platz, Zeit, Schaden, Treffer, K.o.s | ⭐ |
 | 🎥 [`kamera.js`](kamera.js) | **Kamera** für die 🧪 Riesen-Arena: folgt dir, Wischen = umschauen, Mini-Karte, rote Pfeile zu Gegnern | ⭐⭐⭐ |
 | ⚙️ [`einstellungen-menue.js`](einstellungen-menue.js) | Baut die **Knöpfe im Einstellungs-Menü** | ⭐⭐ |
 | 🌲 [`forest.js`](forest.js) | Der **Zauberwald** im Hintergrund | ⭐⭐⭐ |

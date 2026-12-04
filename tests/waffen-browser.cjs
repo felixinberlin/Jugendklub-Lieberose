@@ -133,7 +133,7 @@ const os = require('node:os');
    await page.evaluate(()=>{teamMode=false;playerActor='kobold';playerTeam=['kobold'];startGame();});
    await page.screenshot({path:path.join(os.tmpdir(),`jugend-aim-${width}.png`)});
    assert.deepEqual(errors,[]);
-   console.log(`${width}×${height}: PASS touch aim/release, charge, mode switch, restart, hits, walls, specials, fixed lives, no pause; no page errors`);
+   console.log(`${width}×${height}: PASS touch aim/release, charge, mode switch, restart, hits, walls, specials, fixed lives; no page errors`);
    await page.close();
   }
  } finally { await browser.close(); }

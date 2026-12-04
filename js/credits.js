@@ -6,7 +6,7 @@
  * GAME_VERSION hochzählen (z. B. 2.22 → 2.23).
  */
 
-const GAME_VERSION = '4.3';
+const GAME_VERSION = '4.4';
 const REPO_URL = 'https://github.com/felixinberlin/Jugendklub-Lieberose';
 
 const WISHES = [
@@ -101,7 +101,8 @@ const WISHES = [
   { v: '4.0', text: 'Tobias\' Wunsch: Gadgets 🎁 erscheinen zufällig – Herz ❤️, Schild 🛡️, Turbo 🚀, Doppel-Schaden 💥 & Energie ⚡ · leicht = mehr Gadgets' },
   { v: '4.1', text: 'Neue Divine-Figur: HADES 💀 mit Zweizack 🔱, grünem Seelenfeuer 💚 & Geister-Jagd 👻' },
   { v: '4.2', text: 'Arena wählen 🗺️: Zauberwald ☀️ ist zurück, auch bei Nacht 🌙, oder die Samurai-Arena ⛩️' },
-  { v: '4.3', text: 'Neue Einstellungen ⚙️: Gegner, Bot-Stärke, Gadgets & Ton · 🧪 RIESEN-ARENA zum Testen: Kamera folgt dir, Wischen = umschauen 👆, Mini-Karte 🗺️ & rote Pfeile zu den Gegnern 🔴' }
+  { v: '4.3', text: 'Neue Einstellungen ⚙️: Gegner, Bot-Stärke, Gadgets & Ton · 🧪 RIESEN-ARENA zum Testen: Kamera folgt dir, Wischen = umschauen 👆, Mini-Karte 🗺️ & rote Pfeile zu den Gegnern 🔴' },
+  { v: '4.4', text: 'Pause ⏸️ ist zurück: Weiter, Neu starten oder ab ins Hauptmenü 🏠 · wer raus ist, hat Ruhe 🤫 · Statistik nach jeder Runde: Platz, Zeit, Schaden, Treffer & K.o.s 📊' }
 ];
 
 // Abspann-Inhalt einmal beim Laden bauen

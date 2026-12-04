@@ -1969,3 +1969,41 @@ h1.game-title .title-emoji { -webkit-text-fill-color: initial; }
 .set-icon { font-size: 22px; line-height: 1.1; white-space: nowrap; }
 .set-label { font-size: 15px; }
 .set-note { font-size: 0.85rem !important; color: #cbd5e1 !important; text-align: center; margin: 6px 0 0; }
+
+/* ⏸️ Pause-Knopf (pause.js): dritter runder Knopf oben rechts, nur während einer Runde */
+.pause-btn { right: calc(max(16px, env(safe-area-inset-right)) + 104px); background: rgba(59, 130, 246, 0.55); border-color: #93c5fd; }
+body:not(.in-round) .pause-btn { display: none; }
+#pauseScreen { z-index: 20; }
+#pauseScreen .btn { min-width: min(320px, 86vw); }
+.pause-note { font-size: 0.85rem; opacity: 0.85; max-width: 420px; }
+
+/* 📊 Runden-Statistik und Knöpfe auf dem Game-Over-Bildschirm (runden-statistik.js) */
+.round-stats { display: grid; grid-template-columns: repeat(3, minmax(92px, 1fr)); gap: 8px; width: min(520px, 94%); margin: 6px 0 10px; }
+.round-stats .stat { display: flex; flex-direction: column; align-items: center; padding: 8px 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.09); border: 1.5px solid rgba(255, 255, 255, 0.2); }
+.round-stats .stat-icon { font-size: 20px; line-height: 1.1; }
+.round-stats b { font-size: 20px; font-weight: 900; color: #ffde59; }
+.round-stats small { font-size: 13px; color: #cbd5e1; }
+.over-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.over-buttons .btn { margin: 4px 0; min-height: 48px; }
+.btn.btn-home { background: linear-gradient(#60a5fa, #2563eb); box-shadow: 0 5px 0 #1e3a8a; }
+@media (max-height: 520px) {
+  #gameOverScreen { justify-content: flex-start; padding-top: 10px; gap: 2px; }
+  #gameOverScreen h2 { font-size: 1.6rem; margin: 0; }
+  .round-stats { grid-template-columns: repeat(6, minmax(70px, 1fr)); width: min(760px, 96%); gap: 6px; margin: 4px 0 6px; }
+  .round-stats .stat { padding: 4px 4px; }
+  .round-stats b { font-size: 17px; }
+  .round-stats small { font-size: 11px; }
+  .over-buttons .btn { min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
+}
+.over-buttons .btn { width: auto; flex: 1 1 220px; max-width: 300px; }
+.over-buttons.over-small .btn { flex-basis: 160px; max-width: 220px; }
+@media (max-height: 520px) {
+  .over-buttons { gap: 8px; }
+  .over-buttons .btn { margin: 2px 0; }
+  .over-buttons.over-small .btn { min-height: 44px; }
+}
+.over-buttons { width: min(640px, 96%); }
+.over-buttons .btn { white-space: nowrap; }
+.over-buttons.over-small .btn.btn-small { width: auto; margin-top: 2px; }
+/* ⏸️ In der Runde gibt es drei runde Knöpfe oben rechts (Pause, Vollbild, Ton) */
+body.in-round #hud { padding-right: calc(max(16px, env(safe-area-inset-right)) + 160px); }

@@ -24,7 +24,7 @@ function startGame(keepCharge = false) {
   matchRewardsAwarded = false;
   isPlaying = true;
   spectating = false;
-  isPaused = false;
+  setzePause(false);
   score = 0;
   scoreEl.textContent = score;
 
@@ -38,6 +38,7 @@ function startGame(keepCharge = false) {
   setupTeams();   // ⚔️ Team-Modus aufstellen (teams.js)
   startLevel();   // 🏅 Level-Schild & Anzeige (levels.js)
   setupPlayers(); // Wer spielt wen? (cpu.js)
+  startRoundStats(); // 📊 Zahlen für den Game-Over-Bildschirm (runden-statistik.js)
   resetGadgets(); // 🎁 Alte Gadgets weg (gadgets.js)
   resetCamera(); // 🎥 Kamera zur eigenen Figur (kamera.js)
   resetAim(); // Erst nach dem Wiederbeleben zielen, sonst könnte die alte Auswahl die neue Figur ersetzen.
@@ -52,6 +53,7 @@ function startGame(keepCharge = false) {
   hideLeaderboard();
   hideCredits();
   gameOverScreen.classList.remove('active');
+  if (typeof pauseScreen !== 'undefined') pauseScreen.classList.remove('active');
   newRecordMsgEl.style.display = 'none';
 }
 
@@ -80,9 +82,10 @@ restartBtn.addEventListener('click', () => {
 });
 
 // Haupt-GameLoop
-let lastTime = performance.now();
+let lastTime = spielZeit();
 
-function gameLoop(now) {
+function gameLoop() {
+  const now = spielZeit(); // ⏱️ Spieluhr: steht in der Pause still (state.js)
   const dt = Math.min((now - lastTime), 100);
   lastTime = now;
 

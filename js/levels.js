@@ -20,7 +20,7 @@ function level() {
 // Wird bei jedem Spielstart aufgerufen.
 // Im Solo-Modus werden Level gar nicht erst angezeigt!
 function startLevel() {
-  levelStartTime = performance.now();
+  levelStartTime = spielZeit();
   if (teamMode) {
     levelEl.textContent = `${currentLevel + 1}/${levelList().length}`;
     levelHudEl.hidden = false;

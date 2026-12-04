@@ -75,7 +75,7 @@ const COMBO_PAIRS = [
     name: 'GOLD-MAUSELOCH', icon: '🐭🪙',
     desc: 'Beide sind 4 Sek. unverwundbar, rufen Mini-Kobolde und werfen 10 Gold-Käse-Bomben!',
     trigger: (a, b) => {
-      const now = performance.now();
+      const now = spielZeit();
       actors[a].hiddenUntil = now + 4000;
       actors[b].hiddenUntil = now + 4000;
       spawnMinis(kindOf(a) === 'kobold' ? a : b);
@@ -166,8 +166,8 @@ const COMBO_PAIRS = [
     trigger: (a, b) => {
       const d = kindOf(a) === 'drache' ? a : b;
       dragonBite(d);
-      actors[a].hiddenUntil = performance.now() + 3500;
-      actors[b].hiddenUntil = performance.now() + 3500;
+      actors[a].hiddenUntil = spielZeit() + 3500;
+      actors[b].hiddenUntil = spielZeit() + 3500;
       return triggerVolleyCombo(a, b, '🦷', '🧀', 10, 3, '🐭🦷 SCHATTEN-BISS KOMBO!');
     }
   },
@@ -285,7 +285,7 @@ function triggerTeamComboPair(a, b) {
 
 // 📣 Fügt den goldenen Verbindungsstrahl + Combo-Titel zwischen den beiden Partnern hinzu
 function addComboBanner(a, b, label) {
-  const now = performance.now();
+  const now = spielZeit();
   comboBanners.push({ a, b, label, born: now, until: now + 2000 });
   if (actors[a]?.body) spawnParticles(actors[a].body.position.x, actors[a].body.position.y, '#facc15', 25);
   if (actors[b]?.body) spawnParticles(actors[b].body.position.x, actors[b].body.position.y, '#38bdf8', 25);
@@ -325,7 +325,7 @@ function triggerBurnVolleyCombo(a, b, emojiA, emojiB, count, damage, title) {
 function triggerStunVolleyCombo(a, b, emojiA, emojiB, count, damage, stunSec, title) {
   const targets = popcornTargets(a);
   if (!targets.length) return false;
-  const now = performance.now();
+  const now = spielZeit();
   for (let i = 0; i < Math.min(3, targets.length); i++) {
     const v = targets[i];
     if (!isHidden(v)) actors[v].stunnedUntil = Math.max(actors[v].stunnedUntil || 0, now + stunSec * 1000);
@@ -363,7 +363,7 @@ function triggerKoboldThrowsCorn(a, b) {
 
   addComboBanner(koboldName, cornName, '🧌🌽 KOBOLD WIRFT DEN MAIS!');
   const startPos = actors[koboldName].body.position;
-  const now = performance.now();
+  const now = spielZeit();
 
   // Der Mais fliegt von Gegner zu Gegner und prallt mit Mega-Wucht an allen ab!
   const waypoints = targets.slice(0, 5).map(t => ({
@@ -392,7 +392,7 @@ function triggerKoboldThrowsCorn(a, b) {
 // 🐉🔥 SPEZIAL-WUNSCH 2: Drache + Goblin → Beide fangen an zu brennen und verbrennen die Nachbar-Gegner!
 function triggerBurningAuraCombo(a, b, seconds, radius, title) {
   addComboBanner(a, b, title);
-  const now = performance.now();
+  const now = spielZeit();
   burningAuras.push({
     actors: [a, b],
     radius: radius || 115,

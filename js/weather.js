@@ -49,7 +49,7 @@ function landRaindrop(drop) {
   growingTrees.push({
     x: drop.x,
     y: groundY() - Math.random() * height * 0.04,
-    born: performance.now(),
+    born: spielZeit(),
     emoji: GAME_CONFIG.treeEmojis[Math.floor(Math.random() * GAME_CONFIG.treeEmojis.length)]
   });
 }
@@ -104,7 +104,7 @@ function drawWeather(now) {
 // 👆 Antippen am Himmel: Sonne/Mond wechselt Tag und Nacht, Wolke lässt es regnen.
 function handleSkyTap(x, y) {
   if (arenaHasImage()) return; // 🗺️ Bild-Arena: kein Himmel zum Antippen
-  const now = performance.now();
+  const now = spielZeit();
   const light = skyLightPos();
   if (Math.hypot(x - light.x, y - light.y) < 45) {
     GAME_CONFIG.dayMode = !GAME_CONFIG.dayMode;

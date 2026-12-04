@@ -75,13 +75,13 @@ function startAim(pointerId, eingabe = {}) {
   if (!isPlaying || isPaused) return;
   if (aim) return; // Ein zweiter Finger übernimmt keinen laufenden Schuss.
   initAudio();
-  aim = { start: performance.now(), pointerId, fullPlayed: false, eingabe, freierStart: freierZielpunkt() };
+  aim = { start: spielZeit(), pointerId, fullPlayed: false, eingabe, freierStart: freierZielpunkt() };
 }
 
 // 👆 Loslassen: kurz = normaler Schuss, lang = gezielter Schuss
 function releaseAim(pointerId) {
   if (!aim || (pointerId !== undefined && aim.pointerId !== pointerId)) return;
-  const now = performance.now();
+  const now = spielZeit();
   const held = now - aim.start;
   const charge = aimCharge(now);
   aim = null;

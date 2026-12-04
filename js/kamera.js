@@ -242,7 +242,7 @@ window.addEventListener('pointermove', (event) => {
 for (const type of ['pointerup', 'pointercancel']) {
   window.addEventListener(type, (event) => {
     if (!kameraZug || kameraZug.id !== event.pointerId) return;
-    if (kameraBlick) kameraBlick.bis = performance.now() + GAME_CONFIG.bigArena.lookBackMs;
+    if (kameraBlick) kameraBlick.bis = spielZeit() + GAME_CONFIG.bigArena.lookBackMs;
     kameraZug = null;
   });
 }
@@ -252,5 +252,5 @@ function resetCamera() {
   kameraBlick = null;
   kameraZug = null;
   kameraFolgt = null;
-  updateCamera(performance.now(), true);
+  updateCamera(spielZeit(), true);
 }

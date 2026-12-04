@@ -93,7 +93,7 @@ function chooseAndStart(name, ranked = false) {
 // Wird bei jedem Start aufgerufen: Knöpfe der Gegner-Figuren sperren (eigene Team-Figuren bleiben anklickbar zum Wechseln!),
 // Startplatz merken und Bot-Würfe neu planen.
 function setupPlayers() {
-  const now = performance.now();
+  const now = spielZeit();
   cpuNextThrow = {};
   if (teamMode && (!playerActor || !chosenTeam.includes(playerActor) || !isAlive(playerActor))) {
     playerActor = chosenTeam.find(isAlive) || chosenTeam[0] || null;
@@ -353,7 +353,6 @@ for (const name of characterOrder()) {
 refreshUnlockTiles();
 
 changeBtn.addEventListener('click', () => {
-  spectating = false; // 👀 Zurück ins Menü: Bots hören auf
   gameOverScreen.classList.remove('active');
   startScreen.classList.add('active');
   refreshUnlockTiles();

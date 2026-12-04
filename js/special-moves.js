@@ -14,7 +14,7 @@ let steer = { active: false, id: null, x: 0, y: 0 }; // Wo zeigt dein Finger hin
 // ---------- 🧌 Kobold: Mini-Kobolde ----------
 function spawnMinis(name) {
   const cfg = GAME_CONFIG.miniKobolds;
-  const now = performance.now();
+  const now = spielZeit();
   for (let i = 0; i < cfg.count; i++) {
     const body = Bodies.circle(0, 0, 24, {
       isStatic: true, isSensor: true, label: 'miniKobold',
@@ -88,7 +88,7 @@ function catJump(name) {
   const victim = targetOf(name);
   if (!victim) return false;
   const from = { ...actors[name].body.position };
-  actors[name].jump = { victim, from, start: performance.now(), landed: false };
+  actors[name].jump = { victim, from, start: spielZeit(), landed: false };
   playSound('jump');
 }
 
@@ -96,7 +96,7 @@ function dragonBite(name) {
   const victim = targetOf(name);
   if (!victim) return false;
   const from = { ...actors[name].body.position };
-  actors[name].jump = { type: 'bite', victim, from, start: performance.now(), landed: false, chomps: 0 };
+  actors[name].jump = { type: 'bite', victim, from, start: spielZeit(), landed: false, chomps: 0 };
   playSound('jump');
 }
 
@@ -220,12 +220,12 @@ function drawDragonBites(now) {
 // ---------- 🐭 Maus: Verstecken ----------
 // Versteckt? Dann gibt es keinen Schaden (physics.js fragt das in applyHit).
 function isHidden(name) {
-  return actors[name] && actors[name].hiddenUntil > performance.now();
+  return actors[name] && actors[name].hiddenUntil > spielZeit();
 }
 
 function hideMouse(name) {
   const actor = actors[name];
-  actor.hiddenUntil = performance.now() + GAME_CONFIG.hideSeconds * 1000;
+  actor.hiddenUntil = spielZeit() + GAME_CONFIG.hideSeconds * 1000;
   actor.body.collisionFilter.mask = 0; // Kollidiert mit gar nichts mehr – alles fliegt durch
   // Im Loch gehen Feuer & Gift aus (trefferfolgen.js)
   for (const [schluessel, folge] of aktiveTrefferfolgen) {

@@ -21,6 +21,7 @@
         <div id="levelHud" class="hud-item" hidden>LEVEL <span id="level">1</span></div>
         <div id="trophyHud" class="hud-item trophy-hud">🏆 <span id="trophies">0</span></div>
       </div>
+      <button id="pauseBtn" class="sound-btn pause-btn" type="button" aria-label="Pause">⏸️</button>
 
       <!-- 👤 Willkommens-Fenster beim Reinkommen: Zufalls-Spitznamen wählen für 100% Datenschutz -->
       <div id="welcomeNameScreen" class="overlay-screen">
@@ -335,15 +336,30 @@
 
       <!-- Game Over Screen -->
       <div id="gameOverScreen" class="overlay-screen">
-        <h2>BUMM! 💥</h2>
+        <h2 id="gameOverTitle">BUMM! 💥</h2>
         <p id="winnerMsg" class="winner-msg"></p>
         <p id="trophyRewardMsg" class="trophy-reward-msg" hidden></p>
-        <p>Treffer: <span id="finalScore">0</span></p>
+        <div id="roundStats" class="round-stats" hidden></div>
+        <span id="finalScore" hidden>0</span>
         <p id="newRecordMsg" class="record-msg" style="display: none;">🎉 NEUER REKORD! 🎉</p>
-        <button id="restartBtn" class="btn">NOCHMAL SPIELEN 🔄</button>
-        <button id="leaderboardOverBtn" class="btn btn-trophy btn-small">🏆 HIGHSCORES & RANGLISTE</button>
-        <button id="changeBtn" class="btn btn-small">🎭 Andere Figur</button>
-        <button id="creditsBtn" class="btn btn-small">🎬 ABSPANN</button>
+        <div class="over-buttons">
+          <button id="restartBtn" class="btn">NOCHMAL SPIELEN 🔄</button>
+          <button id="changeBtn" class="btn btn-home">🏠 ZUM HAUPTMENÜ</button>
+        </div>
+        <div class="over-buttons over-small">
+          <button id="leaderboardOverBtn" class="btn btn-trophy btn-small">🏆 RANGLISTE</button>
+          <button id="creditsBtn" class="btn btn-small">🎬 ABSPANN</button>
+        </div>
+      </div>
+
+      <!-- ⏸️ Pause-Menü (pause.js): Spieluhr steht still -->
+      <div id="pauseScreen" class="overlay-screen">
+        <h2>⏸️ PAUSE</h2>
+        <p class="team-hint">Alles wartet auf dich – auch die Bots. 😴</p>
+        <button id="resumeGameBtn" class="btn" type="button">▶️ WEITER SPIELEN</button>
+        <button id="pauseRestartBtn" class="btn btn-small" type="button">🔄 RUNDE NEU STARTEN</button>
+        <button id="pauseHomeBtn" class="btn btn-small" type="button">🏠 ZUM HAUPTMENÜ</button>
+        <p class="team-hint pause-note">Wer die Runde verlässt oder neu startet, bekommt für diese Runde keine Belohnung.</p>
       </div>
 
       <!-- 📱🔄 Hinweis: Bitte das Handy quer halten! -->
@@ -558,6 +574,8 @@
   <script src="js/controls.js"></script>
   <script src="js/zielhilfe.js"></script>
   <script src="js/zielen.js"></script>
+  <script src="js/pause.js"></script>
+  <script src="js/runden-statistik.js"></script>
   <script src="js/credits.js"></script>
   <script src="js/shop.js"></script>
   <script src="js/chest-loot.js"></script>

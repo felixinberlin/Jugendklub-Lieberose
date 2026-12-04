@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const Matter = require('../matter.min.js');
 const world = vm.createContext({
-  ...Matter, console, performance, Math, document: { hidden: false },
+  ...Matter, console, performance, spielZeit: () => performance.now(), Math, document: { hidden: false },
   teamMode: false, TEAM_BITS: { mine:256, enemy:512 }, MINI_BIT: 1024, width: 1400, height: 900, isPaused: false,
   engine: Matter.Engine.create(), actors: {},
   mapScale: () => 0.72, battleRunning: () => true, isStunned: () => false,

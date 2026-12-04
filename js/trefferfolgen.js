@@ -40,7 +40,7 @@ function treffeMitGeschoss(ziel, daten) {
 function explosionsTreffer(geschoss) {
   const daten = geschoss.customData;
   const radius = daten.explosionsRadius;
-  explosionsWellen.push({ x: geschoss.position.x, y: geschoss.position.y, radius, startZeit: performance.now() });
+  explosionsWellen.push({ x: geschoss.position.x, y: geschoss.position.y, radius, startZeit: spielZeit() });
   for (const ziel of Object.keys(actors)) {
     if (!istWurfGegner(daten.shooter, ziel)) continue;
     const koerper = actors[ziel].body;

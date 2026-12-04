@@ -83,7 +83,7 @@ function triggerPlayerShoot(aimX, aimY, shot) {
   if (!mine.length) return;
   const lead = mine[0];
   const cdSec = getCharStat(lead, 'attackCooldown') || 1.2;
-  const now = performance.now();
+  const now = spielZeit();
   // Noch nie geworfen = sofort bereit (sonst blockiert der Cooldown kurz nach dem Laden der Seite)
   const wait = cdSec * 1000 - (now - (actors[lead]?.lastThrow ?? -Infinity));
   if (wait > 0) {
@@ -141,7 +141,7 @@ function updateControlHud() {
   if (!mine.length) return;
 
   const lead = mine[0];
-  const now = performance.now();
+  const now = spielZeit();
 
   // 1. 🎯 Runder Schieß-Knopf mit individuellem Cooldown & Schaden
   if (actors[lead]) {

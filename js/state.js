@@ -40,9 +40,25 @@ let height = 640;
 
 // Game State
 let isPlaying = false;
-let isPaused = false;
-// 👀 Du bist raus, aber die Bots kämpfen im Hintergrund weiter, bis nur noch einer steht (knockout.js)
+let isPaused = false; // ⏸️ Nur über setzePause() ändern (pause.js), sonst stimmt die Spieluhr nicht
+// 👀 Zuschauen: Seit v4.4 aus (wer raus ist, beendet die Runde). Bleibt für alten Code, ist immer false.
 let spectating = false;
+
+// ⏱️ Spieluhr: läuft wie performance.now(), bleibt aber in der Pause stehen.
+// Alles im Kampf (Wurfpausen, Gadgets, Kräfte, Bots) fragt spielZeit() – so läuft nach der Pause
+// nichts auf einmal ab.
+let pausenGesamt = 0; // So lange war schon Pause (ms)
+let pausenStart = 0;
+function spielZeit() {
+  const jetzt = performance.now();
+  return jetzt - pausenGesamt - (isPaused ? jetzt - pausenStart : 0);
+}
+function setzePause(an) {
+  if (an === isPaused) return;
+  if (an) pausenStart = performance.now();
+  else pausenGesamt += performance.now() - pausenStart;
+  isPaused = an;
+}
 // Läuft gerade ein Kampf? (Du spielst – oder die Bots kämpfen ohne dich weiter)
 function battleRunning() { return isPlaying || spectating; }
 let score = 0;

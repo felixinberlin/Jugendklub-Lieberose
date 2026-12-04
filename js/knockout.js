@@ -32,7 +32,7 @@ function targetOf(name) {
 }
 
 // Wird in physics.js nach jedem Treffer aufgerufen.
-function checkKnockout(name) {
+function checkKnockout(name, shooter) {
   const actor = actors[name];
   if (!isAlive(name)) return;
   const maxHp = actor.maxHp || (GAME_CONFIG.maxHits * 5);
@@ -50,6 +50,7 @@ function checkKnockout(name) {
   const btn = actorBtn(name);
   if (btn) btn.style.display = 'none';
   updateSpecialBar(); // ⚡ Knopf der Figur verschwindet (specials.js)
+  noteKnockout(name, shooter); // 📊 Platz und K.o.s (runden-statistik.js)
 
   // ⚔️ Team-Modus: Ist deine gerade gesteuerte Figur raus, übernimmst du sofort die nächste lebende Team-Figur!
   if (teamMode) {
@@ -66,24 +67,14 @@ function checkKnockout(name) {
 
   const alive = Object.keys(actors).filter(isAlive);
 
-  // 😵 Deine eigene Figur ist raus? Dann ist das Spiel für dich vorbei –
-  // aber die Bots kämpfen im Hintergrund weiter, bis nur noch einer steht! 👀
+  // 😵 Deine eigene Figur ist raus? Dann ist die Runde vorbei – alles bleibt stehen.
   if (name === playerActor) {
     endGame(null);
-    if (alive.length > 1) spectating = true;
     return;
   }
 
   // 🏆 Nur noch eine Figur übrig? Dann hat sie gewonnen!
-  if (alive.length <= 1) {
-    if (spectating) {
-      // Du warst schon raus: nur noch verkünden, welcher Bot am Ende gewonnen hat
-      spectating = false;
-      if (alive[0]) winnerMsgEl.textContent = `😵 Du bist raus! · 🏆 ${actors[alive[0]].name} gewinnt am Ende!`;
-      return;
-    }
-    endGame(alive[0]);
-  }
+  if (alive.length <= 1) endGame(alive[0]);
 }
 
 // Spiel vorbei: Gewinner anzeigen.
@@ -92,10 +83,15 @@ function endGame(winner) {
   isPlaying = false;
   if (typeof updateControlHud === 'function') updateControlHud();
   finalScoreEl.textContent = score;
+  document.getElementById('gameOverTitle').textContent = 'BUMM! 💥';
+  document.getElementById('roundStats').hidden = true;
   if (teamMode) {
     finishLevel(teamResult() === true); // 🏅 levels.js
   } else if (playerActor !== null) {
-    finishLevel(isAlive(playerActor) && winner === playerActor); // 🏅 levels.js
+    const won = isAlive(playerActor) && winner === playerActor;
+    finishLevel(won); // 🏅 levels.js
+    showRoundStats(won); // 📊 runden-statistik.js
+    document.getElementById('gameOverTitle').textContent = won ? 'SIEG! 🏆' : 'BUMM! 💥';
   } else {
     winnerMsgEl.textContent = winner ? `🏆 ${actors[winner].name} gewinnt! 🏆` : 'Alle sind raus! 🤯';
     restartBtn.textContent = 'NOCHMAL SPIELEN 🔄';

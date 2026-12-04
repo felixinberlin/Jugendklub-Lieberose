@@ -81,7 +81,7 @@ function chargeSpecial(name) {
 
 // Ist die Figur gerade im Wirbel gefangen? 🌪️
 function isStunned(name) {
-  return actors[name] && actors[name].stunnedUntil > performance.now();
+  return actors[name] && actors[name].stunnedUntil > spielZeit();
 }
 
 // ⚡ Löst NUR die einzelne Spezialfähigkeit von `name` aus (für die Fähigkeits-Buttons nebeneinander!)

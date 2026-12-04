@@ -17,7 +17,7 @@ function hadesHunt(name) {
   const targets = shuffled(ghostTargets(name));
   if (!targets.length) return false;
   const cfg = GAME_CONFIG.hadesGhosts;
-  const now = performance.now();
+  const now = spielZeit();
   const { x, y } = actors[name].body.position;
   for (let i = 0; i < cfg.count; i++) {
     const angle = (i / cfg.count) * Math.PI * 2;

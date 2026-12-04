@@ -35,7 +35,7 @@ function updateFootballers() {
 
 // 🤲 Jubelt die Figur gerade mit der 6-7-Geste? (startet in physics.js nach einem Treffer)
 function isSixSeven(actor) {
-  return actor.sixSevenUntil > performance.now();
+  return actor.sixSevenUntil > spielZeit();
 }
 
 // Malt den Fußballer um den Punkt (0, 0). `size` ist die ungefähre Gesamthöhe.

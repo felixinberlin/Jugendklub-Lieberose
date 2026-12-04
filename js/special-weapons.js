@@ -20,7 +20,7 @@ function bigBall(name) {
     collisionFilter: { group: -1, category: 2, mask: 1 | everyoneExcept(name) | MINI_BIT },
     customData: {
       emoji: '⚽', size: cfg.size, isPlayerBomb: true, shooter: name, target: targetName,
-      born: performance.now(), damage: cfg.damage, special: true, steer: true, lifeMs: cfg.seconds * 1000
+      born: spielZeit(), damage: cfg.damage, special: true, steer: true, lifeMs: cfg.seconds * 1000
     }
   });
   Body.setVelocity(ball, { x: (to.x - from.x) / d * cfg.speed, y: (to.y - from.y) / d * cfg.speed });
@@ -95,7 +95,7 @@ function fireSpear(name) {
     customData: {
       spear: true, pierce: true, burn: true, special: true, isPlayerBomb: true,
       emoji: '🔱', size: 32, damage: cfg.damage, shooter: name, target: targetName,
-      born: performance.now(), lifeMs: 3000, vx, vy
+      born: spielZeit(), lifeMs: 3000, vx, vy
     }
   });
   spear.hitSet = new Set();
@@ -187,7 +187,7 @@ function zeusStorm(name) {
   if (!targetName || !isAlive(targetName)) return false;
   const cfg = GAME_CONFIG.zeusStorm;
   const pos = actors[targetName].body.position;
-  const now = performance.now();
+  const now = spielZeit();
   zeusStorms.push({
     shooter: name,
     x: pos.x,
@@ -320,7 +320,7 @@ function yamalMusialaCombo(name, partnerName) {
   const cfg = GAME_CONFIG.yamalMusialaCombo || { balls: 14, damage: 3, size: 42 };
   const p1 = actors[name].body.position;
   const p2 = actors[partnerName] ? actors[partnerName].body.position : p1;
-  const now = performance.now();
+  const now = spielZeit();
 
   activeComboLinks.push({
     a: name,
@@ -363,7 +363,7 @@ function yamalSpecial(name) {
 
   const from = { ...actors[name].body.position };
   const center = { x: width / 2, y: height / 2 };
-  const now = performance.now();
+  const now = spielZeit();
 
   yamalStars.push({
     shooter: name,
