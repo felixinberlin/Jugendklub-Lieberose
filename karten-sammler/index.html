@@ -24,6 +24,9 @@
         </button>
       </div>
       <div class="top-actions">
+        <button id="playerProfileTopBtn" class="pill pill-player" type="button" title="Dein Spielername &amp; Rangliste">
+          🏆 <span id="hudPlayerName">…</span> · <b id="hudCollectorPts">0</b>
+        </button>
         <a class="pill pill-switch" href="../index.html?auswahl=1" title="Zurück zur Spiel-Auswahl">🕹️ Spiele</a>
         <button id="secretBookBtn" class="pill pill-book" type="button" hidden title="Das Buch der Mysterien und Faszinationen">📕 Das Buch</button>
         <button id="helpBtn" class="icon-btn" type="button" aria-label="Spielanleitung öffnen" title="Spielanleitung">❓</button>
@@ -205,6 +208,48 @@
         <h3 class="section-title">🃏 Deine freien Karten zum Einzelverkauf</h3>
         <div id="sellableGrid" class="extras-grid"></div>
       </section>
+
+      <!-- TAB 5: RANGLISTE & GEMEINSAMER SPIELERNAME -->
+      <section id="tab-leaderboard" class="tab-panel" aria-label="Rangliste und Spielername">
+        <div class="ks-lb-banner">
+          <div class="ks-lb-head">
+            <div>
+              <h2>🏆 Sammler-Rangliste &amp; dein Spielername</h2>
+              <p class="muted">Derselbe Zufalls-Spitzname gilt auch in <b>🥊 The Fightzone</b>!</p>
+            </div>
+            <button id="refreshLeaderboardBtn" class="btn btn-small" type="button">🔄 Aktualisieren</button>
+          </div>
+
+          <div class="ks-name-box">
+            <div class="ks-name-current">
+              <span class="muted">Dein Name:</span>
+              <strong id="lbCurrentName">…</strong>
+              <span id="lbCloudBadge" class="ks-cloud-badge">💾 Lokal</span>
+            </div>
+            <div class="ks-name-actions">
+              <button id="rollNickBtn" class="btn btn-small btn-purple" type="button">🎲 Neue Namen würfeln</button>
+              <button id="deleteNickBtn" class="btn btn-small btn-danger" type="button">🗑️ Name freigeben</button>
+            </div>
+          </div>
+
+          <p class="muted" style="margin-top:6px;">Wähle einen Zufalls-Namen (kein freies Tippen – 100 % Datenschutz):</p>
+          <div id="nickChipsRow" class="ks-nick-chips"></div>
+
+          <div id="lbMyStats" class="ks-my-stats"></div>
+        </div>
+
+        <div class="ks-lb-tabs" role="tablist" aria-label="Ranglisten-Ansicht">
+          <button class="ks-lb-tab active" data-lb-mode="score" type="button">🏅 Sammler-Punkte</button>
+          <button class="ks-lb-tab" data-lb-mode="unique" type="button">📖 Hefter (300)</button>
+          <button class="ks-lb-tab" data-lb-mode="fightzone" type="button">🥊 Fightzone-Rekorde</button>
+        </div>
+
+        <div id="cardsLeaderboardList" class="ks-lb-list"></div>
+
+        <p class="muted ks-lb-footnote">
+          💡 <b>Sammler-Punkte:</b> Seltenheit jeder entdeckten Karte (10 / 25 / 60 / 150 / 350) + bestes Glitzer-Finish (+15 Holo · +35 Gold · +75 Schatten) + 100 Punkte pro entdeckter 3×3 Tisch-Kombo. Dein Bestwert bleibt auch beim Verkaufen von Doppelten erhalten!
+        </p>
+      </section>
     </main>
 
     <!-- Untere Navigation -->
@@ -220,6 +265,9 @@
       </button>
       <button class="nav-btn" data-tab="market" type="button">
         <span>🤝</span><small>Marktplatz</small>
+      </button>
+      <button class="nav-btn" data-tab="leaderboard" type="button">
+        <span>🏆</span><small>Rangliste</small>
       </button>
     </nav>
   </div>
@@ -273,8 +321,8 @@
             <p>Finde jede der <b>300 Karten</b> sofort über Status-Knöpfe (Meine, Frei, Doppelte, Glitzer, Am Tisch, Vorschau, Geheim), Seltenheiten, Elemente, Welt oder Sortierung – mit bis zu 72 Karten pro Seite!</p>
           </div>
           <div class="help-card">
-            <h3>4. 📦 Packs, Gold-Boxen &amp; Bots</h3>
-            <p>Kaufe Packs unter <b>👑 Gold-Boxen</b>, reiße sie unter <b>📦 Packs</b> auf und handle freie Doppelte mit <b>🤖 Computer-Sammlern</b> auf dem Marktplatz.</p>
+            <h3>4. 📦 Packs, Gold-Boxen &amp; Rangliste</h3>
+            <p>Kaufe Packs unter <b>👑 Gold-Boxen</b>, reiße sie unter <b>📦 Packs</b> auf, handle mit <b>🤖 Computer-Sammlern</b> und miss dich unter <b>🏆 Rangliste</b> – mit demselben Namen wie in <i>The Fightzone</i>!</p>
           </div>
         </div>
         <p class="muted" style="margin-top:12px;">
@@ -305,6 +353,7 @@
   <script src="../karten-sammler/card-animations.js"></script>
   <script src="../karten-sammler/audio.js"></script>
   <script src="../karten-sammler/state.js"></script>
+  <script src="../karten-sammler/highscores.js"></script>
   <script src="../karten-sammler/ui.js"></script>
 </body>
 </html>

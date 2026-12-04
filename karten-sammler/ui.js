@@ -10,6 +10,8 @@
   let lastRevealed = null;
   let rippingPackUid = null;
   let selectedCardForMove = null;
+  let lbMode = 'score'; // 'score' | 'unique' | 'fightzone'
+  let nickSuggestions = [];
 
   // Filter-Zustand für schnelles Finden im Hefter
   const filters = {
@@ -26,12 +28,20 @@
   const packMap = KartenEngine.packDefMap();
   const el = id => document.getElementById(id);
 
+  function escapeHtml(text) {
+    return String(text || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
   function setToast(msg) {
     el('toastBar').textContent = msg;
   }
 
   function persistAndRender() {
+    const colStats = KartenEngine.computeCollectionStats(state);
     KartenEngine.saveState(state);
+    if (typeof KartenHighscores !== 'undefined') {
+      KartenHighscores.recordCardScore(colStats);
+    }
     renderAll();
   }
 
@@ -134,6 +144,15 @@
     if (bookBtn) {
       const hasBook = Array.isArray(state.unlockedBookChapters) && state.unlockedBookChapters.length > 0;
       bookBtn.hidden = !hasBook;
+    }
+    const colStats = KartenEngine.computeCollectionStats(state);
+    const hudName = el('hudPlayerName');
+    const hudPts = el('hudCollectorPts');
+    if (hudName && typeof KartenHighscores !== 'undefined') {
+      hudName.textContent = KartenHighscores.getPlayerName() || 'Sammler';
+    }
+    if (hudPts) {
+      hudPts.textContent = colStats.bestScore.toLocaleString('de-DE');
     }
   }
 
@@ -830,11 +849,109 @@
     el('cardModal').hidden = true;
   }
 
+  function renderLeaderboardTab() {
+    if (typeof KartenHighscores === 'undefined') return;
+    const stats = KartenEngine.computeCollectionStats(state);
+    const activeName = KartenHighscores.ensurePlayerIdentity(true);
+
+    el('lbCurrentName').textContent = activeName;
+    const cloudEl = el('lbCloudBadge');
+    cloudEl.textContent = KartenHighscores.isOnline() ? '☁️ Live-Cloud verbunden' : '💾 Lokal (Offline bereit)';
+    cloudEl.classList.toggle('is-online', KartenHighscores.isOnline());
+
+    el('lbMyStats').innerHTML =
+      `<span class="ks-stat-pill">🏅 Rekord: <b>${stats.bestScore.toLocaleString('de-DE')}</b> Pkt</span>` +
+      `<span class="ks-stat-pill">📖 Hefter: <b>${stats.uniqueCards}/300</b></span>` +
+      `<span class="ks-stat-pill">✨ Glitzer: <b>${stats.shinySpecies}</b></span>` +
+      `<span class="ks-stat-pill">🔮 Kombos: <b>${stats.combos}/${KARTEN_CONFIG.combos.length}</b></span>`;
+
+    if (!nickSuggestions.length) {
+      nickSuggestions = KartenHighscores.getNicknameSuggestions(5, activeName);
+    }
+    el('nickChipsRow').innerHTML = nickSuggestions.map(nick => `
+      <button type="button" class="f-chip ${nick === activeName ? 'active' : ''}" data-pick-nick="${escapeHtml(nick)}">${escapeHtml(nick)}</button>
+    `).join('');
+
+    document.querySelectorAll('[data-lb-mode]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lbMode === lbMode);
+    });
+
+    const listEl = el('cardsLeaderboardList');
+    const medals = ['🥇', '🥈', '🥉'];
+    const meLow = activeName.trim().toLowerCase();
+
+    if (lbMode === 'fightzone') {
+      const fz = KartenHighscores.loadFightzoneScores()
+        .filter(p => KartenHighscores.isValidNickname(p.name) && (Number(p.score) || 0) > 0)
+        .sort((a, b) => (b.score - a.score) || (b.trophies - a.trophies))
+        .slice(0, 20);
+      const maxVal = Math.max(1, fz[0]?.score || 1);
+      listEl.innerHTML = fz.length ? fz.map((p, idx) => {
+        const isMe = p.name.trim().toLowerCase() === meLow;
+        const pct = Math.round(((p.score || 0) / maxVal) * 100);
+        return `
+          <div class="ks-lb-row ${idx === 0 ? 'is-first' : ''} ${isMe ? 'is-me' : ''}">
+            <span class="ks-lb-rank">${medals[idx] || `#${idx + 1}`}</span>
+            <span class="ks-lb-emoji">🥊</span>
+            <div class="ks-lb-info">
+              <div class="ks-lb-name">${escapeHtml(p.name)}${isMe ? '<span class="ks-me-badge">DU ⭐</span>' : ''}</div>
+              <div class="ks-lb-sub">🏆 ${p.trophies || 0} Pokale in der Fightzone</div>
+              <div class="ks-lb-bar"><i style="width:${pct}%"></i></div>
+            </div>
+            <span class="ks-lb-val">🎯 ${p.score || 0}</span>
+          </div>
+        `;
+      }).join('') : '<p class="muted">Noch keine Fightzone-Highscores geladen. Öffne dort eine Runde oder tippe auf „🔄 Aktualisieren“!</p>';
+      return;
+    }
+
+    const byUnique = lbMode === 'unique';
+    const sorted = KartenHighscores.loadCardScores()
+      .filter(p => KartenHighscores.isValidNickname(p.name) && ((Number(p.score) || 0) > 0 || (Number(p.uniqueCards) || 0) > 0))
+      .sort((a, b) => byUnique
+        ? ((b.uniqueCards || 0) - (a.uniqueCards || 0)) || ((b.score || 0) - (a.score || 0))
+        : ((b.score || 0) - (a.score || 0)) || ((b.uniqueCards || 0) - (a.uniqueCards || 0)))
+      .slice(0, 20);
+
+    const maxVal = Math.max(1, byUnique ? (sorted[0]?.uniqueCards || 1) : (sorted[0]?.score || 1));
+    listEl.innerHTML = sorted.length ? sorted.map((p, idx) => {
+      const isMe = p.name.trim().toLowerCase() === meLow;
+      const val = byUnique ? (p.uniqueCards || 0) : (p.score || 0);
+      const pct = Math.round((val / maxVal) * 100);
+      const primary = byUnique ? `📖 ${p.uniqueCards || 0}/300` : `🏅 ${(p.score || 0).toLocaleString('de-DE')}`;
+      const secondary = byUnique
+        ? `🏅 ${(p.score || 0).toLocaleString('de-DE')} Sammler-Punkte · ✨ ${p.shinyCount || 0} Glitzer · 🔮 ${p.combos || 0} Kombos`
+        : `📖 ${p.uniqueCards || 0}/300 Karten · ✨ ${p.shinyCount || 0} Glitzer · 🔮 ${p.combos || 0} Kombos`;
+      return `
+        <div class="ks-lb-row ${idx === 0 ? 'is-first' : ''} ${isMe ? 'is-me' : ''}">
+          <span class="ks-lb-rank">${medals[idx] || `#${idx + 1}`}</span>
+          <span class="ks-lb-emoji">${escapeHtml(p.emoji || '🃏')}</span>
+          <div class="ks-lb-info">
+            <div class="ks-lb-name">${escapeHtml(p.name)}${isMe ? '<span class="ks-me-badge">DU ⭐</span>' : ''}</div>
+            <div class="ks-lb-sub">${secondary}</div>
+            <div class="ks-lb-bar"><i style="width:${pct}%"></i></div>
+          </div>
+          <span class="ks-lb-val">${primary}</span>
+        </div>
+      `;
+    }).join('') : '<p class="muted">Noch keine Sammler in der Rangliste – öffne dein erstes Karten-Pack! 📦</p>';
+  }
+
+  async function refreshNickChips() {
+    if (typeof KartenHighscores === 'undefined') return;
+    nickSuggestions = await KartenHighscores.fetchOrGenerate5Suggestions(KartenHighscores.getPlayerName());
+    renderLeaderboardTab();
+  }
+
   function switchTab(tabId) {
     currentTab = tabId;
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
     renderAll();
+    if (tabId === 'leaderboard' && typeof KartenHighscores !== 'undefined') {
+      KartenHighscores.syncOnline();
+      refreshNickChips();
+    }
   }
 
   function renderAll() {
@@ -843,6 +960,7 @@
     if (currentTab === 'packs') renderPacksTab();
     if (currentTab === 'shop') renderShop();
     if (currentTab === 'market') renderMarket();
+    if (currentTab === 'leaderboard') renderLeaderboardTab();
   }
 
   // ========== POINTER DRAG & DROP (Hefter ⇄ Tisch & Tisch ⇄ Tisch) ==========
@@ -1146,6 +1264,73 @@
 
   el('modalCloseBtn').addEventListener('click', closeCardModal);
   el('modalBackdrop').addEventListener('click', closeCardModal);
+
+  const profileTopBtn = el('playerProfileTopBtn');
+  if (profileTopBtn) profileTopBtn.addEventListener('click', () => switchTab('leaderboard'));
+
+  const refreshLbBtn = el('refreshLeaderboardBtn');
+  if (refreshLbBtn && typeof KartenHighscores !== 'undefined') {
+    refreshLbBtn.addEventListener('click', async () => {
+      Kartensound.play('pickup');
+      refreshLbBtn.disabled = true;
+      KartenHighscores.recordCardScore(KartenEngine.computeCollectionStats(state), true);
+      await KartenHighscores.syncOnline();
+      refreshLbBtn.disabled = false;
+      setToast('Rangliste aktualisiert! 🏆');
+    });
+  }
+
+  const rollNickBtn = el('rollNickBtn');
+  if (rollNickBtn) {
+    rollNickBtn.addEventListener('click', () => {
+      Kartensound.play('pickup');
+      refreshNickChips();
+    });
+  }
+
+  const deleteNickBtn = el('deleteNickBtn');
+  if (deleteNickBtn && typeof KartenHighscores !== 'undefined') {
+    deleteNickBtn.addEventListener('click', async () => {
+      const oldName = KartenHighscores.getPlayerName();
+      if (!oldName || !window.confirm(`Spitznamen „${oldName}“ wirklich freigeben und einen neuen würfeln?`)) return;
+      Kartensound.play('pickup');
+      const res = await KartenHighscores.deletePlayerName();
+      setToast(`Neuer gemeinsamer Spielername: ${res.newName} 🎲`);
+      refreshNickChips();
+      renderAll();
+    });
+  }
+
+  document.addEventListener('click', async (e) => {
+    if (suppressNextClick) return;
+    const lbTabBtn = e.target.closest('[data-lb-mode]');
+    if (lbTabBtn) {
+      Kartensound.play('pickup');
+      lbMode = lbTabBtn.dataset.lbMode;
+      renderLeaderboardTab();
+      return;
+    }
+    const nickChip = e.target.closest('[data-pick-nick]');
+    if (nickChip && typeof KartenHighscores !== 'undefined') {
+      const chosen = nickChip.dataset.pickNick;
+      Kartensound.play('coin');
+      const res = await KartenHighscores.changePlayerName(chosen, KartenEngine.computeCollectionStats(state));
+      if (!res.ok) {
+        Kartensound.play('error');
+        setToast(res.message || 'Name leider schon belegt – probiere einen anderen! 🎲');
+        refreshNickChips();
+      } else {
+        setToast(`Dein gemeinsamer Name für beide Spiele ist jetzt: ${res.name} 🏆`);
+        renderAll();
+      }
+    }
+  });
+
+  if (typeof KartenHighscores !== 'undefined') {
+    KartenHighscores.ensurePlayerIdentity();
+    KartenHighscores.onUpdate(() => renderAll());
+    KartenHighscores.syncOnline();
+  }
 
   setInterval(() => {
     const gained = KartenEngine.tickPassiveIncome(state, Date.now());

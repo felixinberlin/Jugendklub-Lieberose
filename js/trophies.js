@@ -200,7 +200,35 @@ async function renderNicknameChips(container, inputEl, onSelect) {
 
 // 🎯 Öffentliche Highscores im Browser-Speicher (localStorage)
 const PUBLIC_HIGHSCORES_KEY = 'lieberose_public_highscores_v1';
-let lbActiveTab = 'highscores'; // 'highscores' oder 'trophies'
+const CARDS_HIGHSCORES_KEY = 'lieberose_cards_highscores_v1';
+let lbActiveTab = 'highscores'; // 'highscores', 'trophies' oder 'cards'
+
+function loadCardHighScores() {
+  try {
+    const list = JSON.parse(localStorage.getItem(CARDS_HIGHSCORES_KEY) || '[]');
+    if (Array.isArray(list)) return list;
+  } catch (e) {}
+  return [];
+}
+
+function saveCardHighScoresList(list) {
+  try {
+    localStorage.setItem(CARDS_HIGHSCORES_KEY, JSON.stringify(list));
+  } catch (e) {}
+}
+
+function renameCardScoreLocally(oldName, newName) {
+  if (!oldName || !newName || oldName.toLowerCase() === newName.toLowerCase()) return;
+  const list = loadCardHighScores();
+  const oldLow = oldName.trim().toLowerCase();
+  const newLow = newName.trim().toLowerCase();
+  const idx = list.findIndex(e => (e.name || '').trim().toLowerCase() === oldLow);
+  if (idx < 0) return;
+  const moved = { ...list[idx], name: newName };
+  const cleaned = list.filter((e, i) => i !== idx && (e.name || '').trim().toLowerCase() !== newLow);
+  cleaned.push(moved);
+  saveCardHighScoresList(cleaned);
+}
 
 function loadPublicHighScores() {
   try {
@@ -455,6 +483,7 @@ async function deleteNicknameOnline(name) {
   clearPendingSync();
   const list = loadPublicHighScores().filter(p => (p.name || '').toLowerCase() !== clean.toLowerCase());
   savePublicHighScoresList(list);
+  saveCardHighScoresList(loadCardHighScores().filter(p => (p.name || '').toLowerCase() !== clean.toLowerCase()));
 
   const freshNick = generateRandomNickname();
   currentPlayerName = freshNick;
@@ -544,6 +573,7 @@ const leaderboardOverBtn = document.getElementById('leaderboardOverBtn');
 const leaderboardBackBtn = document.getElementById('leaderboardBackBtn');
 const lbTabHighscore = document.getElementById('lbTabHighscore');
 const lbTabTrophies = document.getElementById('lbTabTrophies');
+const lbTabCards = document.getElementById('lbTabCards');
 const lbRollRandomBtn = document.getElementById('lbRollRandomBtn');
 const lbDeleteNameBtn = document.getElementById('lbDeleteNameBtn');
 
@@ -726,10 +756,12 @@ function registerOrUpdatePlayerName(newName, isInitial) {
   const clean = (newName || '').trim();
   if (!isValidNickname(clean)) return false; // 🛡️ Nur Zufalls-Namen, kein freier Text
   if (!isInitial && cooldownMsRemaining() > 0) return false;
+  const prevPlayerName = currentPlayerName;
   currentPlayerName = clean;
   trophiesData.playerName = clean; // 💾 bleibt im Browser, auch nach Tab-Schließen
   trophiesData.nameChangedAt = Date.now();
   getOrCreatePlayerEntry(clean);
+  if (prevPlayerName && prevPlayerName !== clean) renameCardScoreLocally(prevPlayerName, clean);
   if (playerNameInput) playerNameInput.value = clean;
   if (currentUserBadge) currentUserBadge.textContent = clean;
   saveTrophies();
@@ -1134,12 +1166,73 @@ function escapeHtml(text) {
 }
 
 // Zeichnet die Ranglisten-Zeilen auf den Bildschirm
+async function syncOnlineCardScores() {
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/api/highscores?game=cards`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.scores)) {
+      isOnlineDbConnected = true;
+      const map = new Map();
+      for (const item of data.scores) {
+        if (item && item.name && isValidNickname(item.name)) map.set(item.name.toLowerCase(), item);
+      }
+      const me = (currentPlayerName || '').toLowerCase();
+      const mine = loadCardHighScores().find(p => (p.name || '').toLowerCase() === me);
+      if (mine && me) {
+        const srv = map.get(me);
+        map.set(me, srv ? {
+          ...srv,
+          score: Math.max(Number(srv.score) || 0, Number(mine.score) || 0),
+          uniqueCards: Math.max(Number(srv.uniqueCards) || 0, Number(mine.uniqueCards) || 0)
+        } : mine);
+      }
+      saveCardHighScoresList(Array.from(map.values()));
+      if (leaderboardScreen && leaderboardScreen.classList.contains('active') && lbActiveTab === 'cards') {
+        renderLeaderboardRows(loadPublicHighScores());
+      }
+    }
+  } catch (e) {}
+}
+
 function renderLeaderboardRows(allScores) {
   const activeName = currentPlayerName || 'Held 1';
   const isHighscoreTab = lbActiveTab === 'highscores';
+  const isTrophiesTab = lbActiveTab === 'trophies';
+  const isCardsTab = lbActiveTab === 'cards';
 
   if (lbTabHighscore) lbTabHighscore.classList.toggle('active', isHighscoreTab);
-  if (lbTabTrophies) lbTabTrophies.classList.toggle('active', !isHighscoreTab);
+  if (lbTabTrophies) lbTabTrophies.classList.toggle('active', isTrophiesTab);
+  if (lbTabCards) lbTabCards.classList.toggle('active', isCardsTab);
+
+  const medals = ['🥇', '🥈', '🥉'];
+
+  if (isCardsTab) {
+    const cardSorted = [...loadCardHighScores()]
+      .filter(p => isValidNickname(p.name) && ((Number(p.score) || 0) > 0 || (Number(p.uniqueCards) || 0) > 0))
+      .sort((a, b) => (b.score - a.score) || (b.uniqueCards - a.uniqueCards));
+    const maxVal = Math.max(1, cardSorted[0]?.score || 1);
+    if (leaderboardList) {
+      leaderboardList.innerHTML = cardSorted.length ? cardSorted.map((p, idx) => {
+        const rank = medals[idx] || `#${idx + 1}`;
+        const val = Number(p.score) || 0;
+        const pct = Math.round((val / maxVal) * 100);
+        const isMe = (p.name || '').trim().toLowerCase() === activeName.trim().toLowerCase();
+        const barColor = isMe ? '#ffde59' : '#22c55e';
+        return `<div class="lb-row ${idx === 0 && val > 0 ? 'lb-first' : ''} ${isMe ? 'lb-me' : ''}">` +
+          `<span class="lb-rank">${rank}</span>` +
+          `<span class="lb-emoji">${escapeHtml(p.emoji || '🃏')}</span>` +
+          `<div class="lb-info">` +
+            `<div class="lb-name">${escapeHtml(p.name)}${isMe ? '<span class="lb-badge-me">DU ⭐</span>' : ''}</div>` +
+            `<div class="lb-sub">📖 ${p.uniqueCards || 0}/300 Karten · ✨ ${p.shinyCount || 0} Glitzer · 🔮 ${p.combos || 0} Kombos</div>` +
+            `<div class="lb-bar"><i style="width:${pct}%;background:${barColor}"></i></div>` +
+          `</div>` +
+          `<span class="lb-count">🏅 ${val.toLocaleString('de-DE')}</span>` +
+        `</div>`;
+      }).join('') : '<p class="my-trophy-sub">Noch keine Kartensammler-Punkte eingetragen – öffne ein Pack im 🃏 Kartensammler!</p>';
+    }
+    return;
+  }
 
   // 🧹 Nur echte Einträge: gültiger Zufalls-Name und mehr als 0 im gerade gewählten Tab
   const sorted = [...(allScores || [])]
@@ -1151,8 +1244,6 @@ function renderLeaderboardRows(allScores) {
   const maxVal = isHighscoreTab
     ? Math.max(1, sorted[0]?.score || 1)
     : Math.max(1, sorted[0]?.trophies || 1);
-
-  const medals = ['🥇', '🥈', '🥉'];
 
   if (leaderboardList) {
     leaderboardList.innerHTML = sorted.length ? sorted.map((p, idx) => {
@@ -1207,6 +1298,7 @@ function showLeaderboard() {
 
   renderLeaderboardRows(loadPublicHighScores());
   syncOnlineHighScores(); // Holt im Hintergrund die neuesten Cloud-Scores ab
+  if (lbActiveTab === 'cards') syncOnlineCardScores();
 
   if (charLeaderboardSection) {
     charLeaderboardSection.innerHTML = buildCharacterLeaderboardHtml();
@@ -1230,6 +1322,13 @@ if (lbTabTrophies) {
   lbTabTrophies.addEventListener('click', () => {
     initAudio();
     lbActiveTab = 'trophies';
+    showLeaderboard();
+  });
+}
+if (lbTabCards) {
+  lbTabCards.addEventListener('click', () => {
+    initAudio();
+    lbActiveTab = 'cards';
     showLeaderboard();
   });
 }
@@ -1269,6 +1368,18 @@ if (typeof window !== 'undefined') {
   window.addEventListener('focus', tryFlushPendingSync);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) tryFlushPendingSync();
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key === TROPHY_STORAGE_KEY) {
+      trophiesData = loadTrophies();
+      if (isValidNickname(trophiesData.playerName)) {
+        currentPlayerName = trophiesData.playerName;
+        if (playerNameInput) playerNameInput.value = currentPlayerName;
+        if (settingsNameInput) settingsNameInput.value = currentPlayerName;
+        if (currentUserBadge) currentUserBadge.textContent = currentPlayerName;
+        updateTrophyHud();
+      }
+    }
   });
 }
 

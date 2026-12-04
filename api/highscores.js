@@ -259,6 +259,63 @@ async function getTopScores(limit = 20) {
   return players;
 }
 
+// Holt die Top 20 Kartensammler-Highscores aus Redis
+async function getTopCardScores(limit = 20) {
+  if (!REDIS_URL || !REDIS_TOKEN) return [];
+
+  const [scorePairs, uniquePairs] = await Promise.all([
+    redisExec('ZREVRANGE', 'cards_scores', 0, limit * 3 - 1, 'WITHSCORES'),
+    redisExec('ZREVRANGE', 'cards_unique', 0, limit * 3 - 1, 'WITHSCORES')
+  ]);
+
+  const byName = new Map();
+  if (Array.isArray(scorePairs)) {
+    for (let i = 0; i < scorePairs.length; i += 2) {
+      const name = scorePairs[i];
+      const val = Number(scorePairs[i + 1]) || 0;
+      if (!isValidNickname(name) || val <= 0) continue;
+      byName.set(name, { name, score: val, uniqueCards: 0, shinyCount: 0, combos: 0, emoji: '🃏', date: Date.now() });
+    }
+  }
+  if (Array.isArray(uniquePairs)) {
+    for (let i = 0; i < uniquePairs.length; i += 2) {
+      const name = uniquePairs[i];
+      const uVal = Number(uniquePairs[i + 1]) || 0;
+      if (!isValidNickname(name) || uVal <= 0) continue;
+      const existing = byName.get(name);
+      if (existing) existing.uniqueCards = Math.max(existing.uniqueCards, uVal);
+      else byName.set(name, { name, score: 0, uniqueCards: uVal, shinyCount: 0, combos: 0, emoji: '🃏', date: Date.now() });
+    }
+  }
+
+  const players = [...byName.values()];
+  if (!players.length) return [];
+
+  try {
+    const metaList = await redisExec('HMGET', 'cards_meta', ...players.map(p => p.name));
+    if (Array.isArray(metaList)) {
+      for (let i = 0; i < players.length; i++) {
+        if (!metaList[i]) continue;
+        try {
+          const meta = JSON.parse(metaList[i]);
+          if (meta.uniqueCards) players[i].uniqueCards = Math.max(players[i].uniqueCards, Number(meta.uniqueCards) || 0);
+          if (meta.shinyCount) players[i].shinyCount = Number(meta.shinyCount) || 0;
+          if (meta.combos) players[i].combos = Number(meta.combos) || 0;
+          if (meta.emoji) players[i].emoji = String(meta.emoji).slice(0, 8);
+          if (meta.date) players[i].date = Number(meta.date) || players[i].date;
+        } catch (e) {}
+      }
+    }
+  } catch (e) {
+    console.warn('Karten-Metadaten konnten nicht geladen werden:', e.message);
+  }
+
+  return players
+    .filter(p => p.score > 0 || p.uniqueCards > 0)
+    .sort((a, b) => (b.score - a.score) || (b.uniqueCards - a.uniqueCards) || (b.shinyCount - a.shinyCount))
+    .slice(0, limit);
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -275,11 +332,15 @@ module.exports = async function handler(req, res) {
 
     const action = req.query?.action || (req.body && req.body.action) || 'get';
 
-    // --- GET /api/highscores (mit Option ?action=suggestions) ---
+    // --- GET /api/highscores (mit Option ?action=suggestions oder ?game=cards) ---
     if (req.method === 'GET') {
       if (action === 'suggestions') {
         const suggestions = await getUniqueSuggestions(5);
         return res.status(200).json({ ok: true, suggestions });
+      }
+      if (req.query?.game === 'cards') {
+        const scores = await getTopCardScores(20);
+        return res.status(200).json({ ok: true, game: 'cards', scores });
       }
       const scores = await getTopScores(20);
       return res.status(200).json({ ok: true, scores });
@@ -330,6 +391,7 @@ module.exports = async function handler(req, res) {
       }
 
       // --- AKTION: Namen löschen / freigeben ---
+      const isCards = body.game === 'cards';
       if (postAction === 'delete_name') {
         if (REDIS_URL && REDIS_TOKEN) {
           const owner = await redisExec('GET', `nickname:${normName}`);
@@ -339,10 +401,13 @@ module.exports = async function handler(req, res) {
             await redisExec('HDEL', 'fightzone_meta', cleanName);
             await redisExec('ZREM', 'fightzone_scores', cleanName);
             await redisExec('ZREM', 'fightzone_trophies', cleanName);
+            await redisExec('HDEL', 'cards_meta', cleanName);
+            await redisExec('ZREM', 'cards_scores', cleanName);
+            await redisExec('ZREM', 'cards_unique', cleanName);
           }
         }
         const suggestions = await getUniqueSuggestions(5);
-        const scores = await getTopScores(20);
+        const scores = isCards ? await getTopCardScores(20) : await getTopScores(20);
         return res.status(200).json({ ok: true, deleted: true, suggestions, scores });
       }
 
@@ -374,11 +439,43 @@ module.exports = async function handler(req, res) {
           await redisExec('HDEL', 'fightzone_meta', prevName);
           await redisExec('ZREM', 'fightzone_scores', prevName);
           await redisExec('ZREM', 'fightzone_trophies', prevName);
+          await redisExec('HDEL', 'cards_meta', prevName);
+          await redisExec('ZREM', 'cards_scores', prevName);
+          await redisExec('ZREM', 'cards_unique', prevName);
         }
         await redisExec('SET', `player_current_name:${playerId}`, cleanName);
 
         // Score eintragen (nur bei 'submit')
-        if (postAction === 'submit') {
+        if (postAction === 'submit' && isCards) {
+          const rawScore = Number(body.score) || 0;
+          if (!Number.isFinite(rawScore) || rawScore < 0 || rawScore > 50000) {
+            return res.status(400).json({ ok: false, error: 'Ungültiger Sammler-Score.' });
+          }
+
+          const score = Math.round(rawScore);
+          const uniqueCards = Math.max(0, Math.min(300, Math.floor(Number(body.uniqueCards) || 0)));
+          const shinyCount = Math.max(0, Math.min(300, Math.floor(Number(body.shinyCount) || 0)));
+          const combos = Math.max(0, Math.min(20, Math.floor(Number(body.combos) || 0)));
+          const emoji = String(body.emoji || '🃏').slice(0, 8);
+
+          if (score > 0) await redisExec('ZADD', 'cards_scores', 'GT', score, cleanName);
+          if (uniqueCards > 0) await redisExec('ZADD', 'cards_unique', 'GT', uniqueCards, cleanName);
+
+          let prevMeta = {};
+          try {
+            const rawMeta = await redisExec('HGET', 'cards_meta', cleanName);
+            if (rawMeta) prevMeta = JSON.parse(rawMeta) || {};
+          } catch (e) {}
+
+          const metaJson = JSON.stringify({
+            uniqueCards: Math.max(Number(prevMeta.uniqueCards) || 0, uniqueCards),
+            shinyCount: Math.max(Number(prevMeta.shinyCount) || 0, shinyCount),
+            combos: Math.max(Number(prevMeta.combos) || 0, combos),
+            emoji: emoji || prevMeta.emoji || '🃏',
+            date: Date.now()
+          });
+          await redisExec('HSET', 'cards_meta', cleanName, metaJson);
+        } else if (postAction === 'submit') {
           const rawScore = Number(body.score) || 0;
           const rawTrophies = Number(body.trophies) || 0;
           const rawActor = String(body.actor || 'katze').slice(0, 20);
@@ -405,8 +502,15 @@ module.exports = async function handler(req, res) {
         }
       }
 
-      const scores = await getTopScores(20);
-      return res.status(200).json({ ok: true, reserved: true, saved: postAction === 'submit', name: cleanName, scores });
+      if (postAction === 'submit' && isCards) {
+        const rawScore = Number(body.score) || 0;
+        if (!Number.isFinite(rawScore) || rawScore < 0 || rawScore > 50000) {
+          return res.status(400).json({ ok: false, error: 'Ungültiger Sammler-Score.' });
+        }
+      }
+
+      const scores = isCards ? await getTopCardScores(20) : await getTopScores(20);
+      return res.status(200).json({ ok: true, reserved: true, saved: postAction === 'submit', game: isCards ? 'cards' : 'fightzone', name: cleanName, scores });
     }
 
     return res.status(405).json({ ok: false, error: 'Methode nicht erlaubt' });

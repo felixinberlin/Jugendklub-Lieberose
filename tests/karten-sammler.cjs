@@ -7,7 +7,8 @@ function loadDemoEngine() {
   const storeData = new Map();
   const mockStorage = {
     getItem: k => (storeData.has(k) ? storeData.get(k) : null),
-    setItem: (k, v) => { storeData.set(k, String(v)); }
+    setItem: (k, v) => { storeData.set(k, String(v)); },
+    removeItem: k => { storeData.delete(k); }
   };
   const sandbox = {
     console,
@@ -26,12 +27,12 @@ function loadDemoEngine() {
   vm.createContext(sandbox);
   const animeCode = fs.readFileSync(path.resolve(__dirname, '../lib/anime-3.2.2.min.js'), 'utf8');
   vm.runInContext(animeCode, sandbox, { filename: 'anime-3.2.2.min.js' });
-  for (const file of ['icons.js', 'cards-data.js', 'config.js', 'secret-book.js', 'card-animations.js', 'state.js']) {
+  for (const file of ['icons.js', 'cards-data.js', 'config.js', 'secret-book.js', 'card-animations.js', 'state.js', 'highscores.js']) {
     const code = fs.readFileSync(path.resolve(__dirname, '../karten-sammler', file), 'utf8');
     vm.runInContext(code, sandbox, { filename: file });
   }
   vm.runInContext(
-    'this.KARTEN_ICONS = KARTEN_ICONS; this.KARTEN_KATALOG = KARTEN_KATALOG; this.KARTEN_CONFIG = KARTEN_CONFIG; this.GeheimBuch = GeheimBuch; this.KartenAnim = KartenAnim; this.KartenEngine = KartenEngine;',
+    'this.KARTEN_ICONS = KARTEN_ICONS; this.KARTEN_KATALOG = KARTEN_KATALOG; this.KARTEN_CONFIG = KARTEN_CONFIG; this.GeheimBuch = GeheimBuch; this.KartenAnim = KartenAnim; this.KartenEngine = KartenEngine; this.KartenHighscores = KartenHighscores;',
     sandbox
   );
   return {
@@ -40,11 +41,12 @@ function loadDemoEngine() {
     GeheimBuch: sandbox.GeheimBuch,
     KartenAnim: sandbox.KartenAnim,
     KartenEngine: sandbox.KartenEngine,
+    KartenHighscores: sandbox.KartenHighscores,
     mockStorage
   };
 }
 
-const { KARTEN_ICONS, KARTEN_CONFIG, GeheimBuch, KartenAnim, KartenEngine, mockStorage } = loadDemoEngine();
+const { KARTEN_ICONS, KARTEN_CONFIG, GeheimBuch, KartenAnim, KartenEngine, KartenHighscores, mockStorage } = loadDemoEngine();
 
 // 1. 300-Karten-Katalog, 14 Tisch-Kombos & 9 Plätze prüfen
 assert.equal(KARTEN_CONFIG.cards.length, 300, 'Expected exactly 300 cards');
@@ -295,5 +297,116 @@ const helpSection = htmlText.slice(helpStart, helpEnd);
 assert.equal(/mysterien|faszination|geheimbuch|das buch/i.test(creditsText), false, 'Secret book must NOT appear in credits');
 assert.equal(/mysterien|faszination|geheimbuch|das buch/i.test(helpSection), false, 'Secret book must NOT appear in instructions');
 
-console.log(`✅ Alle 3×3-Tisch-, Drag/Swap-, 14-Kombo-, 300-Karten- (${totalSentences} einzigartige Sätze!), 9-Kapitel- & Animations-Tests bestanden!`);
-console.log('🎬 Kreatur-Bewegungen:', motionCounts);
+// 8. Sammler-Punkte, gemeinsamer Spielername (Fightzone <-> Kartensammler) & API-Handler
+const scoreState = KartenEngine.createInitialState();
+scoreState.inventory.push(
+  { uid: 'sc1', defId: 'mais', finish: 'normal', fromPack: 'test', obtainedAt: 1 },   // rare 10 + 0 = 10
+  { uid: 'sc2', defId: 'mais', finish: 'shadow', fromPack: 'test', obtainedAt: 2 },   // best finish für mais -> 10 + 75 = 85 (keine Doppelzählung!)
+  { uid: 'sc3', defId: 'zeus', finish: 'gold', fromPack: 'test', obtainedAt: 3 }      // divine 350 + 35 = 385
+);
+scoreState.binder.mais = 'sc2';
+scoreState.binder.zeus = 'sc3';
+scoreState.discoveredCombos.push('center_king', 'top_row'); // 2 * 100 = 200
+const colStats = KartenEngine.computeCollectionStats(scoreState);
+assert.equal(colStats.uniqueCards, 2);
+assert.equal(colStats.shinySpecies, 2);
+assert.equal(colStats.combos, 2);
+assert.equal(colStats.currentScore, 85 + 385 + 200);
+assert.equal(colStats.bestScore, 670);
+// Doppelten Mais verkaufen darf bestScore nicht senken!
+KartenEngine.sellCardShop(scoreState, 'sc1', true);
+assert.equal(KartenEngine.computeCollectionStats(scoreState).bestScore, 670);
+
+// Gemeinsamer Spielername aus Fightzone wird übernommen & bei Namenswechsel bleiben Fightzone-Pokale erhalten!
+mockStorage.setItem('lieberose_trophies_v2_reset', JSON.stringify({
+  total: 12,
+  solo: 10,
+  team: 2,
+  totalScore: 420,
+  highScore: 85,
+  playerName: '⚡ Blitz-Drache',
+  nameChangedAt: 123456
+}));
+mockStorage.setItem('lieberose_public_highscores_v1', JSON.stringify([
+  { name: '⚡ Blitz-Drache', score: 85, trophies: 12, actor: 'drache', date: 123456 }
+]));
+
+assert.equal(KartenHighscores.isValidNickname('Max Mustermann'), false, 'Free text must be rejected');
+assert.equal(KartenHighscores.isValidNickname('⚡ Blitz-Drache'), true);
+assert.equal(KartenHighscores.ensurePlayerIdentity(true), '⚡ Blitz-Drache');
+
+KartenHighscores.recordCardScore(colStats);
+let savedCardRows = KartenHighscores.loadCardScores();
+assert.equal(savedCardRows.length, 1);
+assert.equal(savedCardRows[0].name, '⚡ Blitz-Drache');
+assert.equal(savedCardRows[0].score, 670);
+assert.equal(savedCardRows[0].uniqueCards, 2);
+
+async function runAsyncHighscoreAndApiTests() {
+  const freshValidNick = '👑 Gold-Drache';
+  assert.equal(KartenHighscores.isValidNickname(freshValidNick), true);
+  const badChange = await KartenHighscores.changePlayerName('Freier Name 123', colStats);
+  assert.equal(badChange.ok, false, 'Free text nickname change must fail');
+
+  const okChange = await KartenHighscores.changePlayerName(freshValidNick, colStats);
+  assert.equal(okChange.ok, true);
+  assert.equal(KartenHighscores.getPlayerName(), freshValidNick);
+
+  const trophyBlob = JSON.parse(mockStorage.getItem('lieberose_trophies_v2_reset'));
+  assert.equal(trophyBlob.total, 12, 'Fightzone trophies preserved on rename');
+  assert.equal(trophyBlob.highScore, 85, 'Fightzone highScore preserved on rename');
+  assert.equal(trophyBlob.playerName, freshValidNick);
+  assert.equal(KartenHighscores.loadFightzoneScores()[0].name, freshValidNick, 'Fightzone leaderboard entry synced on rename');
+  assert.equal(KartenHighscores.loadCardScores()[0].name, freshValidNick, 'Card leaderboard entry synced on rename');
+
+  // API-Handler im lokalen Modus testen (api/highscores.js)
+  const apiHandler = require('../api/highscores.js');
+  const callApi = async (method, opts = {}) => {
+    let statusCode = 200;
+    let bodyOut = null;
+    const req = { method, query: opts.query || {}, body: opts.body, headers: {} };
+    const res = {
+      setHeader() {},
+      status(code) { statusCode = code; return this; },
+      json(obj) { bodyOut = obj; return this; },
+      end() { return this; }
+    };
+    await apiHandler(req, res);
+    return { statusCode, body: bodyOut };
+  };
+
+  const getSug = await callApi('GET', { query: { action: 'suggestions' } });
+  assert.equal(getSug.statusCode, 200);
+  assert.equal(getSug.body.suggestions.length, 5);
+  assert.ok(getSug.body.suggestions.every(n => KartenHighscores.isValidNickname(n)));
+
+  const getCards = await callApi('GET', { query: { game: 'cards' } });
+  assert.equal(getCards.statusCode, 200);
+  assert.equal(getCards.body.game, 'cards');
+  assert.ok(Array.isArray(getCards.body.scores));
+
+  const rejectFree = await callApi('POST', {
+    body: { action: 'submit', game: 'cards', name: 'FreierText', score: 100, playerId: 'p_123456', playerSecret: 's_12345678' }
+  });
+  assert.equal(rejectFree.statusCode, 400);
+
+  const rejectHugeScore = await callApi('POST', {
+    body: { action: 'submit', game: 'cards', name: freshValidNick, score: 999999, playerId: 'p_123456', playerSecret: 's_12345678' }
+  });
+  assert.equal(rejectHugeScore.statusCode, 400);
+
+  const acceptCardSubmit = await callApi('POST', {
+    body: { action: 'submit', game: 'cards', name: freshValidNick, score: 670, uniqueCards: 2, shinyCount: 2, combos: 2, emoji: '⚡', playerId: 'p_123456', playerSecret: 's_12345678' }
+  });
+  assert.equal(acceptCardSubmit.statusCode, 200);
+  assert.equal(acceptCardSubmit.body.ok, true);
+  assert.equal(acceptCardSubmit.body.game, 'cards');
+
+  console.log(`✅ Alle 3×3-Tisch-, Drag/Swap-, 14-Kombo-, 300-Karten- (${totalSentences} einzigartige Sätze!), 9-Kapitel-, Highscore- & API-Tests bestanden!`);
+  console.log('🎬 Kreatur-Bewegungen:', motionCounts);
+}
+
+runAsyncHighscoreAndApiTests().catch(err => {
+  console.error(err);
+  process.exit(1);
+});

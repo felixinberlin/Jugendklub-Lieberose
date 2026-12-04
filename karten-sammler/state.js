@@ -287,7 +287,9 @@ const KartenEngine = (() => {
         packsOpened: 0,
         totalSoldCoins: 0,
         totalPassiveCoins: 0,
-        tradesDone: 0
+        tradesDone: 0,
+        bestScore: 0,
+        bestUnique: 0
       }
     };
     for (const packId of KARTEN_CONFIG.starterFreePacks) {
@@ -378,7 +380,7 @@ const KartenEngine = (() => {
     }
 
     if (raw.stats && typeof raw.stats === 'object') {
-      for (const k of ['packsOpened', 'totalSoldCoins', 'totalPassiveCoins', 'tradesDone']) {
+      for (const k of ['packsOpened', 'totalSoldCoins', 'totalPassiveCoins', 'tradesDone', 'bestScore', 'bestUnique']) {
         base.stats[k] = Number.isSafeInteger(raw.stats[k]) && raw.stats[k] >= 0 ? raw.stats[k] : 0;
       }
     }
@@ -836,6 +838,69 @@ const KartenEngine = (() => {
     return { ok: true, msg: `${jewels} 💎 gegen ${coins} 🪙 getauscht!` };
   }
 
+  const SCORE_BY_RARITY = { rare: 10, epic: 25, mythic: 60, secret: 150, divine: 350 };
+  const FINISH_SCORE_BONUS = { normal: 0, holo: 15, gold: 35, shadow: 75 };
+  const FINISH_ORDER = ['normal', 'holo', 'gold', 'shadow'];
+
+  function computeCollectionStats(state) {
+    const defs = cardDefMap();
+    const bestFinishByDef = Object.create(null);
+    let bestCardRank = -1;
+    let bestEmoji = '🃏';
+
+    for (const inst of (state.inventory || [])) {
+      const def = defs[inst.defId];
+      if (!def) continue;
+      const fRank = Math.max(0, FINISH_ORDER.indexOf(inst.finish));
+      const prevF = bestFinishByDef[def.id];
+      if (prevF === undefined || fRank > prevF) {
+        bestFinishByDef[def.id] = fRank;
+      }
+      const totalRank = rarityRank(def.rarity) * 10 + fRank;
+      if (totalRank > bestCardRank) {
+        bestCardRank = totalRank;
+        bestEmoji = def.emoji || '🃏';
+      }
+    }
+
+    for (const defId of Object.keys(state.binder || {})) {
+      if (defs[defId] && bestFinishByDef[defId] === undefined) {
+        bestFinishByDef[defId] = 0;
+      }
+    }
+
+    let cardPoints = 0;
+    let uniqueCards = 0;
+    let shinySpecies = 0;
+    for (const [defId, fRank] of Object.entries(bestFinishByDef)) {
+      const def = defs[defId];
+      if (!def) continue;
+      uniqueCards++;
+      if (fRank > 0) shinySpecies++;
+      const finishName = FINISH_ORDER[fRank] || 'normal';
+      cardPoints += (SCORE_BY_RARITY[def.rarity] || 10) + (FINISH_SCORE_BONUS[finishName] || 0);
+    }
+
+    const combos = Array.isArray(state.discoveredCombos) ? state.discoveredCombos.length : 0;
+    const currentScore = cardPoints + combos * 100;
+
+    if (!state.stats || typeof state.stats !== 'object') {
+      state.stats = { packsOpened: 0, totalSoldCoins: 0, totalPassiveCoins: 0, tradesDone: 0, bestScore: 0, bestUnique: 0 };
+    }
+    state.stats.bestScore = Math.max(Number(state.stats.bestScore) || 0, currentScore);
+    state.stats.bestUnique = Math.max(Number(state.stats.bestUnique) || 0, uniqueCards);
+
+    return {
+      currentScore,
+      bestScore: state.stats.bestScore,
+      uniqueCards,
+      bestUnique: state.stats.bestUnique,
+      shinySpecies,
+      combos,
+      bestEmoji
+    };
+  }
+
   return {
     RARITY_ORDER,
     cardDefMap,
@@ -844,6 +909,7 @@ const KartenEngine = (() => {
     cardSellValue,
     cardIncomePerSec,
     packBestRarity,
+    computeCollectionStats,
     evaluateCombos,
     createInitialState,
     sanitizeState,
